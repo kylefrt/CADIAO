@@ -1,11 +1,11 @@
-< !ELEMENT diagramme ( classe+ , relation* ) >
-< !ATTLIST diagramme 
+<!ELEMENT diagramme ( classe+ , relation* ) >
+<!ATTLIST diagramme 
 	nom  CDATA  #REQUIRED 
 >
 
 
-< !ELEMENT classe ( attribut* , methode* ) >
-< !ATTLIST classe
+<!ELEMENT classe ( attribut* , methode* ) >
+<!ATTLIST classe
 	nom          CDATA                                  #REQUIRED
 	stereotype  ( interface | enumeration | class     ) "class"
 	visibilite  ( public    | private     | protected ) "public" 
@@ -16,8 +16,8 @@
 >
 
 
-< !ELEMENT attribut EMPTY >
-< !ATTLIST attribut
+<!ELEMENT attribut EMPTY >
+<!ATTLIST attribut
 	nom          CDATA                            #REQUIRED
 	type         CDATA                            #REQUIRED
 	multiplicite CDATA                            #IMPLIED
@@ -28,8 +28,8 @@
 >
 
 
-< !ELEMENT methode ( parametre* ) >
-< !ATTLIST methode
+<!ELEMENT methode ( parametre* ) >
+<!ATTLIST methode
 	nom         CDATA                           #REQUIRED
 	retour      CDATA                           #REQUIRED
 	visibilite ( public | private | protected ) "public"
@@ -39,15 +39,15 @@
 >
 
 
-< !ELEMENT parametre EMPTY >
-< !ATTLIST parametre 
+<!ELEMENT parametre EMPTY >
+<!ATTLIST parametre 
 	type  CDATA  #REQUIRED
 	nom   CDATA  #REQUIRED
 >
 
 
-< !ELEMENT relation EMPTY >
-< !ATTLIST relation
+<!ELEMENT relation EMPTY >
+<!ATTLIST relation
 	type        ( association | generalisation | implementation ) #REQUIRED
 	depart      CDATA                                             #REQUIRED
 	arrive      CDATA                                             #REQUIRED
@@ -57,4 +57,3 @@
 	roleArrive  CDATA                                             #IMPLIED
 	classeAssoc CDATA                                             #IMPLIED
 >
-
