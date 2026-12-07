@@ -17,6 +17,13 @@ import java.awt.BorderLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import javax.swing.JOptionPane;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+
 public class FrameUML extends JFrame implements ActionListener
 {
 	private PanelPrincipal panelPrinc;
@@ -108,6 +115,7 @@ public class FrameUML extends JFrame implements ActionListener
 
     public void actionPerformed ( ActionEvent e )
 	{
+		//Partie fichier 
 		// Création et ouverture d'un JFileChooser pour affecter
 		if ( e.getSource() ==  this.menuiFichierOuvrir   )
 		{
@@ -124,6 +132,7 @@ public class FrameUML extends JFrame implements ActionListener
 			this.dispose();
 		}
 
+		//MENU AFFICHAGE 
 		if ( e.getSource() == this.menuiAffichagePleinEcran)
 		{
 			if (this.getExtendedState() == JFrame.MAXIMIZED_BOTH)
@@ -136,6 +145,36 @@ public class FrameUML extends JFrame implements ActionListener
 		{
 			this.panelPrinc.inverserCote() ; 
 		}
+
+		//MENU AIDE 
+		if ( e.getSource() == this.menuiAideAfficherManuelUtilisateur)
+		{
+			this.panelPrinc.inverserCote() ; 
+		}
+		if (e.getSource() == this.menuiAideAfficherDTD)
+		{
+			try
+			{
+				String texte = Files.readString(new File("documents/cadiao.dtd").toPath());
+				JTextArea zone = new JTextArea(texte, 25, 60);
+				zone.setEditable(false);
+				JOptionPane.showMessageDialog(this, new JScrollPane(zone), "DTD", JOptionPane.PLAIN_MESSAGE);
+			}
+			catch (IOException ex)
+			{
+				JOptionPane.showMessageDialog(this, "DTD introuvable", "Erreur", JOptionPane.ERROR_MESSAGE);
+			}
+		}
+
+		if ( e.getSource() == this.menuiAideAfficheRaccourcis)
+		{
+			//this.panelPrinc.inverserCote() ; 
+		}
+
+
+
+
+
 
 
 		
