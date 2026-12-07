@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE diagramme SYSTEM "diagramme.dtd">
+<diagramme nom="CADIAO">
+
+	<!-- ===================== CONTROLEUR ===================== -->
+
+	<classe nom="Controleur" positionX="700" positionY="20">
+		<attribut nom="modeModification" type="boolean"/>
+		<methode nom="main" retour="void" static="true">
+			<parametre type="String[]" nom="args"/>
+		</methode>
+		<!-- Menu Fichier -->
+		<methode nom="ouvrirFichier" retour="void">
+			<parametre type="File" nom="fichier"/>
+		</methode>
+		<methode nom="enregistrer" retour="void"/>
+		<methode nom="enregistrerSous" retour="void">
+			<parametre type="File" nom="fichier"/>
+		</methode>
+		<methode nom="exporterPDF" retour="void">
+			<parametre type="File" nom="fichier"/>
+		</methode>
+		<!-- Barre de boutons -->
+		<methode nom="annuler" retour="void"/>
+		<methode nom="reinitialiser" retour="void"/>
+		<methode nom="ajouterClasse" retour="void">
+			<parametre type="String" nom="nom"/>
+		</methode>
+		<methode nom="ajouterRelation" retour="void">
+			<parametre type="Relation" nom="r"/>
+		</methode>
+		<methode nom="supprimerSelection" retour="void"/>
+		<methode nom="setModeModification" retour="void">
+			<parametre type="boolean" nom="b"/>
+		</methode>
+		<!-- Cadres -->
+		<methode nom="selectionner" retour="void">
+			<parametre type="Classe" nom="c"/>
+		</methode>
+		<methode nom="appliquerModifs" retour="void">
+			<parametre type="Classe" nom="c"/>
+		</methode>
+		<methode nom="setZoom" retour="void">
+			<parametre type="double" nom="zoom"/>
+		</methode>
+		<methode nom="getXML" retour="String"/>
+		<methode nom="getDiagramme" retour="Diagramme"/>
+		<methode nom="majIHM" retour="void"/>
+	</classe>
+
+	<classe nom="LecteurXML" positionX="1040" positionY="20">
+		<methode nom="lire" retour="Diagramme" static="true">
+			<parametre type="File" nom="fichier"/>
+		</methode>
+	</classe>
+
+	<classe nom="EcrivainXML" positionX="1300" positionY="20">
+		<methode nom="ecrire" retour="void" static="true">
+			<parametre type="Diagramme" nom="diagramme"/>
+			<parametre type="File" nom="fichier"/>
+		</methode>
+		<methode nom="versTexte" retour="String" static="true">
+			<parametre type="Diagramme" nom="diagramme"/>
+		</methode>
+	</classe>
+
+	<classe nom="Historique" positionX="1040" positionY="200">
+		<methode nom="empiler" retour="void">
+			<parametre type="Diagramme" nom="d"/>
+		</methode>
+		<methode nom="depiler" retour="Diagramme"/>
+		<methode nom="estVide" retour="boolean"/>
+		<methode nom="vider" retour="void"/>
+	</classe>
+
+	<!-- ======================== VUE ========================= -->
+
+	<!-- Fenêtre principale -->
+	<classe nom="FrameUML" positionX="340" positionY="20">
+		<methode nom="majIHM" retour="void"/>
+	</classe>
+
+	<!-- Menus Fichier / Affichage / Aide -->
+	<classe nom="MenuBarUML" positionX="40" positionY="20">
+		<methode nom="actionPerformed" retour="void">
+			<parametre type="ActionEvent" nom="e"/>
+		</methode>
+	</classe>
+
+	<!-- Annuler, Réinitialiser, + classe, + lien, Supprimer, Lecture / Modification -->
+	<classe nom="PanelBoutons" positionX="40" positionY="260">
+		<methode nom="actionPerformed" retour="void">
+			<parametre type="ActionEvent" nom="e"/>
+		</methode>
+		<methode nom="majMode" retour="void">
+			<parametre type="boolean" nom="modeModification"/>
+		</methode>
+	</classe>
+
+	<classe nom="ActionListener" stereotype="interface" positionX="40" positionY="520">
+		<methode nom="actionPerformed" retour="void" abstract="true">
+			<parametre type="ActionEvent" nom="e"/>
+		</methode>
+	</classe>
+
+	<!-- Cadre Paramétrage : 2 onglets (XML / édition) -->
+	<classe nom="PanelParametrage" positionX="340" positionY="260">
+		<methode nom="afficherOnglet" retour="void">
+			<parametre type="int" nom="indice"/>
+		</methode>
+		<methode nom="majIHM" retour="void"/>
+	</classe>
+
+	<!-- Onglet édition : nom, attributs, méthodes, Retirer, + Attribut, + Ajouter méthode, Appliquer -->
+	<classe nom="PanelEdition" positionX="340" positionY="460">
+		<methode nom="afficherClasse" retour="void">
+			<parametre type="Classe" nom="c"/>
+		</methode>
+		<methode nom="afficherRelation" retour="void">
+			<parametre type="Relation" nom="r"/>
+		</methode>
+		<methode nom="ajouterLigneAttribut" retour="void"/>
+		<methode nom="ajouterLigneMethode" retour="void"/>
+		<methode nom="retirerMembre" retour="void">
+			<parametre type="Membre" nom="m"/>
+		</methode>
+		<methode nom="appliquer" retour="void"/>
+		<methode nom="vider" retour="void"/>
+		<methode nom="actionPerformed" retour="void">
+			<parametre type="ActionEvent" nom="e"/>
+		</methode>
+	</classe>
+
+	<!-- Onglet XML : texte du fichier -->
+	<classe nom="PanelXML" positionX="340" positionY="860">
+		<methode nom="afficherXML" retour="void">
+			<parametre type="String" nom="texte"/>
+		</methode>
+	</classe>
+
+	<!-- Cadre Graphique -->
+	<classe nom="PanelGraphique" positionX="40" positionY="760">
+		<attribut nom="zoom"      type="double"/>
+		<attribut nom="decalageX" type="int"/>
+		<attribut nom="decalageY" type="int"/>
+		<methode nom="paintComponent" retour="void" visibilite="protected">
+			<parametre type="Graphics" nom="g"/>
+		</methode>
+		<methode nom="dessinerClasse" retour="void" visibilite="private">
+			<parametre type="Graphics2D" nom="g2"/>
+			<parametre type="Classe" nom="c"/>
+		</methode>
+		<methode nom="dessinerRelation" retour="void" visibilite="private">
+			<parametre type="Graphics2D" nom="g2"/>
+			<parametre type="Relation" nom="r"/>
+		</methode>
+		<methode nom="setZoom" retour="void">
+			<parametre type="double" nom="zoom"/>
+		</methode>
+		<methode nom="mouseDragged" retour="void">
+			<parametre type="MouseEvent" nom="e"/>
+		</methode>
+		<methode nom="mouseMoved" retour="void">
+			<parametre type="MouseEvent" nom="e"/>
+		</methode>
+	</classe>
+
+	<!-- Barre de zoom en bas (slider + 100 %) -->
+	<classe nom="PanelZoom" positionX="40" positionY="1120">
+		<methode nom="stateChanged" retour="void">
+			<parametre type="ChangeEvent" nom="e"/>
+		</methode>
+	</classe>
+
+	<classe nom="MouseMotionListener" stereotype="interface" positionX="40" positionY="1300">
+		<methode nom="mouseDragged" retour="void" abstract="true">
+			<parametre type="MouseEvent" nom="e"/>
+		</methode>
+		<methode nom="mouseMoved" retour="void" abstract="true">
+			<parametre type="MouseEvent" nom="e"/>
+		</methode>
+	</classe>
+
+	<!-- ======================= METIER ======================= -->
+
+	<classe nom="Diagramme" positionX="1040" positionY="420">
+		<attribut nom="nom" type="String"/>
+		<methode nom="getClasse" retour="Classe">
+			<parametre type="String" nom="nom"/>
+		</methode>
+		<methode nom="ajouterClasse" retour="void">
+			<parametre type="Classe" nom="c"/>
+		</methode>
+		<methode nom="ajouterRelation" retour="void">
+			<parametre type="Relation" nom="r"/>
+		</methode>
+		<methode nom="supprimerClasse" retour="void">
+			<parametre type="Classe" nom="c"/>
+		</methode>
+		<methode nom="supprimerRelation" retour="void">
+			<parametre type="Relation" nom="r"/>
+		</methode>
+		<methode nom="copier" retour="Diagramme"/>
+	</classe>
+
+	<classe nom="Classe" positionX="1040" positionY="700">
+		<attribut nom="nom"         type="String"/>
+		<attribut nom="stereotype"  type="String"/>
+		<attribut nom="visibilite"  type="String"/>
+		<attribut nom="estAbstract" type="boolean"/>
+		<attribut nom="x"           type="int"/>
+		<attribut nom="y"           type="int"/>
+		<attribut nom="masquer"     type="boolean"/>
+		<methode nom="ajouterAttribut" retour="void">
+			<parametre type="Attribut" nom="a"/>
+		</methode>
+		<methode nom="ajouterMethode" retour="void">
+			<parametre type="Methode" nom="m"/>
+		</methode>
+		<methode nom="retirerMembre" retour="void">
+			<parametre type="Membre" nom="m"/>
+		</methode>
+		<methode nom="aMembresMasques" retour="boolean"/>
+		<methode nom="deplacer" retour="void">
+			<parametre type="int" nom="x"/>
+			<parametre type="int" nom="y"/>
+		</methode>
+		<methode nom="getNom" retour="String" masquer="true"/>
+		<methode nom="getX"   retour="int"    masquer="true"/>
+		<methode nom="getY"   retour="int"    masquer="true"/>
+	</classe>
+
+	<classe nom="Relation" positionX="1400" positionY="700">
+		<attribut nom="multDepart" type="String"/>
+		<attribut nom="multArrive" type="String"/>
+		<attribut nom="roleDepart" type="String"/>
+		<attribut nom="roleArrive" type="String"/>
+	</classe>
+
+	<classe nom="TypeRelation" stereotype="enumeration" positionX="1400" positionY="420">
+		<attribut nom="ASSOCIATION"    type="TypeRelation" visibilite="public" static="true" constante="true"/>
+		<attribut nom="GENERALISATION" type="TypeRelation" visibilite="public" static="true" constante="true"/>
+		<attribut nom="IMPLEMENTATION" type="TypeRelation" visibilite="public" static="true" constante="true"/>
+	</classe>
+
+	<classe nom="Membre" abstract="true" positionX="820" positionY="1080">
+		<attribut nom="nom"        type="String"  visibilite="protected"/>
+		<attribut nom="visibilite" type="String"  visibilite="protected"/>
+		<attribut nom="estStatic"  type="boolean" visibilite="protected"/>
+		<attribut nom="masquer"    type="boolean" visibilite="protected"/>
+		<methode nom="getSymboleVisibilite" retour="char"/>
+		<methode nom="toString" retour="String" abstract="true"/>
+	</classe>
+
+	<classe nom="Attribut" positionX="640" positionY="1340">
+		<attribut nom="type"         type="String"/>
+		<attribut nom="multiplicite" type="String"/>
+		<attribut nom="constante"    type="boolean"/>
+		<methode nom="toString" retour="String"/>
+	</classe>
+
+	<classe nom="Methode" positionX="1000" positionY="1340">
+		<attribut nom="retour"      type="String"/>
+		<attribut nom="estAbstract" type="boolean"/>
+		<methode nom="ajouterParametre" retour="void">
+			<parametre type="Parametre" nom="p"/>
+		</methode>
+		<methode nom="toString" retour="String"/>
+	</classe>
+
+	<classe nom="Parametre" positionX="1360" positionY="1340">
+		<attribut nom="nom"  type="String"/>
+		<attribut nom="type" type="String"/>
+		<methode nom="toString" retour="String"/>
+	</classe>
+
+	<!-- ===================== RELATIONS ====================== -->
+
+	<!-- Héritages / implémentations -->
+	<relation type="generalisation" depart="Attribut" arrive="Membre" multDepart="" multArrive=""/>
+	<relation type="generalisation" depart="Methode"  arrive="Membre" multDepart="" multArrive=""/>
+	<relation type="implementation" depart="PanelGraphique" arrive="MouseMotionListener" multDepart="" multArrive=""/>
+	<relation type="implementation" depart="MenuBarUML"     arrive="ActionListener"      multDepart="" multArrive=""/>
+	<relation type="implementation" depart="PanelBoutons"   arrive="ActionListener"      multDepart="" multArrive=""/>
+	<relation type="implementation" depart="PanelEdition"   arrive="ActionListener"      multDepart="" multArrive=""/>
+
+	<!-- Controleur -->
+	<relation type="association" depart="Controleur" arrive="Diagramme"  multDepart="1" multArrive="0..1" roleArrive="diagramme"/>
+	<relation type="association" depart="Controleur" arrive="FrameUML"   multDepart="1" multArrive="1"    roleArrive="ihm"/>
+	<relation type="association" depart="Controleur" arrive="Historique" multDepart="1" multArrive="1"    roleArrive="historique"/>
+	<relation type="association" depart="Historique" arrive="Diagramme"  multDepart="1" multArrive="0..*" roleArrive="etats"/>
+
+	<!-- Vue : composition de la fenêtre -->
+	<relation type="association" depart="FrameUML" arrive="MenuBarUML"       multDepart="1" multArrive="1" roleArrive="menu"/>
+	<relation type="association" depart="FrameUML" arrive="PanelBoutons"     multDepart="1" multArrive="1" roleArrive="panelBoutons"/>
+	<relation type="association" depart="FrameUML" arrive="PanelParametrage" multDepart="1" multArrive="1" roleArrive="panelParam"/>
+	<relation type="association" depart="FrameUML" arrive="PanelGraphique"   multDepart="1" multArrive="1" roleArrive="panelGraphique"/>
+	<relation type="association" depart="FrameUML" arrive="PanelZoom"        multDepart="1" multArrive="1" roleArrive="panelZoom"/>
+	<relation type="association" depart="PanelParametrage" arrive="PanelEdition" multDepart="1" multArrive="1" roleArrive="ongletEdition"/>
+	<relation type="association" depart="PanelParametrage" arrive="PanelXML"     multDepart="1" multArrive="1" roleArrive="ongletXML"/>
+
+	<!-- Vue : accès au contrôleur -->
+	<relation type="association" depart="MenuBarUML"     arrive="Controleur" multDepart="1" multArrive="1" roleArrive="ctrl"/>
+	<relation type="association" depart="PanelBoutons"   arrive="Controleur" multDepart="1" multArrive="1" roleArrive="ctrl"/>
+	<relation type="association" depart="PanelEdition"   arrive="Controleur" multDepart="1" multArrive="1" roleArrive="ctrl"/>
+	<relation type="association" depart="PanelGraphique" arrive="Controleur" multDepart="1" multArrive="1" roleArrive="ctrl"/>
+	<relation type="association" depart="PanelZoom"      arrive="Controleur" multDepart="1" multArrive="1" roleArrive="ctrl"/>
+	<relation type="association" depart="PanelGraphique" arrive="Classe"     multDepart="0..*" multArrive="0..1" roleArrive="selection"/>
+	<relation type="association" depart="PanelEdition"   arrive="Classe"     multDepart="0..*" multArrive="0..1" roleArrive="classeEditee"/>
+
+	<!-- Métier -->
+	<relation type="association" depart="Diagramme" arrive="Classe"    multDepart="1" multArrive="1..*" roleArrive="classes"/>
+	<relation type="association" depart="Diagramme" arrive="Relation"  multDepart="1" multArrive="0..*" roleArrive="relations"/>
+	<relation type="association" depart="Classe"    arrive="Attribut"  multDepart="1" multArrive="0..*" roleArrive="attributs"/>
+	<relation type="association" depart="Classe"    arrive="Methode"   multDepart="1" multArrive="0..*" roleArrive="methodes"/>
+	<relation type="association" depart="Methode"   arrive="Parametre" multDepart="1" multArrive="0..*" roleArrive="parametres"/>
+	<relation type="association" depart="Relation"  arrive="TypeRelation" multDepart="0..*" multArrive="1" roleArrive="type"/>
+	<relation type="association" depart="Relation"  arrive="Classe" multDepart="0..*" multArrive="1"    roleArrive="depart"/>
+	<relation type="association" depart="Relation"  arrive="Classe" multDepart="0..*" multArrive="1"    roleArrive="arrive"/>
+	<relation type="association" depart="Relation"  arrive="Classe" multDepart="0..*" multArrive="0..1" roleArrive="classeAssoc"/>
+
+</diagramme>
