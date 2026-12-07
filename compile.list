@@ -1,0 +1,13 @@
+./metier/EVisibilite.java
+./metier/EStereotype.java
+./metier/ETypeRelation.java
+
+./metier/Parametre.java
+./metier/Membre.java
+./metier/Attribut.java
+./metier/Methode.java
+./metier/Classe.java
+./metier/Relation.java
+./metier/Diagramme.java
+./metier/LectureXml.java
+./metier/EcritureXml.java 
