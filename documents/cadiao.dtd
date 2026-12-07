@@ -1,0 +1,60 @@
+< !ELEMENT diagramme ( classe+ , relation* ) >
+< !ATTLIST diagramme 
+	nom  CDATA  #REQUIRED 
+>
+
+
+< !ELEMENT classe ( attribut* , methode* ) >
+< !ATTLIST classe
+	nom          CDATA                                  #REQUIRED
+	stereotype  ( interface | enumeration | class     ) "class"
+	visibilite  ( public    | private     | protected ) "public" 
+	abstract    ( true      | false                   ) "false"
+	positionX    CDATA                                  "0"
+	positionY    CDATA                                  "0"
+	masquer      ( true   | false                     ) "false"
+>
+
+
+< !ELEMENT attribut EMPTY >
+< !ATTLIST attribut
+	nom          CDATA                            #REQUIRED
+	type         CDATA                            #REQUIRED
+	multiplicite CDATA                            #IMPLIED
+	visibilite   ( public | private | protected ) "private"
+	static       ( true   | false )               "false"
+	constante    ( true   | false )               "false"
+	masquer      ( true   | false )               "false"
+>
+
+
+< !ELEMENT methode ( parametre* ) >
+< !ATTLIST methode
+	nom         CDATA                           #REQUIRED
+	retour      CDATA                           #REQUIRED
+	visibilite ( public | private | protected ) "public"
+	abstract   ( true   | false)                "false"
+	static     ( true   | false)                "false"
+	masquer    ( true   | false )               "false"
+>
+
+
+< !ELEMENT parametre EMPTY >
+< !ATTLIST parametre 
+	type  CDATA  #REQUIRED
+	nom   CDATA  #REQUIRED
+>
+
+
+< !ELEMENT relation EMPTY >
+< !ATTLIST relation
+	type        ( association | generalisation | implementation ) #REQUIRED
+	depart      CDATA                                             #REQUIRED
+	arrive      CDATA                                             #REQUIRED
+	multDepart  CDATA                                             #REQUIRED
+	multArrive  CDATA                                             #REQUIRED
+	roleDepart  CDATA                                             #IMPLIED
+	roleArrive  CDATA                                             #IMPLIED
+	classeAssoc CDATA                                             #IMPLIED
+>
+
