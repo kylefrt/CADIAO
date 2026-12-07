@@ -11,12 +11,15 @@ import java.awt.Label;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 
-public class PanelEdition extends JPanel
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+public class PanelEdition extends JPanel implements ActionListener
 {
 	private JButton             btnAjouterAttribut;
 	private JButton             btnAjouterMethodes;
-	private ArrayList<JButton>  tabBtnRetirerAttribut;
-	private ArrayList<JButton>  tabBtnRetirerMethode;
+	private ArrayList<JButton>  lstBtnRetirerAttribut;
+	private ArrayList<JButton>  lstBtnRetirerMethode;
 	private JButton             btnAppliquer;
 
 
@@ -32,8 +35,8 @@ public class PanelEdition extends JPanel
 		this.btnAjouterMethodes = new JButton("Ajouter une méthode");
 		this.btnAppliquer       = new JButton("Appliquer");
 
-		this.tabBtnRetirerAttribut = new ArrayList<JButton>();
-		this.tabBtnRetirerMethode  = new ArrayList<JButton>();
+		this.lstBtnRetirerAttribut = new ArrayList<JButton>();
+		this.lstBtnRetirerMethode  = new ArrayList<JButton>();
 
 		//Panel
 		JPanel panelAttribut = new JPanel();
@@ -75,5 +78,41 @@ public class PanelEdition extends JPanel
 		/*------------------------------------- */
 		/*     Activation des composants        */
 		/*------------------------------------- */
+
+		this.btnAjouterAttribut.addActionListener(this) ; 
+		this.btnAjouterMethodes.addActionListener(this) ;
+		this.btnAppliquer.      addActionListener(this) ; 
+
+		for(int cpt = 0 ; cpt < this.lstBtnRetirerAttribut.size() ; cpt ++ )
+		{
+			this.lstBtnRetirerAttribut.get(cpt).addActionListener(this); 
+			this.lstBtnRetirerMethode.get(cpt).addActionListener(this) ; 
+		}
+	}
+
+	public void actionPerformed ( ActionEvent e )
+	{
+		if ( e.getSource() ==  this.btnAjouterAttribut  )
+		{
+			System.out.println("AJOUTER ATTRIBUT");
+		}
+		if ( e.getSource() ==  this.btnAjouterMethodes )
+		{
+			System.out.println("AJOUTER METHODES ");
+		}
+
+		if ( e.getSource() ==  this.btnAppliquer  )
+		{
+			System.out.println("APPLIQUER");
+		}
+
+		///Ont verifie le clic en parcourant le tableau 
+		for (int cpt = 0; cpt < this.lstBtnRetirerAttribut.size(); cpt++)
+		{
+			if (e.getSource() == this.lstBtnRetirerAttribut.get(cpt) || e.getSource() == this.lstBtnRetirerMethode.get(cpt))
+			{
+				System.out.println("Bouton n°" + cpt + " cliqué");
+			}
+		}
 	}
 }
