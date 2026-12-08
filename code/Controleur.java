@@ -53,7 +53,7 @@ public class Controleur
 		{
 			if(classe.getNom().equals(nomClasse))
 			{
-				for(Attribut attribut : classe.getAttribut())
+				for(Attribut attribut : classe.getAttributs())
 					lstAttributs.add(attribut.toString());
 			}
 				
@@ -71,7 +71,7 @@ public class Controleur
 		{
 			if(classe.getNom().equals(nomClasse))
 			{
-				for(Methode methode : classe.getMethode())
+				for(Methode methode : classe.getMethodes())
 					lstMethodes.add(methode.toString());
 			}
 				

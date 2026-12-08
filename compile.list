@@ -13,7 +13,6 @@
 ./code/metier/EcritureXml.java 
 
 
-./code/vue/PanelBoutonBarre.java
 ./code/vue/PanelAffichage.java
 ./code/vue/PanelBoutons.java
 ./code/vue/PanelEdition.java 
