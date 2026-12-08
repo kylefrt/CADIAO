@@ -1,5 +1,7 @@
 package code.vue;
 
+import code.Controleur;
+
 import javax.swing.JButton;
 import javax.swing.JPanel;
 import java.awt.BorderLayout;
@@ -11,11 +13,13 @@ public class PanelPrincipal extends JPanel
 	private PanelZoom panelZoom ; 
 	private PanelEdition panelEdition ;
 	private PanelAffichage panelAffichage ; 
-	private Boolean estInverse ;  
+	private Boolean estInverse ; 
+	private Controleur ctrl; 
 
 
-	public PanelPrincipal()
+	public PanelPrincipal(Controleur ctrl)
 	{
+		this.ctrl = ctrl;
 		this.estInverse = false ; 
 		this.setLayout(new BorderLayout());
 
@@ -26,7 +30,7 @@ public class PanelPrincipal extends JPanel
 		this.panelBtn      		 = new PanelBoutons()  ;
 		this.panelEdition        = new PanelEdition()      ;
 		this.panelZoom           = new PanelZoom()         ; 
-		this.panelAffichage      = new PanelAffichage()    ; 
+		this.panelAffichage      = new PanelAffichage(this.ctrl)    ; 
 
 		/*------------------------------------- */
 		/*   Positionnement des composants      */

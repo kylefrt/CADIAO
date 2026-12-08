@@ -1,3 +1,5 @@
+package code.metier;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -66,6 +68,10 @@ public class Classe
 
 	public List<Attribut> getAttributs() { return this.lstAttribut ;}
 	public List<Methode>  getMethodes()  { return this.lstMethode  ;}
+
+	public int    getNbAtrributs() { return this.lstAttribut.size() ;}                         
+	public int    getNbMethodes ()  { return this.lstMethode.size()  ;}
+
 
 	public boolean estAbstraite()        { return this.abstraite ;}
 	public boolean estMasquer()          { return this.masquer   ;}
