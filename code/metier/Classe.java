@@ -1,7 +1,6 @@
 import java.util.ArrayList;
 import java.util.List;
 
-import org.w3c.dom.Attr;
 
 /* SAE 3.01 - Développement d'une application
 * 
