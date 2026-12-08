@@ -91,8 +91,11 @@ public class Attribut extends Membre
         {
             case PRIVATE : sRet += "-"  ;
                 break;
+            case PROTECTED : sRet += "#";
+                break;
             case PUBLIC : sRet += "+"  ;
                 break;
+            default : sRet += "~";
         }
         sRet += this.getNom() + " : " + this.getType() ;  
 

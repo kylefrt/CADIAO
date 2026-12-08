@@ -257,7 +257,7 @@ public class LectureXml
 	{
 		switch (valeur.toLowerCase())
 		{
-			case "prive":
+			case "private":
 				return EVisibilite.PRIVATE;
 			case "protected":
 				return EVisibilite.PROTECTED;
