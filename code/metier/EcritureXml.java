@@ -1,3 +1,5 @@
+package code.metier;
+
 import java.io.File;
 import org.w3c.dom.Element;
 

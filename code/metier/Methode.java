@@ -1,3 +1,5 @@
+package code.metier;
+
 import java.util.*;
 
 /* SAE 3.01 - Développement d'une application
@@ -101,6 +103,21 @@ public class Methode extends Membre
             sRet += "</methode>";
         }
 
+        return sRet;
+    }
+
+    public String toString()
+    {
+        String sRet = "" ;
+        switch (this.getVisibilite()) 
+        {
+            case PRIVATE : sRet += "-"  ;
+                break;
+            case PUBLIC : sRet += "+"  ;
+                break;
+        }
+        sRet += this.getNom()  + " () : " + this.getRetour() ;
+        
         return sRet;
     }
 }

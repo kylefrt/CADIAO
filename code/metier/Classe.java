@@ -1,3 +1,5 @@
+package code.metier;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -65,8 +67,12 @@ public class Classe
 	public EVisibilite  getVisibilite() { return this.visibilite ;}
 	public List<Membre> getMembres()    { return this.lstMembres ;}
 
-	public List<Attribut> getAttribut() { return this.lstAttribut ;}
-	public List<Methode>  getMethode()  { return this.lstMethode  ;}
+	public List<Attribut> getAttribut  () { return this.lstAttribut       ;}
+	public List<Methode>  getMethode   () { return this.lstMethode        ;}
+
+	public int            getNbAtrributs() { return this.lstMethode.size() ;}                         
+	public int            getNbMethodes ()  { return this.lstMethode.size()  ;}
+
 
 	public boolean estAbstraite()     { return this.abstraite ;}
 	public boolean estMasquer()       { return this.masquer   ;}
@@ -107,11 +113,11 @@ public class Classe
 	
 	public void ajouterAttribut ( Attribut attribut )
     {
-        if ( attribut != null ){ this.lstMembres.add ( attribut ) ;}
+        if ( attribut != null ){ this.lstAttribut.add ( attribut ) ;}
     }
 	
 	public void ajouterMethode ( Methode methode )
     {
-        if ( methode != null ){ this.lstMembres.add ( methode ) ;}
+        if ( methode != null ){ this.lstMethode.add ( methode ) ;}
     }
 }

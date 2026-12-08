@@ -5,6 +5,9 @@
 * Date     : 07/12/2026
 * @author  : BASSAM YOUSSIF Youssif , FOREST Kyle , NACEF Malek , RICHARD Jenny
 */
+
+package code.metier;
+
 public class Attribut extends Membre
 {
 	/*----------------------------*/
@@ -79,5 +82,20 @@ public class Attribut extends Membre
             sRet += String.format("%-18s", "masquer=\"" + this.estMasquer() + "\" " );
 
         return sRet += " />\n";
+    }
+
+    public String toString()
+    {
+        String sRet="";
+        switch (this.getVisibilite()) 
+        {
+            case PRIVATE : sRet += "-"  ;
+                break;
+            case PUBLIC : sRet += "+"  ;
+                break;
+        }
+        sRet += this.getNom() + " : " + this.getType() ;  
+
+        return sRet;
     }
 }

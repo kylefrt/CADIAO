@@ -51,7 +51,7 @@ public class FrameUML extends JFrame implements ActionListener
 		/*------------------------------------- */
 		/*      Création des composants         */
 		/*------------------------------------- */
-		this.panelPrinc= new PanelPrincipal();
+		this.panelPrinc= new PanelPrincipal(this.ctrl);
 		// l'ensemble du menu
 		JMenuBar menuMaBarre = new JMenuBar();
 
