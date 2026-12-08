@@ -44,7 +44,7 @@ public class Classe
 		this.x          = x ;
         this.y          = y ;
 
-        this.stereotype = null ;
+        this.stereotype = EStereotype.CLASS  ;
         this.visibilite = EVisibilite.PUBLIC ;
 
         this.abstraite  = false ;
@@ -58,18 +58,18 @@ public class Classe
 	/*----------------------------*/
 	/*  Accesseur                 */
 	/*----------------------------*/
-	public String       getNom()        { return this.nom        ;}
-	public int          getX()          { return this.x          ;}
-	public int          getY()          { return this.y          ;}
-	public EStereotype  getStereotype() { return this.stereotype ;}
-	public EVisibilite  getVisibilite() { return this.visibilite ;}
-	public List<Membre> getMembres()    { return this.lstMembres ;}
+	public String       getNom()         { return this.nom        ;}
+	public int          getX()           { return this.x          ;}
+	public int          getY()           { return this.y          ;}
+	public EStereotype  getStereotype()  { return this.stereotype ;}
+	public EVisibilite  getVisibilite()  { return this.visibilite ;}
+	public List<Membre> getMembres()     { return this.lstMembres ;}
 
-	public List<Attribut> getAttribut() { return this.lstAttribut ;}
-	public List<Methode>  getMethode()  { return this.lstMethode  ;}
+	public List<Attribut> getAttributs() { return this.lstAttribut ;}
+	public List<Methode>  getMethodes()  { return this.lstMethode  ;}
 
-	public boolean estAbstraite()     { return this.abstraite ;}
-	public boolean estMasquer()       { return this.masquer   ;}
+	public boolean estAbstraite()        { return this.abstraite ;}
+	public boolean estMasquer()          { return this.masquer   ;}
 
 	/*----------------------------*/
 	/*  Modificateur              */
@@ -107,11 +107,11 @@ public class Classe
 	
 	public void ajouterAttribut ( Attribut attribut )
     {
-        if ( attribut != null ){ this.lstMembres.add ( attribut ) ;}
+        if ( attribut != null ){ this.lstAttribut.add ( attribut ) ;}
     }
 	
 	public void ajouterMethode ( Methode methode )
     {
-        if ( methode != null ){ this.lstMembres.add ( methode ) ;}
+        if ( methode != null ){ this.lstMethode.add ( methode ) ;}
     }
 }
