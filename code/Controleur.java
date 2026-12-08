@@ -6,25 +6,30 @@ import code.metier.EVisibilite;
 import code.metier.Methode;
 import code.metier.Attribut;
 import code.metier.Classe;
+import code.metier.LectureXml;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import java.io.File;
+
 public class Controleur
 {
-	private FrameUML  ihm    ;
-	private Diagramme diag   ;
+	private FrameUML   ihm    ;
+	private Diagramme  diag   ;
+	private LectureXml lXML   ;
 	private List<Classe>    lstClasse ;
 
 	public Controleur()
 	{
-		this.ihm       = new FrameUML(this)			   ;
-		this.diag      = new Diagramme("DIAGRAMME TEST")  ;
-		Classe c = new Classe("test",200,200);
-		c.ajouterAttribut(new Attribut("int",true,"TestAttribut", EVisibilite.PRIVATE, false,false));
-		c.ajouterMethode(new Methode("String",false,"TestMethode", EVisibilite.PUBLIC, false , false ));
-		this.diag.ajouterClasse(c) ; 
-		this.lstClasse = this.diag.getAllClasse(); 
+		this.lstClasse = new ArrayList<Classe>(); 
+		
+		this.diag      = new LectureXml().charger( new File("documents/Bibliotheque.xml"))  ;
+		
+		if ( this.diag != null )
+			this.lstClasse = this.diag.getAllClasse();
+		
+		this.ihm       = new FrameUML(this)   ;
 	}
 
 	//public int getNbAtrributs       () { return this.classe.getNbAtrributs();}
@@ -36,7 +41,7 @@ public class Controleur
 	{ 
 		List<String> lstNom = new ArrayList<String>();
 
-		for(Classe classe : lstClasse)
+		for(Classe classe : this.lstClasse)
 		{
 			lstNom.add(classe.getNom());
 		}
