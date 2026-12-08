@@ -93,6 +93,7 @@ public class PanelBoutons extends JPanel implements ActionListener
 			btnEdition.setBackground(new Color(144, 238, 144));
 			btnEdition.setOpaque(true);
 			this.btnLecture.setBackground(null);
+
 			this.btnAjouterClasse.setEnabled(true);
 			this.btnAjouterLien  .setEnabled(true);
 			this.btnAnnuler      .setEnabled(true);
@@ -105,11 +106,37 @@ public class PanelBoutons extends JPanel implements ActionListener
 			btnLecture.setBackground(new Color(144, 238, 144));
 			btnLecture.setOpaque(true);
 			this.btnEdition.setBackground(null);
+
 			this.btnAjouterClasse.setEnabled(false);
 			this.btnAjouterLien  .setEnabled(false);
 			this.btnAnnuler      .setEnabled(false);
 			this.btnReinitialiser.setEnabled(false);
 			this.btnSupprimer    .setEnabled(false);
+		}
+
+		if(e.getSource() == this.btnAjouterClasse)
+		{
+			System.out.println("Ajouter Classe");
+		}
+
+		if(e.getSource() == this.btnAjouterLien)
+		{
+			System.out.println("Ajouter Lien");
+		}
+
+		if(e.getSource() == this.btnAnnuler)
+		{
+			System.out.println("Annuler");
+		}
+
+		if(e.getSource() == this.btnReinitialiser)
+		{
+			System.out.println("Réinitialiser");
+		}
+
+		if(e.getSource() == this.btnSupprimer)
+		{
+			System.out.println("Supprimer");
 		}
 	}
 }

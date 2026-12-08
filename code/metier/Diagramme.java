@@ -5,6 +5,7 @@
 * Date     : 07/12/2026
 * @author  : BASSAM YOUSSIF Youssif , FOREST Kyle , NACEF Malek , RICHARD Jenny
 */
+package code.metier;
 
 import java.util.*;
 
@@ -45,6 +46,9 @@ public class Diagramme
 
 		return null ;
 	}
+
+	public List<Classe> getAllClasse(){return this.lstClasses       ;}
+	public int getNbClasses         (){return this.lstClasses.size();}
 
 
 
