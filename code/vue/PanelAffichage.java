@@ -64,7 +64,7 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 
 	}
 
-	public void adjustmentValueChanged(AdjustmentEvent e) 
+	public void adjustmentValueChanged( AdjustmentEvent e) 
 	{
 
 		if (e.getSource() == this.sbHorizontale) 
