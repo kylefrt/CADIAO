@@ -686,6 +686,8 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 			for (int cpt = 0; cpt < PanelAffichage.this.lstBoites.size(); cpt++)
 				if (PanelAffichage.this.lstBoites.get(cpt).contains(e.getX() + PanelAffichage.this.sbHorizontale.getValue(), e.getY()+ PanelAffichage.this.sbVerticale.getValue()))
 					PanelAffichage.this.nomSelection = PanelAffichage.this.lstNomClasse.get(cpt);
+			
+			PanelAffichage.this.ctrl.setNomClasseSelected( PanelAffichage.this.nomSelection);
 			PanelAffichage.this.repaint();   // pour afficher la nouvelle couleur
 
 			this.posX = e.getX()+ PanelAffichage.this.sbHorizontale.getValue();
@@ -707,4 +709,6 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 			}
 		}
 	}
+
+
 }
