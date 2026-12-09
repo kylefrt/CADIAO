@@ -20,7 +20,6 @@ public class Controleur
 {
 	private FrameUML   ihm    ;
 	private Diagramme  diag   ;
-	private LectureXml lXML   ;
 	private File       file   ;
 	private List<Classe>    lstClasse ;
 
@@ -190,7 +189,7 @@ public class Controleur
 
 			if ( d == null )
 			{
-				JOptionPane.showMessageDialog( this.ihm, "Le fichier sélectionné est invalide.", "Erreur de chargement", JOptionPane.ERROR_MESSAGE );
+				JOptionPane.showMessageDialog( this.ihm, "Le fichier doit être un .xml", "Erreur de chargement", JOptionPane.ERROR_MESSAGE );
             	return;
 			}
 
@@ -203,6 +202,12 @@ public class Controleur
 		{
 			JOptionPane.showMessageDialog( this.ihm, "Le fichier doit être un .xml", "Erreur de chargement", JOptionPane.ERROR_MESSAGE);
 		}
+	}
+	public void deplacerClasse(String nom, int dx, int dy)
+	{
+		Classe c = this.diag.getClasse(nom);
+		if (c != null)
+			c.deplacer(c.getX() + dx, c.getY() + dy);
 	}
 
 
