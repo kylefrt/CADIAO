@@ -2,26 +2,20 @@ package code.vue;
 
 import code.Controleur;
 
-import javax.swing.JFrame;
-import java.awt.Dimension;
-import java.awt.Toolkit;
-import javax.swing.JMenuBar;
-import javax.swing.JMenu;
-import javax.swing.JMenuItem;
-import javax.swing.JFileChooser;
-import javax.swing.JOptionPane;
-import javax.swing.JScrollPane;
-import javax.swing.JTextArea;
-import javax.swing.filechooser.FileNameExtensionFilter;
+import javax.swing.*;
+import javax.swing.filechooser.*;
 
 import java.awt.BorderLayout;
 import java.awt.Desktop;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.Dimension;
+import java.awt.Toolkit;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+
 
 public class FrameUML extends JFrame implements ActionListener
 {
@@ -47,16 +41,12 @@ public class FrameUML extends JFrame implements ActionListener
 
 	public FrameUML(Controleur ctrl)
 	{
-		Dimension tailleEcran;
-		int       largeur = 1000;
-		int       hauteur = 1000;
+		Dimension tailleEcran = Toolkit.getDefaultToolkit().getScreenSize();
+		int       largeur = (int) tailleEcran.getWidth ();
+		int       hauteur = (int) tailleEcran.getHeight();
 
 		this.ctrl       = ctrl;
 		this.estInverse = false;
-
-		tailleEcran = Toolkit.getDefaultToolkit().getScreenSize();
-		largeur     = (int) tailleEcran.getWidth();
-		hauteur     = (int) tailleEcran.getHeight();
 
 		this.setTitle("Cadiao");
 		this.setSize(largeur, hauteur);
@@ -92,7 +82,6 @@ public class FrameUML extends JFrame implements ActionListener
 		/*   Positionnement des composants      */
 		/*------------------------------------- */
 
-		// les panels (une JFrame est déjà en BorderLayout)
 		this.add(this.panelBtn,       BorderLayout.NORTH);
 		this.add(this.panelZoom,      BorderLayout.SOUTH);
 		this.add(this.panelEdition,   BorderLayout.WEST);
@@ -113,6 +102,7 @@ public class FrameUML extends JFrame implements ActionListener
 		menuMaBarre.add(menuFichier);
 		menuMaBarre.add(menuAffichage);
 		menuMaBarre.add(menuAide);
+
 		this.setJMenuBar(menuMaBarre);
 
 		/*------------------------------------- */
@@ -135,7 +125,7 @@ public class FrameUML extends JFrame implements ActionListener
 	/*     Méthodes appelées par le ctrl    */
 	/*------------------------------------- */
 
-	/* redessine le diagramme (à appeler après chaque modification) */
+	/* redessine le diagramme */
 	public void majIHM()
 	{
 		this.panelAffichage.repaint();

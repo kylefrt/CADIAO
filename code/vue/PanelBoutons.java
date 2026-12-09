@@ -1,13 +1,9 @@
 package code.vue;
 
-import javax.swing.ButtonGroup;
-import javax.swing.JButton;
-import javax.swing.JPanel;
-import javax.swing.JToggleButton;
+import javax.swing.*;
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
-import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.Color;
@@ -35,21 +31,24 @@ public class PanelBoutons extends JPanel implements ActionListener
 		this.btnAjouterClasse = new JButton("Ajouter une classe"  );
 		this.btnAjouterLien   = new JButton("Ajouter un lien"     );
 		this.btnSupprimer     = new JButton("Supprimer une classe");
+
 		this.btnLecture       = new JToggleButton("Mode Lecture");
 		this.btnEdition       = new JToggleButton("Mode Édition", true);
 
 		this.btnEdition.setContentAreaFilled(false);
 		this.btnLecture.setContentAreaFilled(false);
+
 		this.btnEdition.setBackground(new Color(144, 238, 144));
 		this.btnEdition.setOpaque(true);
+
 		ButtonGroup groupe = new ButtonGroup();
 		groupe.add(this.btnLecture);
 		groupe.add(this.btnEdition);
 
 		//Création de sous Panel
-		JPanel panelAction = new JPanel(); //btn annuller et réinitialiser
+		JPanel panelAction = new JPanel(); //btn annulé et réinitialiser
 		JPanel panelCreer  = new JPanel(); //btn ajouter classe, ajouter lien et supprimer classe
-		JPanel panelMode   = new JPanel(); //btn lacture et modification
+		JPanel panelMode   = new JPanel(); //btn lecture et modification
 
 		panelAction.setLayout(new FlowLayout(FlowLayout.LEFT));
 		panelCreer .setLayout(new FlowLayout());
@@ -67,8 +66,7 @@ public class PanelBoutons extends JPanel implements ActionListener
 		panelMode  .add(this.btnLecture       );
 		panelMode  .add(this.btnEdition       );
 
-
-
+		
 		this.add(panelAction, BorderLayout.WEST);
 		this.add(panelCreer );
 		this.add(panelMode, BorderLayout.EAST  );
