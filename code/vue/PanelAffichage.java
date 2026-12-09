@@ -33,7 +33,7 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 	private JScrollBar      sbHorizontale ; 
 	private JScrollBar      sbVerticale   ;
 	
-	public PanelAffichage(Controleur ctrl )
+	public PanelAffichage( Controleur ctrl )
 	{
 		/*------------------------------------- */
 		/*      Création des composants         */
