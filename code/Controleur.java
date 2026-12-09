@@ -24,7 +24,7 @@ public class Controleur
 	{
 		this.lstClasse = new ArrayList<Classe>(); 
 		
-		this.diag      = new LectureXml().charger( new File("documents/Bibliotheque.xml"))  ;
+		this.diag      = new LectureXml().charger( new File("../documents/Bibliotheque.xml"))  ;
 		
 		if ( this.diag != null )
 			this.lstClasse = this.diag.getAllClasse();
@@ -114,7 +114,13 @@ public class Controleur
 		}	
 		return posY;
 	}
-
+	//Méthode pour deplacer les classe a la souris 
+	public void deplacerClasse(String nom, int dx, int dy)
+	{
+		Classe c = this.diag.getClasse(nom);
+		if (c != null)
+			c.deplacer(c.getX() + dx, c.getY() + dy);
+	}
 
 	public int getNbRelations()
 	{
