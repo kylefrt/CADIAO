@@ -157,11 +157,18 @@ public class FrameUML extends JFrame implements ActionListener
 		/* ---------- MENU FICHIER ---------- */
 		if (e.getSource() == this.menuiFichierOuvrir)
 		{
-			JFileChooser chooser;
+			JFileChooser chooser = new JFileChooser( new File(".."));
+			FileNameExtensionFilter filtre = new FileNameExtensionFilter("Fichier XML (*.xml)", "xml");
 
-			chooser = new JFileChooser();
+			chooser.setFileFilter(filtre);
 
 			int retour = chooser.showOpenDialog(this);
+
+			if ( retour == JFileChooser.APPROVE_OPTION )
+			{
+				File file = chooser.getSelectedFile();
+				this.ctrl.setFile( file.getAbsolutePath() );
+			}
 		}
 
 		if (e.getSource() == this.menuiFichierQuitter)

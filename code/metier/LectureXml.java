@@ -56,7 +56,6 @@ public class LectureXml
 		}
 		catch (Exception e)
 		{
-			e.printStackTrace();
 			return null;
 		}
 	}
