@@ -116,6 +116,45 @@ public class Controleur
 	}
 
 
+	public int getNbRelations()
+	{
+		if ( this.diag == null ) return 0;
+		return this.diag.getAllRelations().size();
+	}
+
+	public String getRelationDepart(int index)
+	{
+		return this.diag.getAllRelations().get(index).getDepart().getNom();
+	}
+
+	public String getRelationArrivee(int index)
+	{
+		return this.diag.getAllRelations().get(index).getArrive().getNom();
+	}
+
+	public String getRelationClassAssoc(int index)
+	{
+		if (this.diag.getAllRelations().get(index).getClassAssoc() == null)
+			return null;
+
+		return this.diag.getAllRelations().get(index).getClassAssoc().getNom();
+	}
+
+	public String getRelationType(int index)
+	{
+		return this.diag.getAllRelations().get(index).getType().name();
+	}
+
+	public String getRelationMultDepart(int index)
+	{
+		return this.diag.getAllRelations().get(index).getMultDepart();
+	}
+
+	public String getRelationMultArrive(int index)
+	{
+		return this.diag.getAllRelations().get(index).getMultArrive();
+	}
+
 
 	public static void main(String[] arg)
 	{
