@@ -33,14 +33,13 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 
 	private String nomSelection;   // nom de la classe cliquée 
 	private boolean estSelectionne ; 
-	private String nomSelection;   // nom de la classe cliquée 
-	private boolean estSelectionne ; 
 
-	public PanelAffichage(Controleur ctrl )
-	{
 
 	private JScrollBar      sbHorizontale ; 
 	private JScrollBar      sbVerticale   ;
+
+	public PanelAffichage(Controleur ctrl )
+	{
 	
 
 		/*------------------------------------- */
@@ -92,7 +91,6 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 			//System.out.println("Scrollbar : " + this.sbVerticale.getValue()); 
 			this.repaint();
 		}
->>>>>>> youssif
 	}
 
 	public void paintComponent(Graphics g)

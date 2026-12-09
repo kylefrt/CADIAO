@@ -214,12 +214,7 @@ public class Controleur
 			JOptionPane.showMessageDialog( this.ihm, "Le fichier doit être un .xml", "Erreur de chargement", JOptionPane.ERROR_MESSAGE);
 		}
 	}
-	public void deplacerClasse(String nom, int dx, int dy)
-	{
-		Classe c = this.diag.getClasse(nom);
-		if (c != null)
-			c.deplacer(c.getX() + dx, c.getY() + dy);
-	}
+
 
 
 
