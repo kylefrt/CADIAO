@@ -138,7 +138,7 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 
 			int hNom  = hLigne;
 			int hAtt  = lstNomAttributs.size() * hLigne;
-			int hMeth = lstNomMethodes.size()  * hLigne;
+			int hMeth = lstNomMethodes. size()  * hLigne;
 
 			int x = this.ctrl.getPosX(lstNomClasse.get(cpt));
 			int y = this.ctrl.getPosY(lstNomClasse.get(cpt));
