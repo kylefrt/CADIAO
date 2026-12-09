@@ -3,6 +3,8 @@ package code.vue;
 import code.Controleur;
 
 import javax.swing.JFrame;
+import java.awt.Dimension;
+import java.awt.Toolkit;
 import javax.swing.JMenuBar;
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
@@ -45,11 +47,19 @@ public class FrameUML extends JFrame implements ActionListener
 
 	public FrameUML(Controleur ctrl)
 	{
+		Dimension tailleEcran;
+		int       largeur = 1000;
+		int       hauteur = 1000;
+
 		this.ctrl       = ctrl;
 		this.estInverse = false;
 
+		tailleEcran = Toolkit.getDefaultToolkit().getScreenSize();
+		largeur     = (int) tailleEcran.getWidth();
+		hauteur     = (int) tailleEcran.getHeight();
+
 		this.setTitle("Cadiao");
-		this.setSize(1000, 700);
+		this.setSize(largeur, hauteur);
 		this.setLocation(20, 20);
 
 		/*------------------------------------- */
