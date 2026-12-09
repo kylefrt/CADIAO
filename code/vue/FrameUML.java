@@ -213,7 +213,6 @@ public class FrameUML extends JFrame implements ActionListener
 	}
 
 	/* met le panel d'édition à gauche ou à droite */
-	public void inverserCote()
 
 	/*------------------------------------- */
 	/*     Méthodes appelées par le ctrl    */
@@ -368,4 +367,3 @@ public class FrameUML extends JFrame implements ActionListener
 				"Raccourcis clavier", JOptionPane.INFORMATION_MESSAGE);
 		}
 	}
-}
