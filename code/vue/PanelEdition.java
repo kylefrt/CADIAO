@@ -16,11 +16,12 @@ import java.awt.event.ActionListener;
 
 public class PanelEdition extends JPanel implements ActionListener
 {
-	private JButton             btnAjouterAttribut;
-	private JButton             btnAjouterMethodes;
+	private JButton             btnAjouterAttribut   ;
+	private JButton             btnAjouterMethodes   ;
 	private ArrayList<JButton>  lstBtnRetirerAttribut;
-	private ArrayList<JButton>  lstBtnRetirerMethode;
-	private JButton             btnAppliquer;
+	private ArrayList<JButton>  lstBtnRetirerMethode ;
+	private JButton             btnAppliquer         ;
+	private boolean             estSelectionne       ; 
 
 
 	public PanelEdition()

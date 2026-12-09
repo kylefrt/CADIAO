@@ -17,6 +17,8 @@ import java.awt.BasicStroke;
 import java.awt.Stroke;
 import java.awt.Color;
 import java.awt.Polygon;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 
 public class PanelAffichage extends JPanel
@@ -26,12 +28,21 @@ public class PanelAffichage extends JPanel
 	private List<String>    lstNomAttributs ;
 	private List<String>    lstNomMethodes  ;
 	private List<Rectangle> lstBoites       ;
-	
+	private String nomSelection;   // nom de la classe cliquée 
+	private boolean estSelectionne ; 
+
 	public PanelAffichage(Controleur ctrl )
 	{
 		this.ctrl = ctrl ; 
 		this.setLayout(new BorderLayout());
 		this.lstBoites = new ArrayList<Rectangle>();
+
+		this.nomSelection = "";
+		this.estSelectionne = false ; 
+
+		GererSouris gereSouris = new GererSouris();
+		this.addMouseListener      (gereSouris);
+		this.addMouseMotionListener(gereSouris);
 	}
 
 	public void paintComponent(Graphics g)
@@ -91,7 +102,22 @@ public class PanelAffichage extends JPanel
 			int largeurBox = largeur + 10;
 			int hauteurBox = hNom + hAtt + hMeth + 10;
 
+			if (lstNomClasse.get(cpt).equals(this.nomSelection))
+			{
+					g.setColor(Color.BLUE);
+					this.estSelectionne = true ; 
+			}
+			else
+			{
+				g.setColor(Color.BLACK);
+			}
+
+			g.setStroke( new BasicStroke(2.5f));
 			g.drawRect(x, y, largeurBox, hauteurBox);
+			g.setStroke( new BasicStroke(1.0f));
+			
+			g.setColor(Color.BLACK);
+			
 			this.lstBoites.add(new Rectangle(x, y, largeur + 10, hNom + hAtt + hMeth + 10));
 
 			String nomClasse = lstNomClasse.get(cpt);
@@ -586,5 +612,39 @@ public class PanelAffichage extends JPanel
 		}
 
 		g2.drawString(mult, xTexte, yTexte);
+	}
+
+	private class GererSouris extends MouseAdapter
+	{
+		int posX, posY;
+
+		public void mousePressed(MouseEvent e)
+		{
+			PanelAffichage.this.nomSelection = null;
+
+			// on cherche la boîte sous la souris
+			for (int cpt = 0; cpt < PanelAffichage.this.lstBoites.size(); cpt++)
+				if (PanelAffichage.this.lstBoites.get(cpt).contains(e.getX(), e.getY()))
+					PanelAffichage.this.nomSelection = PanelAffichage.this.lstNomClasse.get(cpt);
+			PanelAffichage.this.repaint();   // pour afficher la nouvelle couleur
+
+			this.posX = e.getX();
+			this.posY = e.getY();
+
+			PanelAffichage.this.repaint();   // pour afficher la nouvelle couleur
+		}
+
+		public void mouseDragged(MouseEvent e)
+		{
+			if (PanelAffichage.this.nomSelection != null)
+			{
+				PanelAffichage.this.ctrl.deplacerClasse(PanelAffichage.this.nomSelection,
+														e.getX() - this.posX,
+														e.getY() - this.posY);
+				this.posX = e.getX();
+				this.posY = e.getY();
+				PanelAffichage.this.repaint();
+			}
+		}
 	}
 }
