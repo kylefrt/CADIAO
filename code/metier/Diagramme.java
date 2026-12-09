@@ -50,6 +50,8 @@ public class Diagramme
 	public List<Classe> getAllClasse(){return this.lstClasses       ;}
 	public int getNbClasses         (){return this.lstClasses.size();}
 
+	public List<Relation> getAllRelations(){return this.lstRelations;}
+
 
 
 	/*----------------------------*/

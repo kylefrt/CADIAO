@@ -119,4 +119,15 @@ public class Classe
     {
         if ( methode != null ){ this.lstMethode.add ( methode ) ;}
     }
+
+
+	public int getAncreX ( int largeur )
+	{
+		return this.x + ( largeur / 2 );
+	}
+
+	public int getAncreY ( int hauteur )
+	{
+		return this.y + ( hauteur / 2 );
+	}
 }
