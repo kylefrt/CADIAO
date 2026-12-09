@@ -28,11 +28,8 @@ public class Controleur
 
 		this.lstClasse = new ArrayList<Classe>(); 
 		
-		this.diag      = new LectureXml().charger( new File("../documents/Bibliotheque.xml"))  ;
-		
-		if ( this.diag != null )
-			this.lstClasse = this.diag.getAllClasse();
-
+		this.file      = null;
+		this.diag      = null;
 		
 		this.ihm       = new FrameUML(this)   ;
 	}
