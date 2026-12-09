@@ -10,31 +10,38 @@ import code.metier.LectureXml;
 
 import java.util.ArrayList;
 import java.util.List;
-
 import java.io.File;
+
+
+import javax.swing.JOptionPane;
+
 
 public class Controleur
 {
 	private FrameUML   ihm    ;
 	private Diagramme  diag   ;
 	private LectureXml lXML   ;
+	private File       file   ;
 	private List<Classe>    lstClasse ;
 
 	public Controleur()
 	{
-		this.lstClasse = new ArrayList<Classe>(); 
-		
-		this.diag      = new LectureXml().charger( new File("documents/Bibliotheque.xml"))  ;
-		
-		if ( this.diag != null )
-			this.lstClasse = this.diag.getAllClasse();
+		this.lstClasse = new ArrayList<Classe>();
+		this.file      = null;
+		this.diag      = null;
 		
 		this.ihm       = new FrameUML(this)   ;
 	}
 
 	//public int getNbAtrributs       () { return this.classe.getNbAtrributs();}
 	//public int getNbMethodes        () { return this.classe.getNbMethodes() ;}
-	public int getNbClasses           () { return this.diag.getNbClasses()    ;}
+	public int getNbClasses           () 
+	{ 
+		if ( this.diag == null )
+			return 0;
+
+		return this.diag.getNbClasses()    ;
+	}
 
 	//Retourne la liste de tout les nom de classe
 	public List<String> getNomClasse      () 
@@ -87,7 +94,7 @@ public class Controleur
 
 	public int getPosX    (String nomClasse) 
 	{ 
-		Integer posX = null;
+		Integer posX = 0;
 
 		for(Classe classe : lstClasse)
 		{
@@ -102,7 +109,7 @@ public class Controleur
 
 	public int getPosY    (String nomClasse) 
 	{ 
-		Integer posY = null;
+		Integer posY = 0;
 
 		for(Classe classe : lstClasse)
 		{
@@ -124,11 +131,17 @@ public class Controleur
 
 	public String getRelationDepart(int index)
 	{
+		if ( this.diag == null )
+			return "";
+
 		return this.diag.getAllRelations().get(index).getDepart().getNom();
 	}
 
 	public String getRelationArrivee(int index)
 	{
+		if ( this.diag == null )
+			return "";
+
 		return this.diag.getAllRelations().get(index).getArrive().getNom();
 	}
 
@@ -137,23 +150,61 @@ public class Controleur
 		if (this.diag.getAllRelations().get(index).getClassAssoc() == null)
 			return null;
 
+		if ( this.diag.getAllRelations().get(index).getClassAssoc() == null )
+			return null;
+
 		return this.diag.getAllRelations().get(index).getClassAssoc().getNom();
 	}
 
 	public String getRelationType(int index)
 	{
+		if ( this.diag == null )
+			return null;
+		
 		return this.diag.getAllRelations().get(index).getType().name();
 	}
 
 	public String getRelationMultDepart(int index)
 	{
+		if ( this.diag == null )
+			return "";
+		
 		return this.diag.getAllRelations().get(index).getMultDepart();
 	}
 
 	public String getRelationMultArrive(int index)
 	{
+		if ( this.diag == null )
+			return "";
+		
 		return this.diag.getAllRelations().get(index).getMultArrive();
 	}
+
+	public void setFile ( String url )
+	{
+		this.file = new File ( url );
+
+		try 
+		{
+			Diagramme d = new LectureXml().charger(file);
+
+			if ( d == null )
+			{
+				JOptionPane.showMessageDialog( this.ihm, "Le fichier sélectionné est invalide.", "Erreur de chargement", JOptionPane.ERROR_MESSAGE );
+            	return;
+			}
+
+			this.diag = d;
+			this.lstClasse = this.diag.getAllClasse();
+
+			this.ihm.majIHM();
+		}
+		catch ( Exception e )
+		{
+			JOptionPane.showMessageDialog( this.ihm, "Le fichier doit être un .xml", "Erreur de chargement", JOptionPane.ERROR_MESSAGE);
+		}
+	}
+
 
 
 	public static void main(String[] arg)

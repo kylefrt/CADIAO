@@ -58,6 +58,12 @@ public class PanelAffichage extends JPanel
 		g.setFont(policeNormale);
 		fm = g.getFontMetrics();
 		
+		if ( this.ctrl.getNbClasses() == 0 )
+		{
+			this.lstBoites.clear();
+			return;
+		}
+
 		this.lstBoites.clear();
 		for (int cpt = 0; cpt < ctrl.getNbClasses(); cpt++)
 		{
@@ -120,6 +126,9 @@ public class PanelAffichage extends JPanel
 
 	public void dessinerLien(Graphics2D g2)
 	{
+		if ( this.ctrl.getNbRelations() == 0 )
+			return;
+		
 		// [indexBoite][0:Haut, 1:Bas, 2:Gauche, 3:Droite]
 		int[][] nbLiensParCote = new int[this.lstBoites.size()][4];
 
