@@ -135,7 +135,7 @@
 
 
 
-	<!-- Classe-association -->
+	<!-- Classe association -->
 	<classe nom="Emprunt" positionX="210" positionY="480">
 
 		<attribut nom="dateEmprunt" type="String"/>
