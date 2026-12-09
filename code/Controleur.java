@@ -25,7 +25,9 @@ public class Controleur
 
 	public Controleur()
 	{
-		this.lstClasse = new ArrayList<Classe>();
+
+		this.lstClasse = new ArrayList<Classe>(); 
+		
 		this.file      = null;
 		this.diag      = null;
 		
@@ -120,7 +122,13 @@ public class Controleur
 		}	
 		return posY;
 	}
-
+	//Méthode pour deplacer les classe a la souris 
+	public void deplacerClasse(String nom, int dx, int dy)
+	{
+		Classe c = this.diag.getClasse(nom);
+		if (c != null)
+			c.deplacer(c.getX() + dx, c.getY() + dy);
+	}
 
 	public int getNbRelations()
 	{
@@ -203,12 +211,7 @@ public class Controleur
 			JOptionPane.showMessageDialog( this.ihm, "Le fichier doit être un .xml", "Erreur de chargement", JOptionPane.ERROR_MESSAGE);
 		}
 	}
-	public void deplacerClasse(String nom, int dx, int dy)
-	{
-		Classe c = this.diag.getClasse(nom);
-		if (c != null)
-			c.deplacer(c.getX() + dx, c.getY() + dy);
-	}
+
 
 	public void setNomClasseSelected ( String name )
 	{

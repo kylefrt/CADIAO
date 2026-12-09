@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.ArrayList;
 
 import javax.swing.JPanel;
+import javax.swing.JScrollBar;
 
 import java.awt.BorderLayout;
 import java.awt.Graphics;
@@ -17,25 +18,41 @@ import java.awt.BasicStroke;
 import java.awt.Stroke;
 import java.awt.Color;
 import java.awt.Polygon;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
+import java.awt.event.*;
+import javax.swing.*;
 
 
-public class PanelAffichage extends JPanel
+
+public class PanelAffichage extends JPanel implements AdjustmentListener 
 {
 	private Controleur      ctrl            ;
 	private List<String>    lstNomClasse    ; 
 	private List<String>    lstNomAttributs ;
 	private List<String>    lstNomMethodes  ;
 	private List<Rectangle> lstBoites       ;
+
 	private String nomSelection;   // nom de la classe cliquée 
 	private boolean estSelectionne ; 
 
+
+	private JScrollBar      sbHorizontale ; 
+	private JScrollBar      sbVerticale   ;
+
 	public PanelAffichage(Controleur ctrl )
 	{
+	
+
+		/*------------------------------------- */
+		/*      Création des composants         */
+		/*------------------------------------- */
+
 		this.ctrl = ctrl ; 
 		this.setLayout(new BorderLayout());
 		this.lstBoites = new ArrayList<Rectangle>();
+		
+		sbHorizontale = new JScrollBar ( JScrollBar.HORIZONTAL, 0 , 40 , 0 , 1500 );
+		sbVerticale   = new JScrollBar ( JScrollBar.VERTICAL  , 0 , 40 , 0 , 1500 );
+		
 
 		this.nomSelection = "";
 		this.estSelectionne = false ; 
@@ -43,16 +60,59 @@ public class PanelAffichage extends JPanel
 		GererSouris gereSouris = new GererSouris();
 		this.addMouseListener      (gereSouris);
 		this.addMouseMotionListener(gereSouris);
+
+		/*------------------------------------- */
+		/*   Positionnement des composants      */
+		/*------------------------------------- */
+
+
+		/*------------------------------------- */
+		/*     Activation des composants        */
+		/*------------------------------------- */
+
+		this.add( this.sbHorizontale , BorderLayout.SOUTH);
+		this.add( this.sbVerticale   , BorderLayout.EAST);
+
+		this.sbHorizontale.addAdjustmentListener(this);
+		this.sbVerticale  .addAdjustmentListener(this);
+
+	}
+
+	public void adjustmentValueChanged( AdjustmentEvent e) 
+	{
+
+		if (e.getSource() == this.sbHorizontale) 
+		{
+			//System.out.println("Scrollbar : " + this.sbHorizontale.getValue()); 
+			this.repaint();
+		}
+		if (e.getSource() == this.sbVerticale) 
+		{
+			//System.out.println("Scrollbar : " + this.sbVerticale.getValue()); 
+			this.repaint();
+		}
 	}
 
 	public void paintComponent(Graphics g)
 	{
+		//Données
+		Graphics2D g2d;
+		int        decalX;
+		int        decalY;
+
+		//Instruction
 		super.paintComponent(g);
-		
-		Graphics2D g2d = (Graphics2D) g;
+
+		g2d    = (Graphics2D) g.create();
+		decalX = this.sbHorizontale.getValue();
+		decalY = this.sbVerticale  .getValue();
+
+		g2d.translate( - decalX , - decalY );
 
 		this.dessinerRectangle(g2d);
 		this.dessinerLien(g2d);
+
+		g2d.dispose();
 	}
 	
 	public void dessinerRectangle(Graphics2D g)
@@ -230,6 +290,7 @@ public class PanelAffichage extends JPanel
 			int xDep, yDep, xArr, yArr;
 			int xCentreLien, yCentreLien;
 
+			
 			if (Math.abs(dx) > Math.abs(dy))
 			{
 				// LIEN HORIZONTAL (Gauche <-> Droite)

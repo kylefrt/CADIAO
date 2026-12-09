@@ -1,0 +1,11 @@
+Abstract ne doit pas etre true ou false , 
+
+Visibiliter avant le nom 
+
+Quand ya rien , on met pas void (on met rien)
+
+On gere pas agregation et composition 
+
+On gere le fait que la classe peut etre relier a elle meme (deja fait)
+
+ClasseAssoc peut devenir id ref ??
