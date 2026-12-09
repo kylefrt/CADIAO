@@ -83,7 +83,6 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 
 		if (e.getSource() == this.sbHorizontale) 
 		{
-			//System.out.println("Scrollbar : " + this.sbHorizontale.getValue()); 
 			this.repaint();
 		}
 		if (e.getSource() == this.sbVerticale) 
@@ -685,12 +684,12 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 
 			// on cherche la boîte sous la souris
 			for (int cpt = 0; cpt < PanelAffichage.this.lstBoites.size(); cpt++)
-				if (PanelAffichage.this.lstBoites.get(cpt).contains(e.getX(), e.getY()))
+				if (PanelAffichage.this.lstBoites.get(cpt).contains(e.getX() + PanelAffichage.this.sbHorizontale.getValue(), e.getY()+ PanelAffichage.this.sbVerticale.getValue()))
 					PanelAffichage.this.nomSelection = PanelAffichage.this.lstNomClasse.get(cpt);
 			PanelAffichage.this.repaint();   // pour afficher la nouvelle couleur
 
-			this.posX = e.getX();
-			this.posY = e.getY();
+			this.posX = e.getX()+ PanelAffichage.this.sbHorizontale.getValue();
+			this.posY = e.getY()+ PanelAffichage.this.sbVerticale.getValue();
 
 			PanelAffichage.this.repaint();   // pour afficher la nouvelle couleur
 		}
@@ -700,10 +699,10 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 			if (PanelAffichage.this.nomSelection != null)
 			{
 				PanelAffichage.this.ctrl.deplacerClasse(PanelAffichage.this.nomSelection,
-														e.getX() - this.posX,
-														e.getY() - this.posY);
-				this.posX = e.getX();
-				this.posY = e.getY();
+														e.getX() - this.posX + PanelAffichage.this.sbHorizontale.getValue(),
+														e.getY() - this.posY + PanelAffichage.this.sbVerticale.getValue());
+				this.posX = e.getX() + PanelAffichage.this.sbHorizontale.getValue();
+				this.posY = e.getY()+ PanelAffichage.this.sbVerticale.getValue();
 				PanelAffichage.this.repaint();
 			}
 		}
