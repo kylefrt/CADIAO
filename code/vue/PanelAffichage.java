@@ -551,6 +551,11 @@ public class PanelAffichage extends JPanel
 		return y;
 	}
 
+	public String getNomClasseClique ()
+	{
+		return this.nomSelection;
+	}
+
 	private void dessinerEmbout(Graphics2D g2, int x1, int y1, int x2, int y2, String type)
 	{
 		double angle  = Math.atan2(y2 - y1, x2 - x1);
@@ -625,13 +630,18 @@ public class PanelAffichage extends JPanel
 			// on cherche la boîte sous la souris
 			for (int cpt = 0; cpt < PanelAffichage.this.lstBoites.size(); cpt++)
 				if (PanelAffichage.this.lstBoites.get(cpt).contains(e.getX(), e.getY()))
+				{
 					PanelAffichage.this.nomSelection = PanelAffichage.this.lstNomClasse.get(cpt);
+					PanelAffichage.this.ctrl.setNomClasseSelected(PanelAffichage.this.nomSelection);
+				}
+				
 			PanelAffichage.this.repaint();   // pour afficher la nouvelle couleur
 
 			this.posX = e.getX();
 			this.posY = e.getY();
 
 			PanelAffichage.this.repaint();   // pour afficher la nouvelle couleur
+
 		}
 
 		public void mouseDragged(MouseEvent e)

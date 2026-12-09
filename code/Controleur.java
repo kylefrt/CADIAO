@@ -210,6 +210,10 @@ public class Controleur
 			c.deplacer(c.getX() + dx, c.getY() + dy);
 	}
 
+	public void setNomClasseSelected ( String name )
+	{
+		this.ihm.setNomClasseSelected( name );
+	}
 
 
 	public static void main(String[] arg)

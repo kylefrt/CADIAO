@@ -58,7 +58,7 @@ public class FrameUML extends JFrame implements ActionListener
 
 		// les panels
 		this.panelBtn       = new PanelBoutons();
-		this.panelEdition   = new PanelEdition();
+		this.panelEdition   = new PanelEdition( this.ctrl );
 		this.panelZoom      = new PanelZoom();
 		this.panelAffichage = new PanelAffichage(this.ctrl);
 
@@ -228,5 +228,12 @@ public class FrameUML extends JFrame implements ActionListener
 				"Suppr    : Supprimer la sélection",
 				"Raccourcis clavier", JOptionPane.INFORMATION_MESSAGE);
 		}
+	}
+
+
+	public void setNomClasseSelected ( String name )
+	{
+		this.panelEdition.setNomClasseSelected(name);
+		this.panelEdition.majIhm();
 	}
 }
