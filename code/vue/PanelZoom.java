@@ -1,16 +1,10 @@
 package code.vue;
 
-import javax.swing.JButton;
-import javax.swing.JPanel;
-import javax.swing.JScrollBar;
-import javax.swing.JSlider;
+import javax.swing.*;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import javax.swing.JLabel;
 
 import java.awt.BorderLayout;
-import java.awt.FlowLayout;
-import java.awt.event.ActionListener;
 
 
 public class PanelZoom extends JPanel implements ChangeListener
@@ -52,10 +46,9 @@ public class PanelZoom extends JPanel implements ChangeListener
 
     public void stateChanged(ChangeEvent e) 
 	{
-        if (e.getSource() == this.sbZoom) {
-            int valeur = this.sbZoom.getValue();
-            this.lblPourcentage.setText(valeur + " %");
-        }
+        if (e.getSource() == this.sbZoom)
+            this.lblPourcentage.setText( String.format("%-6s", this.sbZoom.getValue() + " %"));
+
     }
 	
 }

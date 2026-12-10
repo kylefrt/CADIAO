@@ -4,9 +4,9 @@ import code.Controleur;
 
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Arrays;
 
-import javax.swing.JPanel;
-import javax.swing.JScrollBar;
+import javax.swing.*;
 
 import java.awt.BorderLayout;
 import java.awt.Graphics;
@@ -19,12 +19,22 @@ import java.awt.Stroke;
 import java.awt.Color;
 import java.awt.Polygon;
 import java.awt.event.*;
-import javax.swing.*;
-
+import java.awt.Point;
 
 
 public class PanelAffichage extends JPanel implements AdjustmentListener 
 {
+	private static final Font POLICE_NORMALE    = new Font(Font.SANS_SERIF, Font.PLAIN, 14);
+	private static final Font POLICE_TITRE      = new Font(Font.SANS_SERIF, Font.BOLD , 16);
+	private static final int  MARGE             = 5;
+	private static final Stroke TRAIT_POINTILLE = new BasicStroke(1.0f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10.0f, new float[]{5.0f, 5.0f}, 0.0f);
+	private static final int ECART_LIENS        = 15;  // décalage entre deux liens sur un même côté
+	private static final int MARGE_COIN         = 8;   // un lien ne s'accroche pas à moins de 8 px d'un coin
+	private static final int DISTANCE_COULOIR   = 20;  // distance entre un obstacle et le couloir qui le contourne
+	private static final int DISTANCE_VIRAGE    = 15;  // distance entre un obstacle et le virage avant/après
+		
+
+
 	private Controleur      ctrl            ;
 	private List<String>    lstNomClasse    ; 
 	private List<String>    lstNomAttributs ;
@@ -41,7 +51,6 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 	public PanelAffichage(Controleur ctrl )
 	{
 	
-
 		/*------------------------------------- */
 		/*      Création des composants         */
 		/*------------------------------------- */
@@ -54,17 +63,12 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 		sbVerticale   = new JScrollBar ( JScrollBar.VERTICAL  , 0 , 40 , 0 , 1500 );
 		
 
-		this.nomSelection = "";
+		this.nomSelection   = "";
 		this.estSelectionne = false ; 
 
 		GererSouris gereSouris = new GererSouris();
 		this.addMouseListener      (gereSouris);
 		this.addMouseMotionListener(gereSouris);
-
-		/*------------------------------------- */
-		/*   Positionnement des composants      */
-		/*------------------------------------- */
-
 
 		/*------------------------------------- */
 		/*     Activation des composants        */
@@ -92,477 +96,452 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 		}
 	}
 
+
 	public void paintComponent(Graphics g)
 	{
-		//Données
 		Graphics2D g2d;
-		int        decalX;
-		int        decalY;
+		int        dX;
+		int        dY;
 
 		//Instruction
 		super.paintComponent(g);
 
 		g2d    = (Graphics2D) g.create();
-		decalX = this.sbHorizontale.getValue();
-		decalY = this.sbVerticale  .getValue();
+		dX = this.sbHorizontale.getValue();
+		dY = this.sbVerticale  .getValue();
 
-		g2d.translate( - decalX , - decalY );
+		g2d.translate( - dX , - dY );
 
 		this.dessinerRectangle(g2d);
 		this.dessinerLien(g2d);
 
 		g2d.dispose();
 	}
-	
+
+
 	public void dessinerRectangle(Graphics2D g)
 	{
-		FontMetrics fm       =  g.getFontMetrics() ;
-		int hLigne           =  fm.getHeight    () ; 
-		this.lstNomClasse    =  this.ctrl.getNomClasse() ;
-		this.lstNomAttributs =  new ArrayList<String>()  ;
-		this.lstNomMethodes  =  new ArrayList<String>()  ;
-
-		Font policeNormale = new Font(Font.SANS_SERIF, Font.PLAIN, 14);
-		Font policeTitre   = new Font(Font.SANS_SERIF, Font.BOLD, 16);
-
-		g.setFont(policeNormale);
-		fm = g.getFontMetrics();
-		
-		if ( this.ctrl.getNbClasses() == 0 )
-		{
-			this.lstBoites.clear();
-			return;
-		}
-
 		this.lstBoites.clear();
-		for (int cpt = 0; cpt < ctrl.getNbClasses(); cpt++)
+
+		FontMetrics metriquesNormales = g.getFontMetrics(POLICE_NORMALE);
+		FontMetrics metriquesTitre    = g.getFontMetrics(POLICE_TITRE);
+		int hauteurLigne = metriquesNormales.getHeight();
+		int hauteurTitre = metriquesTitre   .getHeight();
+
+		this.lstNomClasse = this.ctrl.getNomClasse();
+
+		for (String nomClasse : this.lstNomClasse)
 		{
-			int largeur = fm.stringWidth(lstNomClasse.get(cpt));
-			this.lstNomAttributs = this.ctrl.getNomAttribut(lstNomClasse.get(cpt));
-			this.lstNomMethodes = this.ctrl.getNomMethode(lstNomClasse.get(cpt));
+			this.lstNomAttributs = this.ctrl.getNomAttribut(nomClasse);
+			this.lstNomMethodes  = this.ctrl.getNomMethode (nomClasse);
 
-			for(String attributs : this.lstNomAttributs )
-			{
-				largeur = Math.max(largeur, fm.stringWidth(attributs));	
-			}
-
-			for(String methode : this.lstNomMethodes )
-			{
-				largeur = Math.max(largeur, fm.stringWidth(methode));
-			}
-
-			int hNom  = hLigne;
-			int hAtt  = lstNomAttributs.size() * hLigne;
-			int hMeth = lstNomMethodes.size()  * hLigne;
-
-			int x = this.ctrl.getPosX(lstNomClasse.get(cpt));
-			int y = this.ctrl.getPosY(lstNomClasse.get(cpt));
-
-			int largeurBox = largeur + 10;
-			int hauteurBox = hNom + hAtt + hMeth + 10;
-
-			if (lstNomClasse.get(cpt).equals(this.nomSelection))
-			{
-					g.setColor(Color.BLUE);
-					this.estSelectionne = true ; 
-			}
-			else
-			{
-				g.setColor(Color.BLACK);
-			}
-
-			g.setStroke( new BasicStroke(2.5f));
-			g.drawRect(x, y, largeurBox, hauteurBox);
-			g.setStroke( new BasicStroke(1.0f));
+			// Largeur du texte le plus large (titre, attributs ou méthodes)
+			int largeurTexteMax = metriquesTitre.stringWidth(nomClasse);
 			
-			g.setColor(Color.BLACK);
+			for (String attribut : this.lstNomAttributs)
+				largeurTexteMax = Math.max(largeurTexteMax, metriquesNormales.stringWidth(attribut));
 			
-			this.lstBoites.add(new Rectangle(x, y, largeur + 10, hNom + hAtt + hMeth + 10));
-
-			String nomClasse = lstNomClasse.get(cpt);
-			int largeurNom = fm.stringWidth(nomClasse);
-
-			int xNom = x + (largeurBox - largeurNom) / 2;
-			int yNom = y + ((hNom - fm.getHeight()) / 2) + fm.getAscent();
-
-			g.setFont(policeTitre);
-			fm = g.getFontMetrics();
-			g.drawString(nomClasse, xNom, yNom);
-			g.drawLine(x, y + hNom, x + largeurBox, y + hNom);
-
-			g.setFont(policeNormale);
-			fm = g.getFontMetrics();
-			int yTexte = y + hNom + fm.getAscent();
-			for (String attributs : this.lstNomAttributs)
-			{
-				g.drawString(attributs, x + 5, yTexte);
-				yTexte += hLigne;
-			}
-
-			g.drawLine(x, y + hNom + hAtt, x + largeur + 10, y + hNom + hAtt);
-			yTexte = y + hNom + hAtt + fm.getAscent();
 			for (String methode : this.lstNomMethodes)
-			{
-				g.drawString(methode, x + 5, yTexte);
-				yTexte += hLigne;
-			}
+				largeurTexteMax = Math.max(largeurTexteMax, metriquesNormales.stringWidth(methode));
+
+			int xBoite = this.ctrl.getPosX(nomClasse);
+			int yBoite = this.ctrl.getPosY(nomClasse);
+
+			int hauteurZoneAttributs = this.lstNomAttributs.size() * hauteurLigne;
+			int hauteurZoneMethodes  = this.lstNomMethodes .size() * hauteurLigne;
+
+			int largeurBoite = largeurTexteMax + 2 * MARGE;
+			int hauteurBoite = hauteurTitre + hauteurZoneAttributs + hauteurZoneMethodes + 2 * MARGE;
+
+			// Sélection
+			this.estSelectionne = nomClasse.equals(this.nomSelection);
+
+			// Cadre
+			g.setColor(this.estSelectionne ? Color.BLUE : Color.BLACK);
+			g.setStroke(new BasicStroke(2.5f));
+			g.drawRect(xBoite, yBoite, largeurBoite, hauteurBoite);
+			g.setStroke(new BasicStroke(1.0f));
+			g.setColor(Color.BLACK);
+
+			this.lstBoites.add(new Rectangle(xBoite, yBoite, largeurBoite, hauteurBoite));
+
+			// Titre centré
+			int xTitre = xBoite + (largeurBoite - metriquesTitre.stringWidth(nomClasse)) / 2;
+			int yTitre = yBoite + metriquesTitre.getAscent();
+			g.setFont(POLICE_TITRE);
+			g.drawString(nomClasse, xTitre, yTitre);
+
+			// Séparateur titre / attributs
+			int ySeparateurTitre = yBoite + hauteurTitre;
+			g.drawLine(xBoite, ySeparateurTitre, xBoite + largeurBoite, ySeparateurTitre);
+
+			// Attributs
+			g.setFont(POLICE_NORMALE);
+			this.dessinerListe(g, metriquesNormales, this.lstNomAttributs, xBoite, ySeparateurTitre);
+
+			// Séparateur attributs / méthodes
+			int ySeparateurMethodes = ySeparateurTitre + hauteurZoneAttributs;
+			g.drawLine(xBoite, ySeparateurMethodes, xBoite + largeurBoite, ySeparateurMethodes);
+
+			// Méthodes
+			this.dessinerListe(g, metriquesNormales, this.lstNomMethodes, xBoite, ySeparateurMethodes);
+		}
+	}
+
+	private void dessinerListe(Graphics2D g, FontMetrics metriques, List<String> lstTextes, int xBoite, int yDebutZone)
+	{
+		int yLigne = yDebutZone + metriques.getAscent();
+		for (String texte : lstTextes)
+		{
+			g.drawString(texte, xBoite + MARGE, yLigne);
+			yLigne += metriques.getHeight();
 		}
 	}
 
 	public void dessinerLien(Graphics2D g2)
 	{
-		if ( this.ctrl.getNbRelations() == 0 )
-			return;
-		
-		// [indexBoite][0:Haut, 1:Bas, 2:Gauche, 3:Droite]
+		// [indexBoite][0:Haut, 1:Bas, 2:Gauche, 3:Droite] : nombre de liens déjà accrochés à chaque côté
 		int[][] nbLiensParCote = new int[this.lstBoites.size()][4];
 
-		// Mémorise les couloirs centraux déjà pris pour éviter que deux liens ne se superposent
+		// Couloirs déjà pris, pour que deux liens ne se superposent pas
 		List<Integer> couloirsX = new ArrayList<Integer>();
 		List<Integer> couloirsY = new ArrayList<Integer>();
 
 		for (int i = 0; i < this.ctrl.getNbRelations(); i++)
 		{
-			String nomDep  = this.ctrl.getRelationDepart(i);
-			String nomArr  = this.ctrl.getRelationArrivee(i);
-			String typeRel = this.ctrl.getRelationType(i);
-			String multDep = this.ctrl.getRelationMultDepart(i);
-			String multArr = this.ctrl.getRelationMultArrive(i);
-
-			if (multDep != null && multArr != null &&
-				multDep.trim().equals("1") && multArr.trim().equals("1"))
-			{
-				multDep = null;
-				multArr = null;
-			}
-
-			int idxDep = this.lstNomClasse.indexOf(nomDep);
-			int idxArr = this.lstNomClasse.indexOf(nomArr);
-
-			if (idxDep == -1 || idxArr == -1) continue;
-
-			Rectangle boxA = this.lstBoites.get(idxDep);
-
-			String t = typeRel.toUpperCase();
-			boolean estPointille = t.contains("IMPLEMENTATION") || t.contains("REALISATION") || t.contains("DEPENDANCE");
-			Stroke traitPrecedent = g2.getStroke();
-			if (estPointille)
-			{
-				g2.setStroke(new BasicStroke(1.0f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER,
-											 10.0f, new float[]{5.0f, 5.0f}, 0.0f));
-			}
-
-			// CAS 1 : Association réflexive
-			if (idxDep == idxArr)
-			{
-				int nDroit = nbLiensParCote[idxDep][3]++;
-				int nHaut  = nbLiensParCote[idxDep][0]++;
-
-				int decSortie   = 15 + nDroit * 12;
-				int decEntree   = 15 + nHaut * 12;
-				int margeBoucle = 25 + nDroit * 12;
-
-				int xDep = boxA.x + boxA.width;
-				int yDep = Math.min(boxA.y + boxA.height - 8, boxA.y + decSortie);
-
-				int xArr = Math.max(boxA.x + 8, boxA.x + boxA.width - decEntree);
-				int yArr = boxA.y;
-
-				g2.drawLine(xDep, yDep, xDep + margeBoucle, yDep);
-				g2.drawLine(xDep + margeBoucle, yDep, xDep + margeBoucle, yArr - margeBoucle);
-				g2.drawLine(xDep + margeBoucle, yArr - margeBoucle, xArr, yArr - margeBoucle);
-				g2.drawLine(xArr, yArr - margeBoucle, xArr, yArr);
-
-				g2.setStroke(traitPrecedent);
-				this.dessinerEmbout(g2, xArr, yArr - margeBoucle, xArr, yArr, typeRel);
-				this.dessinerMultiplicite(g2, xDep, yDep, xDep + margeBoucle, yDep, multDep);
-				this.dessinerMultiplicite(g2, xArr, yArr, xArr, yArr - margeBoucle, multArr);
-				continue;
-			}
-
-			// CAS 2 : Lien entre DEUX classes différentes
-			Rectangle boxB = this.lstBoites.get(idxArr);
-
-			double dx = boxB.getCenterX() - boxA.getCenterX();
-			double dy = boxB.getCenterY() - boxA.getCenterY();
-
-			int xDep, yDep, xArr, yArr;
-			int xCentreLien, yCentreLien;
-
+			int indexDepart  = this.lstNomClasse.indexOf(this.ctrl.getRelationDepart (i));
+			int indexArrivee = this.lstNomClasse.indexOf(this.ctrl.getRelationArrivee(i));
 			
-			if (Math.abs(dx) > Math.abs(dy))
+			if (indexDepart == -1 || indexArrivee == -1) 
+				continue;
+
+			String typeRelation = this.ctrl.getRelationType(i);
+			String multDepart   = this.ctrl.getRelationMultDepart(i);
+			String multArrivee  = this.ctrl.getRelationMultArrive(i);
+
+			// Une relation 1 -- 1 n'affiche pas ses multiplicités
+			if (this.estUn(multDepart) && this.estUn(multArrivee))
 			{
-				// LIEN HORIZONTAL (Gauche <-> Droite)
-				int coteA = (dx > 0) ? 3 : 2;
-				int coteB = (dx > 0) ? 2 : 3;
-
-				int nA = nbLiensParCote[idxDep][coteA]++;
-				int nB = nbLiensParCote[idxArr][coteB]++;
-
-				int decY_A = ((nA + 1) / 2) * 15 * (nA % 2 == 0 ? -1 : 1);
-				int decY_B = ((nB + 1) / 2) * 15 * (nB % 2 == 0 ? -1 : 1);
-
-				xDep = (dx > 0) ? (boxA.x + boxA.width) : boxA.x;
-				yDep = Math.max(boxA.y + 8, Math.min(boxA.y + boxA.height - 8, (int) boxA.getCenterY() + decY_A));
-
-				xArr = (dx > 0) ? boxB.x : (boxB.x + boxB.width);
-				yArr = Math.max(boxB.y + 8, Math.min(boxB.y + boxB.height - 8, (int) boxB.getCenterY() + decY_B));
-
-				if (nA == 0 && nB == 0 && yDep >= boxB.y + 8 && yDep <= boxB.y + boxB.height - 8)
-				{
-					yArr = yDep;
-				}
-
-				// Trait droit horizontal uniquement si yDep == yArr ET qu'aucun autre lien horizontal n'est déjà à ce Y
-				boolean ligneYPrise = estProche(couloirsY, yDep, 10);
-
-				if (yDep == yArr && !ligneYPrise)
-				{
-					Rectangle obstacle = trouverObstacle(xDep, yDep, xArr, yArr, boxA, boxB);
-
-					if (obstacle == null)
-					{
-						couloirsY.add(yDep);
-						g2.drawLine(xDep, yDep, xArr, yArr);
-						g2.setStroke(traitPrecedent);
-
-						this.dessinerEmbout(g2, xDep, yDep, xArr, yArr, typeRel);
-						this.dessinerMultiplicite(g2, xDep, yDep, xArr, yArr, multDep);
-						this.dessinerMultiplicite(g2, xArr, yArr, xDep, yDep, multArr);
-
-						xCentreLien = (xDep + xArr) / 2;
-						yCentreLien = yDep;
-					}
-					else
-					{
-						int yContournement = trouverCouloirLibreY(
-							(obstacle.getCenterY() > yDep) ? (obstacle.y - 20) : (obstacle.y + obstacle.height + 20),
-							couloirsY
-						);
-						couloirsY.add(yContournement);
-
-						int xAvant = (dx > 0) ? (obstacle.x - 15) : (obstacle.x + obstacle.width + 15);
-						int xApres = (dx > 0) ? (obstacle.x + obstacle.width + 15) : (obstacle.x - 15);
-
-						g2.drawLine(xDep, yDep, xAvant, yDep);
-						g2.drawLine(xAvant, yDep, xAvant, yContournement);
-						g2.drawLine(xAvant, yContournement, xApres, yContournement);
-						g2.drawLine(xApres, yContournement, xApres, yArr);
-						g2.drawLine(xApres, yArr, xArr, yArr);
-						g2.setStroke(traitPrecedent);
-
-						this.dessinerEmbout(g2, xApres, yArr, xArr, yArr, typeRel);
-						this.dessinerMultiplicite(g2, xDep, yDep, xAvant, yDep, multDep);
-						this.dessinerMultiplicite(g2, xArr, yArr, xApres, yArr, multArr);
-
-						xCentreLien = (xAvant + xApres) / 2;
-						yCentreLien = yContournement;
-					}
-				}
-				else
-				{
-					// 3 segments orthogonaux avec couloir X unique (évite tout chevauchement)
-					int xMilieu = trouverCouloirLibreX((xDep + xArr) / 2, yDep, yArr, boxA, boxB, couloirsX);
-					couloirsX.add(xMilieu);
-
-					Rectangle obstacle = trouverObstacle(xDep, yDep, xMilieu, yDep, boxA, boxB);
-					if (obstacle == null) obstacle = trouverObstacle(xMilieu, yDep, xMilieu, yArr, boxA, boxB);
-					if (obstacle == null) obstacle = trouverObstacle(xMilieu, yArr, xArr, yArr, boxA, boxB);
-
-					if (obstacle == null)
-					{
-						g2.drawLine(xDep, yDep, xMilieu, yDep);
-						g2.drawLine(xMilieu, yDep, xMilieu, yArr);
-						g2.drawLine(xMilieu, yArr, xArr, yArr);
-						g2.setStroke(traitPrecedent);
-
-						this.dessinerEmbout(g2, xMilieu, yArr, xArr, yArr, typeRel);
-						this.dessinerMultiplicite(g2, xDep, yDep, xMilieu, yDep, multDep);
-						this.dessinerMultiplicite(g2, xArr, yArr, xMilieu, yArr, multArr);
-
-						xCentreLien = xMilieu;
-						yCentreLien = (yDep + yArr) / 2;
-					}
-					else
-					{
-						int yContournement = trouverCouloirLibreY(
-							(obstacle.getCenterY() > (yDep + yArr) / 2.0) ? (obstacle.y - 20) : (obstacle.y + obstacle.height + 20),
-							couloirsY
-						);
-						couloirsY.add(yContournement);
-
-						int xAvant = (dx > 0) ? Math.min(xMilieu, obstacle.x - 15) : Math.max(xMilieu, obstacle.x + obstacle.width + 15);
-						int xApres = (dx > 0) ? Math.max(xMilieu, obstacle.x + obstacle.width + 15) : Math.min(xMilieu, obstacle.x - 15);
-
-						g2.drawLine(xDep, yDep, xAvant, yDep);
-						g2.drawLine(xAvant, yDep, xAvant, yContournement);
-						g2.drawLine(xAvant, yContournement, xApres, yContournement);
-						g2.drawLine(xApres, yContournement, xApres, yArr);
-						g2.drawLine(xApres, yArr, xArr, yArr);
-						g2.setStroke(traitPrecedent);
-
-						this.dessinerEmbout(g2, xApres, yArr, xArr, yArr, typeRel);
-						this.dessinerMultiplicite(g2, xDep, yDep, xAvant, yDep, multDep);
-						this.dessinerMultiplicite(g2, xArr, yArr, xApres, yArr, multArr);
-
-						xCentreLien = (xAvant + xApres) / 2;
-						yCentreLien = yContournement;
-					}
-				}
-			}
-			else
-			{
-				// LIEN VERTICAL (Haut <-> Bas)
-				int coteA = (dy > 0) ? 1 : 0;
-				int coteB = (dy > 0) ? 0 : 1;
-
-				int nA = nbLiensParCote[idxDep][coteA]++;
-				int nB = nbLiensParCote[idxArr][coteB]++;
-
-				int decX_A = ((nA + 1) / 2) * 15 * (nA % 2 == 0 ? -1 : 1);
-				int decX_B = ((nB + 1) / 2) * 15 * (nB % 2 == 0 ? -1 : 1);
-
-				xDep = Math.max(boxA.x + 8, Math.min(boxA.x + boxA.width - 8, (int) boxA.getCenterX() + decX_A));
-				yDep = (dy > 0) ? (boxA.y + boxA.height) : boxA.y;
-
-				xArr = Math.max(boxB.x + 8, Math.min(boxB.x + boxB.width - 8, (int) boxB.getCenterX() + decX_B));
-				yArr = (dy > 0) ? boxB.y : (boxB.y + boxB.height);
-
-				if (nA == 0 && nB == 0 && xDep >= boxB.x + 8 && xDep <= boxB.x + boxB.width - 8)
-				{
-					xArr = xDep;
-				}
-
-				boolean ligneXPrise = estProche(couloirsX, xDep, 10);
-
-				if (xDep == xArr && !ligneXPrise)
-				{
-					Rectangle obstacle = trouverObstacle(xDep, yDep, xArr, yArr, boxA, boxB);
-
-					if (obstacle == null)
-					{
-						couloirsX.add(xDep);
-						g2.drawLine(xDep, yDep, xArr, yArr);
-						g2.setStroke(traitPrecedent);
-
-						this.dessinerEmbout(g2, xDep, yDep, xArr, yArr, typeRel);
-						this.dessinerMultiplicite(g2, xDep, yDep, xArr, yArr, multDep);
-						this.dessinerMultiplicite(g2, xArr, yArr, xDep, yDep, multArr);
-
-						xCentreLien = xDep;
-						yCentreLien = (yDep + yArr) / 2;
-					}
-					else
-					{
-						int xContournement = trouverCouloirLibreX(
-							(obstacle.getCenterX() > xDep) ? (obstacle.x - 20) : (obstacle.x + obstacle.width + 20),
-							yDep, yArr, boxA, boxB, couloirsX
-						);
-						couloirsX.add(xContournement);
-
-						int yAvant = (dy > 0) ? (obstacle.y - 15) : (obstacle.y + obstacle.height + 15);
-						int yApres = (dy > 0) ? (obstacle.y + obstacle.height + 15) : (obstacle.y - 15);
-
-						g2.drawLine(xDep, yDep, xDep, yAvant);
-						g2.drawLine(xDep, yAvant, xContournement, yAvant);
-						g2.drawLine(xContournement, yAvant, xContournement, yApres);
-						g2.drawLine(xContournement, yApres, xArr, yApres);
-						g2.drawLine(xArr, yApres, xArr, yArr);
-						g2.setStroke(traitPrecedent);
-
-						this.dessinerEmbout(g2, xArr, yApres, xArr, yArr, typeRel);
-						this.dessinerMultiplicite(g2, xDep, yDep, xDep, yAvant, multDep);
-						this.dessinerMultiplicite(g2, xArr, yArr, xArr, yApres, multArr);
-
-						xCentreLien = xContournement;
-						yCentreLien = (yAvant + yApres) / 2;
-					}
-				}
-				else
-				{
-					// 3 segments orthogonaux avec couloir Y unique (évite tout chevauchement)
-					int yMilieu = trouverCouloirLibreY((yDep + yArr) / 2, couloirsY);
-					couloirsY.add(yMilieu);
-
-					Rectangle obstacle = trouverObstacle(xDep, yDep, xDep, yMilieu, boxA, boxB);
-					if (obstacle == null) obstacle = trouverObstacle(xDep, yMilieu, xArr, yMilieu, boxA, boxB);
-					if (obstacle == null) obstacle = trouverObstacle(xArr, yMilieu, xArr, yArr, boxA, boxB);
-
-					if (obstacle == null)
-					{
-						g2.drawLine(xDep, yDep, xDep, yMilieu);
-						g2.drawLine(xDep, yMilieu, xArr, yMilieu);
-						g2.drawLine(xArr, yMilieu, xArr, yArr);
-						g2.setStroke(traitPrecedent);
-
-						this.dessinerEmbout(g2, xArr, yMilieu, xArr, yArr, typeRel);
-						this.dessinerMultiplicite(g2, xDep, yDep, xDep, yMilieu, multDep);
-						this.dessinerMultiplicite(g2, xArr, yArr, xArr, yMilieu, multArr);
-
-						xCentreLien = (xDep + xArr) / 2;
-						yCentreLien = yMilieu;
-					}
-					else
-					{
-						int xContournement = trouverCouloirLibreX(
-							(obstacle.getCenterX() > (xDep + xArr) / 2.0) ? (obstacle.x - 20) : (obstacle.x + obstacle.width + 20),
-							yDep, yArr, boxA, boxB, couloirsX
-						);
-						couloirsX.add(xContournement);
-
-						int yAvant = (dy > 0) ? Math.min(yMilieu, obstacle.y - 15) : Math.max(yMilieu, obstacle.y + obstacle.height + 15);
-						int yApres = (dy > 0) ? Math.max(yMilieu, obstacle.y + obstacle.height + 15) : Math.min(yMilieu, obstacle.y - 15);
-
-						g2.drawLine(xDep, yDep, xDep, yAvant);
-						g2.drawLine(xDep, yAvant, xContournement, yAvant);
-						g2.drawLine(xContournement, yAvant, xContournement, yApres);
-						g2.drawLine(xContournement, yApres, xArr, yApres);
-						g2.drawLine(xArr, yApres, xArr, yArr);
-						g2.setStroke(traitPrecedent);
-
-						this.dessinerEmbout(g2, xArr, yApres, xArr, yArr, typeRel);
-						this.dessinerMultiplicite(g2, xDep, yDep, xDep, yAvant, multDep);
-						this.dessinerMultiplicite(g2, xArr, yArr, xArr, yApres, multArr);
-
-						xCentreLien = xContournement;
-						yCentreLien = (yAvant + yApres) / 2;
-					}
-				}
+				multDepart  = null;
+				multArrivee = null;
 			}
 
-			// CAS 3 : Classe-association
-			String nomAssoc = this.ctrl.getRelationClassAssoc(i);
-			if (nomAssoc != null)
-			{
-				int idxAssoc = this.lstNomClasse.indexOf(nomAssoc);
-				if (idxAssoc != -1)
-				{
-					Rectangle boxAssoc = this.lstBoites.get(idxAssoc);
+			boolean estReflexive = (indexDepart == indexArrivee);
 
-					double dxAssoc = boxAssoc.getCenterX() - xCentreLien;
-					double dyAssoc = boxAssoc.getCenterY() - yCentreLien;
+			List<Point> chemin = estReflexive
+				? this.calculerCheminReflexif(this.lstBoites.get(indexDepart), nbLiensParCote[indexDepart])
+				: this.calculerCheminEntreDeuxClasses(indexDepart, indexArrivee, nbLiensParCote, couloirsX, couloirsY);
 
-					int xArrAssoc, yArrAssoc;
-					if (Math.abs(dxAssoc) > Math.abs(dyAssoc))
-					{
-						xArrAssoc = (dxAssoc > 0) ? boxAssoc.x : (boxAssoc.x + boxAssoc.width);
-						yArrAssoc = (int) boxAssoc.getCenterY();
-					}
-					else
-					{
-						xArrAssoc = (int) boxAssoc.getCenterX();
-						yArrAssoc = (dyAssoc > 0) ? boxAssoc.y : (boxAssoc.y + boxAssoc.height);
-					}
+			this.dessinerChemin(g2, chemin, typeRelation, multDepart, multArrivee);
 
-					Stroke traitNormal = g2.getStroke();
-					g2.setStroke(new BasicStroke(1.0f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER,
-												 10.0f, new float[]{5.0f, 5.0f}, 0.0f));
-					g2.drawLine(xCentreLien, yCentreLien, xArrAssoc, yArrAssoc);
-					g2.setStroke(traitNormal);
-				}
-			}
+			if (!estReflexive)
+				this.dessinerLienClasseAssociation(g2, i, this.milieuDuChemin(chemin));
 		}
 	}
+
+	/* ------------------------------------------------------------ */
+	/*                     CALCUL DES CHEMINS                       */
+	/* ------------------------------------------------------------ */
+
+	/** Boucle qui sort à droite de la boîte et revient par le haut. */
+	private List<Point> calculerCheminReflexif(Rectangle boite, int[] nbLiensParCote)
+	{
+		int rangDroite = nbLiensParCote[3]++;
+		int rangHaut   = nbLiensParCote[0]++;
+
+		int margeBoucle = 25 + rangDroite * 12;
+
+		int xDepart  = boite.x + boite.width;
+		int yDepart  = Math.min(boite.y + boite.height - MARGE_COIN, boite.y + 15 + rangDroite * 12);
+		int xArrivee = Math.max(boite.x + MARGE_COIN, boite.x + boite.width - (15 + rangHaut * 12));
+		int yArrivee = boite.y;
+
+		int xBoucle = xDepart  + margeBoucle;
+		int yBoucle = yArrivee - margeBoucle;
+
+		return Arrays.asList( new Point(xDepart , yDepart), new Point(xBoucle , yDepart), new Point(xBoucle , yBoucle), 
+		                      new Point(xArrivee, yBoucle), new Point(xArrivee, yArrivee));
+	}
+
+	/**
+	 * Lien entre deux classes différentes.
+	 * Un lien vertical est ramené à un lien horizontal en échangeant x et y,
+	 * le calcul n'est donc écrit qu'une seule fois.
+	 */
+	private List<Point> calculerCheminEntreDeuxClasses(int indexDepart, int indexArrivee, int[][] nbLiensParCote, List<Integer> couloirsX, List<Integer> couloirsY )
+	{
+		Rectangle boiteDepart  = this.lstBoites.get(indexDepart);
+		Rectangle boiteArrivee = this.lstBoites.get(indexArrivee);
+
+		double dx = boiteArrivee.getCenterX() - boiteDepart.getCenterX();
+		double dy = boiteArrivee.getCenterY() - boiteDepart.getCenterY();
+
+		boolean horizontal  = Math.abs(dx) > Math.abs(dy);
+		boolean sensPositif = horizontal ? dx > 0 : dy > 0;   // vers la droite ou vers le bas
+
+		// 0:Haut 1:Bas 2:Gauche 3:Droite
+		int premierCote = horizontal ? 2 : 0;
+		int rangDepart  = nbLiensParCote[indexDepart ][premierCote + (sensPositif ? 1 : 0)]++;
+		int rangArrivee = nbLiensParCote[indexArrivee][premierCote + (sensPositif ? 0 : 1)]++;
+
+		// Toutes les autres boîtes sont des obstacles possibles
+		List<Rectangle> obstacles = new ArrayList<Rectangle>();
+		for (Rectangle boite : this.lstBoites)
+			if (boite != boiteDepart && boite != boiteArrivee)
+				obstacles.add(horizontal ? boite : this.transposer(boite));
+
+		List<Point> chemin = this.calculerCheminHorizontal(	horizontal ? boiteDepart  : this.transposer(boiteDepart),
+			                                                horizontal ? boiteArrivee : this.transposer(boiteArrivee),
+			                                                obstacles, sensPositif, rangDepart, rangArrivee,
+			                                                horizontal ? couloirsX : couloirsY,    // couloirs dans le sens du lien
+			                                                horizontal ? couloirsY : couloirsX);   // couloirs en travers du lien
+
+		// Retour au repère d'origine pour un lien vertical
+		if (!horizontal)
+			for (int cpt = 0; cpt < chemin.size(); cpt++)
+				chemin.set(cpt, this.transposer(chemin.get(cpt)));
+
+		return chemin;
+	}
+
+	/**
+	 * Chemin d'un lien horizontal : ligne droite si possible, sinon 3 segments,
+	 * et dans les deux cas contournement s'il y a un obstacle sur le trajet.
+	 */
+	private List<Point> calculerCheminHorizontal(Rectangle boiteDepart, Rectangle boiteArrivee, List<Rectangle> obstacles,
+												boolean versLaDroite, int rangDepart, int rangArrivee,
+												List<Integer> couloirsX, List<Integer> couloirsY)
+	{
+		int xDepart  = versLaDroite ? boiteDepart.x + boiteDepart.width : boiteDepart.x;
+		int xArrivee = versLaDroite ? boiteArrivee.x : boiteArrivee.x + boiteArrivee.width;
+		int yDepart  = this.positionSurCote(boiteDepart , rangDepart );
+		int yArrivee = this.positionSurCote(boiteArrivee, rangArrivee);
+
+		// Premiers liens des deux côtés et départ en face de l'arrivée : on aligne pour avoir un trait droit
+		if (rangDepart == 0 && rangArrivee == 0 && yDepart >= boiteArrivee.y + MARGE_COIN && yDepart <= boiteArrivee.y + boiteArrivee.height - MARGE_COIN )
+		{
+			yArrivee = yDepart;
+		}
+
+		Point depart  = new Point(xDepart , yDepart );
+		Point arrivee = new Point(xArrivee, yArrivee);
+
+		// 1) Chemin direct : ligne droite, ou 3 segments avec un couloir au milieu
+		boolean ligneDroite = (yDepart == yArrivee) && !this.estProche(couloirsY, yDepart, 10);
+		int     xMilieu     = 0;
+		List<Point> chemin;
+
+		if (ligneDroite)
+		{
+			chemin = Arrays.asList(depart, arrivee);
+		}
+		else
+		{
+			xMilieu = this.trouverCouloirLibre((xDepart + xArrivee) / 2, couloirsX, obstacles, true, yDepart, yArrivee);
+			couloirsX.add(xMilieu);
+			chemin = Arrays.asList(depart, new Point(xMilieu, yDepart), new Point(xMilieu, yArrivee), arrivee);
+		}
+
+		Rectangle obstacle = this.trouverObstacleSurChemin(obstacles, chemin);
+		if (obstacle == null)
+		{
+			if (ligneDroite) couloirsY.add(yDepart);
+			return chemin;
+		}
+
+		// 2) Il y a un obstacle : on le contourne par le haut ou par le bas
+		boolean contournerParLeHaut = obstacle.getCenterY() > (yDepart + yArrivee) / 2.0;
+		int yInitial = contournerParLeHaut ? obstacle.y - DISTANCE_COULOIR : obstacle.y + obstacle.height + DISTANCE_COULOIR;
+
+		int yContournement = this.trouverCouloirLibre(yInitial, couloirsY, obstacles, false, xDepart, xArrivee);
+		couloirsY.add(yContournement);
+
+		// Sans couloir milieu (ligne droite), on se base sur le centre de l'obstacle : on longe l'obstacle
+		int xReference = ligneDroite ? (int) obstacle.getCenterX() : xMilieu;
+
+		int xAvantObstacle = versLaDroite ? Math.min(xReference, obstacle.x - DISTANCE_VIRAGE) : Math.max(xReference, obstacle.x + obstacle.width + DISTANCE_VIRAGE);
+		int xApresObstacle = versLaDroite ? Math.max(xReference, obstacle.x + obstacle.width + DISTANCE_VIRAGE)	: Math.min(xReference, obstacle.x - DISTANCE_VIRAGE);
+
+		return Arrays.asList(depart, new Point(xAvantObstacle, yDepart)       , new Point(xAvantObstacle, yContournement),
+							         new Point(xApresObstacle, yContournement), new Point(xApresObstacle, yArrivee), arrivee);
+	}
+
+	/** Position du point d'accroche sur un côté : au centre, puis en alternant haut/bas pour chaque lien suivant. */
+	private int positionSurCote(Rectangle boite, int rang)
+	{
+		int decalage = ((rang + 1) / 2) * ECART_LIENS * (rang % 2 == 0 ? -1 : 1);
+
+		return Math.max(boite.y + MARGE_COIN, Math.min(boite.y + boite.height - MARGE_COIN, (int) boite.getCenterY() + decalage));
+	}
+
+	/* ------------------------------------------------------------ */
+	/*                  OBSTACLES ET COULOIRS                       */
+	/* ------------------------------------------------------------ */
+
+	private Rectangle trouverObstacle(List<Rectangle> obstacles, int x1, int y1, int x2, int y2)
+	{
+		for (Rectangle obstacle : obstacles)
+			if (obstacle.intersectsLine(x1, y1, x2, y2)) return obstacle;
+		return null;
+	}
+
+	private Rectangle trouverObstacleSurChemin(List<Rectangle> obstacles, List<Point> chemin)
+	{
+		for (int cpt = 0; cpt < chemin.size() - 1; cpt++)
+		{
+			Point a = chemin.get(cpt);
+			Point b = chemin.get(cpt + 1);
+
+			Rectangle obstacle = this.trouverObstacle(obstacles, a.x, a.y, b.x, b.y);
+			if (obstacle != null) 
+				return obstacle;
+		}
+		return null;
+	}
+
+	/**
+	 * Cherche un couloir libre autour de valeurInitiale (0, +14, -14, +28, -28...).
+	 * couloirVertical = true  : couloir à x = valeur, de y = debut à y = fin
+	 * couloirVertical = false : couloir à y = valeur, de x = debut à x = fin
+	 */
+	private int trouverCouloirLibre(int valeurInitiale, List<Integer> couloirsPris, List<Rectangle> obstacles, boolean couloirVertical, int debut, int fin)
+	{
+		int valeur = valeurInitiale;
+		int essai  = 0;
+
+		while (essai < 30 && !this.couloirEstLibre(valeur, couloirsPris, obstacles, couloirVertical, debut, fin))
+		{
+			int signe = (essai % 2 == 0) ? 1 : -1;
+			valeur    = valeurInitiale + signe * ((essai / 2) + 1) * 14;
+			essai++;
+		}
+		return valeur;
+	}
+
+	private boolean couloirEstLibre(int valeur, List<Integer> couloirsPris, List<Rectangle> obstacles, boolean couloirVertical, int debut, int fin)
+	{
+		if (this.estProche(couloirsPris, valeur, 12)) return false;
+
+		return couloirVertical ? this.trouverObstacle(obstacles, valeur, debut, valeur, fin) == null : this.trouverObstacle(obstacles, debut, valeur, fin, valeur) == null;
+	}
+
+	/* ------------------------------------------------------------ */
+	/*                          DESSIN                              */
+	/* ------------------------------------------------------------ */
+
+	/** Trace le chemin, puis l'embout au bout et les multiplicités aux deux extrémités. */
+	private void dessinerChemin(Graphics2D g2, List<Point> chemin, String typeRelation, String multDepart, String multArrivee)
+	{
+		Stroke traitPrecedent = g2.getStroke();
+		if (this.typeContient(typeRelation, "IMPLEMENTATION", "REALISATION", "DEPENDANCE"))
+			g2.setStroke(TRAIT_POINTILLE);
+
+		for (int cpt = 0; cpt < chemin.size() - 1; cpt++)
+		{
+			Point a = chemin.get(cpt);
+			Point b = chemin.get(cpt + 1);
+			g2.drawLine(a.x, a.y, b.x, b.y);
+		}
+
+		g2.setStroke(traitPrecedent);
+
+		Point depart       = chemin.get(0);
+		Point apresDepart  = chemin.get(1);
+		Point arrivee      = chemin.get(chemin.size() - 1);
+		Point avantArrivee = chemin.get(chemin.size() - 2);
+
+		this.dessinerEmbout       (g2, avantArrivee.x, avantArrivee.y, arrivee.x, arrivee.y, typeRelation);
+		this.dessinerMultiplicite (g2, depart.x , depart.y , apresDepart .x, apresDepart .y, multDepart );
+		this.dessinerMultiplicite (g2, arrivee.x, arrivee.y, avantArrivee.x, avantArrivee.y, multArrivee);
+	}
+
+	/** Trait pointillé entre le milieu du lien et la classe-association (s'il y en a une). */
+	private void dessinerLienClasseAssociation(Graphics2D g2, int indexRelation, Point milieuLien)
+	{
+		String nomAssociation = this.ctrl.getRelationClassAssoc(indexRelation);
+		if (nomAssociation == null) return;
+
+		int indexAssociation = this.lstNomClasse.indexOf(nomAssociation);
+		if (indexAssociation == -1) return;
+
+		Rectangle boite = this.lstBoites.get(indexAssociation);
+		double dx = boite.getCenterX() - milieuLien.x;
+		double dy = boite.getCenterY() - milieuLien.y;
+
+		Point cible;
+		if (Math.abs(dx) > Math.abs(dy))
+			cible = new Point(dx > 0 ? boite.x : boite.x + boite.width, (int) boite.getCenterY());
+		else
+			cible = new Point((int) boite.getCenterX(), dy > 0 ? boite.y : boite.y + boite.height);
+
+		Stroke traitPrecedent = g2.getStroke();
+		g2.setStroke(TRAIT_POINTILLE);
+		g2.drawLine(milieuLien.x, milieuLien.y, cible.x, cible.y);
+		g2.setStroke(traitPrecedent);
+	}
+
+	private void dessinerEmbout(Graphics2D g2, int xOrigine, int yOrigine, int xPointe, int yPointe, String type)
+	{
+		boolean estTriangle = this.typeContient(type, "HERITAGE", "GENERALISATION", "IMPLEMENTATION", "REALISATION");
+		boolean estFleche   = this.typeContient(type, "UNIDIRECTIONNEL", "DEPENDANCE", "NAVIGABLE");
+		
+		if (!estTriangle && !estFleche) 
+			return;
+
+		double angle  = Math.atan2(yPointe - yOrigine, xPointe - xOrigine);
+		int    taille = 12;
+
+		int xGauche = (int) (xPointe - taille * Math.cos(angle - Math.PI / 6));
+		int yGauche = (int) (yPointe - taille * Math.sin(angle - Math.PI / 6));
+		int xDroite = (int) (xPointe - taille * Math.cos(angle + Math.PI / 6));
+		int yDroite = (int) (yPointe - taille * Math.sin(angle + Math.PI / 6));
+
+		if (estTriangle)
+		{
+			Polygon triangle = new Polygon(new int[]{xPointe, xGauche, xDroite}, new int[]{yPointe, yGauche, yDroite}, 3);
+			Color couleurPrecedente = g2.getColor();
+			g2.setColor(Color.WHITE);
+			g2.fillPolygon(triangle);
+			g2.setColor(couleurPrecedente);
+			g2.drawPolygon(triangle);
+		}
+		else
+		{
+			g2.drawLine(xPointe, yPointe, xGauche, yGauche);
+			g2.drawLine(xPointe, yPointe, xDroite, yDroite);
+		}
+	}
+
+	/* ------------------------------------------------------------ */
+	/*                    PETITS OUTILS                             */
+	/* ------------------------------------------------------------ */
+
+	/** Milieu du segment central du chemin : c'est là que s'accroche le lien vers la classe-association. */
+	private Point milieuDuChemin(List<Point> chemin)
+	{
+		int indexSegment = (chemin.size() - 1) / 2;
+		Point a = chemin.get(indexSegment);
+		Point b = chemin.get(indexSegment + 1);
+		return new Point((a.x + b.x) / 2, (a.y + b.y) / 2);
+	}
+
+	/** Échange x et y : sert à traiter un lien vertical comme un lien horizontal. */
+	private Rectangle transposer(Rectangle r) { return new Rectangle(r.y, r.x, r.height, r.width); }
+	private Point     transposer(Point p)     { return new Point(p.y, p.x); }
+
+	private boolean typeContient(String type, String... motsCles)
+	{
+		String typeMajuscules = type.toUpperCase();
+		for (String mot : motsCles)
+			if (typeMajuscules.contains(mot)) return true;
+		return false;
+	}
+
+	private boolean estUn(String multiplicite)
+	{
+		return multiplicite != null && multiplicite.trim().equals("1");
+	}
+
 
 	private boolean estProche(List<Integer> liste, int valeur, int marge)
 	{
@@ -573,71 +552,11 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 		return false;
 	}
 
-	private Rectangle trouverObstacle(int x1, int y1, int x2, int y2, Rectangle boxA, Rectangle boxB)
+	public String getNomClasseClique ()
 	{
-		for (Rectangle box : this.lstBoites)
-		{
-			if (box == boxA || box == boxB) continue;
-			if (box.intersectsLine(x1, y1, x2, y2)) return box;
-		}
-		return null;
+		return this.nomSelection;
 	}
 
-	private int trouverCouloirLibreX(int xInitial, int y1, int y2, Rectangle boxA, Rectangle boxB, List<Integer> couloirsX)
-	{
-		int x = xInitial;
-		int essai = 0;
-		while (essai < 30 && (estProche(couloirsX, x, 12) || trouverObstacle(x, y1, x, y2, boxA, boxB) != null))
-		{
-			int signe = (essai % 2 == 0) ? 1 : -1;
-			int pas   = ((essai / 2) + 1) * 14;
-			x = xInitial + signe * pas;
-			essai++;
-		}
-		return x;
-	}
-
-	private int trouverCouloirLibreY(int yInitial, List<Integer> couloirsY)
-	{
-		int y = yInitial;
-		int essai = 0;
-		while (essai < 30 && estProche(couloirsY, y, 12))
-		{
-			int signe = (essai % 2 == 0) ? 1 : -1;
-			int pas   = ((essai / 2) + 1) * 14;
-			y = yInitial + signe * pas;
-			essai++;
-		}
-		return y;
-	}
-
-	private void dessinerEmbout(Graphics2D g2, int x1, int y1, int x2, int y2, String type)
-	{
-		double angle  = Math.atan2(y2 - y1, x2 - x1);
-		int    taille = 12;
-
-		int xGauche = (int) (x2 - taille * Math.cos(angle - Math.PI / 6));
-		int yGauche = (int) (y2 - taille * Math.sin(angle - Math.PI / 6));
-		int xDroite = (int) (x2 - taille * Math.cos(angle + Math.PI / 6));
-		int yDroite = (int) (y2 - taille * Math.sin(angle + Math.PI / 6));
-
-		String t = type.toUpperCase();
-
-		if (t.contains("HERITAGE") || t.contains("GENERALISATION") || t.contains("IMPLEMENTATION") || t.contains("REALISATION"))
-		{
-			Polygon triangle = new Polygon(new int[]{x2, xGauche, xDroite}, new int[]{y2, yGauche, yDroite}, 3);
-			Color ancien = g2.getColor();
-			g2.setColor(Color.WHITE);
-			g2.fillPolygon(triangle);
-			g2.setColor(ancien);
-			g2.drawPolygon(triangle);
-		}
-		else if (t.contains("UNIDIRECTIONNEL") || t.contains("DEPENDANCE") || t.contains("NAVIGABLE"))
-		{
-			g2.drawLine(x2, y2, xGauche, yGauche);
-			g2.drawLine(x2, y2, xDroite, yDroite);
-		}
-	}
 
 	private void dessinerMultiplicite(Graphics2D g2, int xAncre, int yAncre, int xVers, int yVers, String mult)
 	{
@@ -680,35 +599,44 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 
 		public void mousePressed(MouseEvent e)
 		{
+			// Conversion des coordonnées écran vers les coordonnées du diagramme
+			int xReel = e.getX() + PanelAffichage.this.sbHorizontale.getValue();
+			int yReel = e.getY() + PanelAffichage.this.sbVerticale  .getValue();
+
 			PanelAffichage.this.nomSelection = null;
 
-			// on cherche la boîte sous la souris
+			// On cherche la boîte sous la souris avec les coordonnées réelles
 			for (int cpt = 0; cpt < PanelAffichage.this.lstBoites.size(); cpt++)
-				if (PanelAffichage.this.lstBoites.get(cpt).contains(e.getX() + PanelAffichage.this.sbHorizontale.getValue(), e.getY()+ PanelAffichage.this.sbVerticale.getValue()))
+			{
+				if (PanelAffichage.this.lstBoites.get(cpt).contains(xReel, yReel))
+				{
 					PanelAffichage.this.nomSelection = PanelAffichage.this.lstNomClasse.get(cpt);
-			
-			PanelAffichage.this.ctrl.setNomClasseSelected( PanelAffichage.this.nomSelection);
-			PanelAffichage.this.repaint();   // pour afficher la nouvelle couleur
+					PanelAffichage.this.ctrl.setNomClasseSelected(PanelAffichage.this.nomSelection);
+				}
+			}
 
-			this.posX = e.getX()+ PanelAffichage.this.sbHorizontale.getValue();
-			this.posY = e.getY()+ PanelAffichage.this.sbVerticale.getValue();
+			this.posX = xReel;
+			this.posY = yReel;
 
-			PanelAffichage.this.repaint();   // pour afficher la nouvelle couleur
+
+			PanelAffichage.this.repaint();
 		}
 
 		public void mouseDragged(MouseEvent e)
 		{
 			if (PanelAffichage.this.nomSelection != null)
 			{
+				int xReel = e.getX() + PanelAffichage.this.sbHorizontale.getValue();
+				int yReel = e.getY() + PanelAffichage.this.sbVerticale  .getValue();
+
 				PanelAffichage.this.ctrl.deplacerClasse(PanelAffichage.this.nomSelection,
-														e.getX() - this.posX + PanelAffichage.this.sbHorizontale.getValue(),
-														e.getY() - this.posY + PanelAffichage.this.sbVerticale.getValue());
-				this.posX = e.getX() + PanelAffichage.this.sbHorizontale.getValue();
-				this.posY = e.getY()+ PanelAffichage.this.sbVerticale.getValue();
+														xReel - this.posX,
+														yReel - this.posY);
+				this.posX = xReel;
+				this.posY = yReel;
+
 				PanelAffichage.this.repaint();
 			}
 		}
 	}
-
-
 }

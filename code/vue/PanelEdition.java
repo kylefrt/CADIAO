@@ -1,19 +1,18 @@
 package code.vue;
+import code.Controleur;
+
 
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.swing.JPanel;
+import javax.swing.*;
 
-import code.Controleur;
 
 import java.awt.GridLayout;
-
-import javax.swing.JButton;
-import javax.swing.JLabel;
-
+import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+
 
 public class PanelEdition extends JPanel implements ActionListener
 {
@@ -21,18 +20,18 @@ public class PanelEdition extends JPanel implements ActionListener
 	
 	private JButton             btnAjouterAttribut   ;
 	private JButton             btnAjouterMethodes   ;
+	private JButton             btnAppliquer         ;
 	private ArrayList<JButton>  lstBtnRetirerAttribut;
 	private ArrayList<JButton>  lstBtnRetirerMethode ;
-	private JButton             btnAppliquer         ;
-	private boolean             estSelectionne       ; 
-	private ArrayList<JLabel>   lstAttributs  ; 
-	private ArrayList<JLabel>   lstMethodes    ;
-	private int                 nbAttributs    ; 
-	private int                 nbMethodes     ; 
-	private String              nameClasse     ;
+	private ArrayList<JLabel>   lstAttributs         ; 
+	private ArrayList<JLabel>   lstMethodes          ;
+	private String              nameClasse           ;
+
 
 	public PanelEdition( Controleur ctrl)
 	{
+		this.setPreferredSize( new Dimension ( 350, 0));
+		
 		this.ctrl = ctrl;
 		this.nameClasse = null;
 
@@ -47,12 +46,14 @@ public class PanelEdition extends JPanel implements ActionListener
 		
 	}
 
+
 	public void actionPerformed ( ActionEvent e )
 	{
 		if ( e.getSource() ==  this.btnAjouterAttribut  )
 		{
 			System.out.println("AJOUTER ATTRIBUT");
 		}
+
 		if ( e.getSource() ==  this.btnAjouterMethodes )
 		{
 			System.out.println("AJOUTER METHODES ");
@@ -63,7 +64,7 @@ public class PanelEdition extends JPanel implements ActionListener
 			System.out.println("APPLIQUER");
 		}
 
-		///Ont verifie le clic en parcourant le tableau 
+		//Ont verifie le clic en parcourant le tableau 
 		for (int cpt = 0; cpt < this.lstBtnRetirerAttribut.size(); cpt++)
 		{
 			if (e.getSource() == this.lstBtnRetirerAttribut.get(cpt) || e.getSource() == this.lstBtnRetirerMethode.get(cpt))
@@ -84,22 +85,37 @@ public class PanelEdition extends JPanel implements ActionListener
 	public void majIhm() 
 	{
 		this.removeAll();
+
 		this.lstBtnRetirerAttribut.clear();
 		this.lstBtnRetirerMethode.clear();
 		this.lstAttributs.clear();
 		this.lstMethodes.clear();
 
 		// Aucune classe sélectionnée
-		if (this.nameClasse == null) {
+
+		if (this.nameClasse == null) 
+		{
 			this.add(new JLabel("Aucune classe sélectionnée"));
 		}
-		else {
-			// Une classe est sélectionnée
-			this.add(new JLabel("Nom de la classe : " + this.nameClasse));
-
-			// Récupération des attributs et méthodes
+		else // Une classe est sélectionnée
+		{
+				
+			/*------------------------------------- */
+			/*      Création des composants         */
+			/*------------------------------------- */
 			List<String> attributs = this.ctrl.getNomAttribut(this.nameClasse);
-			List<String> methodes = this.ctrl.getNomMethode(this.nameClasse);
+			List<String> methodes  = this.ctrl.getNomMethode (this.nameClasse);
+
+			this.btnAjouterAttribut = new JButton("Ajouter un attribut");
+			this.btnAjouterMethodes = new JButton("Ajouter une méthode");
+			this.btnAppliquer       = new JButton("Appliquer");
+
+
+			/*------------------------------------- */
+			/*   Positionnement des composants      */
+			/*------------------------------------- */
+
+			this.add(new JLabel("Nom de la classe : " + this.nameClasse));
 
 			this.add(new JLabel("Attributs :"));
 
@@ -121,8 +137,6 @@ public class PanelEdition extends JPanel implements ActionListener
 				this.add(ligne);
 			}
 
-			this.btnAjouterAttribut = new JButton("Ajouter un attribut");
-			this.btnAjouterAttribut.addActionListener(this);
 			this.add(this.btnAjouterAttribut);
 
 			this.add(new JLabel("Méthodes :"));
@@ -145,15 +159,19 @@ public class PanelEdition extends JPanel implements ActionListener
 				this.add(ligne);
 			}
 
-			this.btnAjouterMethodes = new JButton("Ajouter une méthode");
-			this.btnAjouterMethodes.addActionListener(this);
+			
 			this.add(this.btnAjouterMethodes);
-
 			this.add( new JLabel());
-
-			this.btnAppliquer = new JButton("Appliquer");
-			this.btnAppliquer.addActionListener(this);
 			this.add(this.btnAppliquer);
+
+			/*------------------------------------- */
+			/*     Activation des composants        */
+			/*------------------------------------- */
+			
+			this.btnAjouterAttribut.addActionListener(this);
+			this.btnAjouterMethodes.addActionListener(this);
+			this.btnAppliquer.addActionListener(this);
+			
 		}
 
 		this.revalidate();
