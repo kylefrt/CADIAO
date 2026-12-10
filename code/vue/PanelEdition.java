@@ -7,6 +7,7 @@ import java.util.List;
 
 import javax.swing.*;
 
+
 import java.awt.GridLayout;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
@@ -91,6 +92,7 @@ public class PanelEdition extends JPanel implements ActionListener
 		this.lstMethodes.clear();
 
 		// Aucune classe sélectionnée
+
 		if (this.nameClasse == null) 
 		{
 			this.add(new JLabel("Aucune classe sélectionnée"));
@@ -114,6 +116,7 @@ public class PanelEdition extends JPanel implements ActionListener
 			/*------------------------------------- */
 
 			this.add(new JLabel("Nom de la classe : " + this.nameClasse));
+
 			this.add(new JLabel("Attributs :"));
 
 			for (String attribut : attributs) 
@@ -135,6 +138,7 @@ public class PanelEdition extends JPanel implements ActionListener
 			}
 
 			this.add(this.btnAjouterAttribut);
+
 			this.add(new JLabel("Méthodes :"));
 
 			for (String methode : methodes) 

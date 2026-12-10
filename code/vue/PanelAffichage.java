@@ -87,7 +87,6 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 
 		if (e.getSource() == this.sbHorizontale) 
 		{
-			//System.out.println("Scrollbar : " + this.sbHorizontale.getValue()); 
 			this.repaint();
 		}
 		if (e.getSource() == this.sbVerticale) 
@@ -619,6 +618,7 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 			this.posX = xReel;
 			this.posY = yReel;
 
+
 			PanelAffichage.this.repaint();
 		}
 
@@ -634,6 +634,7 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 														yReel - this.posY);
 				this.posX = xReel;
 				this.posY = yReel;
+
 				PanelAffichage.this.repaint();
 			}
 		}

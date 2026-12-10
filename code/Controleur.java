@@ -212,7 +212,6 @@ public class Controleur
 		}
 	}
 
-
 	public void setNomClasseSelected ( String name )
 	{
 		this.ihm.setNomClasseSelected( name );
