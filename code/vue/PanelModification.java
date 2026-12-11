@@ -36,7 +36,7 @@ public class PanelModification extends JPanel implements ActionListener, Documen
 	private JButton      btnEffacerTout;
 
 
-    public PanelModification ( Controleur ctrl )
+    public PanelModification ( Controleur ctrl, String[] s)
 	{
         this.setLayout(new BorderLayout());
         this.setSize( new Dimension( 700, 700));
@@ -79,7 +79,24 @@ public class PanelModification extends JPanel implements ActionListener, Documen
 		this.btnConfirmer    = new JButton("Confirmer");
 		this.btnConfirmer.setEnabled(false);
 		
+		if ( s != null )
+		{
+			this.txtNom.setText(s[0]);
+			this.txtType.setText(s[1]);
 
+			if(s[2] != null)
+				this.txtMultAttribut.setText(s[2]);
+
+			this.rbPublic.setSelected(s[3].equals("PUBLIC"));
+			this.rbPrivate.setSelected(s[3].equals("PRIVATE"));
+			this.rbProtected.setSelected(s[3].equals("PROTECTED"));
+			this.rbPackage.setSelected(s[3].equals("PACKAGE"));
+
+			this.cbStatic.setSelected(Boolean.parseBoolean(s[5]));
+			this.cbConstante.setSelected(Boolean.parseBoolean(s[4]));
+
+			this.verifierChamp();
+		}
 
         /*-------------------------------------*/
 		/*   Positionnement des composants    */
@@ -211,17 +228,5 @@ public class PanelModification extends JPanel implements ActionListener, Documen
 		this.btnConfirmer.setEnabled( b );
 	}
 
-	
 
-
-    public static void main(String[] args) {
-
-        JFrame frame = new JFrame("Modification");
-
-        frame.setContentPane(new PanelModification(null));
-
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.pack();
-        frame.setVisible(true);
-    }
 }

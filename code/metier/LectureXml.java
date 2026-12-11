@@ -193,7 +193,7 @@ public class LectureXml
 			String typeParam = eltParam.getAttributeValue("type");
 			String nomParam  = eltParam.getAttributeValue("nom");
 			
-			methode.ajouterParametre(new Parametre(nomParam, typeParam));
+			methode.ajouterParametre(new Parametre(typeParam, nomParam));
 		}
 
 		return methode;

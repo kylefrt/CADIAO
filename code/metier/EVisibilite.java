@@ -9,21 +9,28 @@ package code.metier;
 
 public enum EVisibilite
 {
-	PUBLIC    ('+'),
-	PRIVATE   ('-'),
-	PACKAGE   ('~'),
-	PROTECTED ('#');
+	PUBLIC    ('+', "PUBLIC"),
+	PRIVATE   ('-', "PRIVATE"),
+	PACKAGE   ('~', "PACKAGE"),
+	PROTECTED ('#', "PROTECTED");
 	
+	private char   symbole;
+	private String nom;
 
-	private char symbole;
-
-	private EVisibilite ( char symbole )
+	private EVisibilite ( char symbole, String nom )
 	{
 		if ( symbole != '+' && symbole != '-' && symbole != '#' && symbole != '~')
 			throw new IllegalArgumentException();
 
 		this.symbole = symbole;
+		
+
+		if ( !nom.equals("PUBLIC") && !nom.equals("PRIVATE") && !nom.equals("PROTECTED") && !nom.equals("PACKAGE"))
+			throw new IllegalArgumentException();
+		
+		this.nom = nom;
 	}
 
-	public char getSymbole() { return this.symbole ; }
+	public char   getSymbole() { return this.symbole ; }
+	public String getNom    () { return this.nom     ; }
 }
