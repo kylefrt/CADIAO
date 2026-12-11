@@ -349,7 +349,8 @@ public class PanelEdition extends JPanel implements ActionListener
 		this.frameSecondaire.setContentPane(contenu);
 		this.frameSecondaire.pack();
 		this.frameSecondaire.setVisible(true);
-		this.frameSecondaire.toFront(); // Remet la fenêtre au premier plan si elle était cachée
+		this.frameSecondaire.toFront();// Remet la fenêtre au premier plan si elle était cachée
+	} 
 
 	/* Une ligne : [case] texte ............ [Modifier] [Retirer] */
 	private JPanel creerLigne(JCheckBox cb, JLabel lbl, JButton btnModifier, JButton btnRetirer)
