@@ -188,6 +188,8 @@ public class FrameUML extends JFrame implements ActionListener
 				File file = chooser.getSelectedFile();
 				this.ctrl.setFile( file.getAbsolutePath() );
 			}
+
+			this.panelEdition.majIhm();
 		}
 
 		if (e.getSource() == this.menuiFichierQuitter)
