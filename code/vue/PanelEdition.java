@@ -154,7 +154,13 @@ public class PanelEdition extends JPanel implements ActionListener
 
 		if ( e.getSource() ==  this.btnAppliquer  )
 		{
-			System.out.println("APPLIQUER");
+			for (int cpt = 0; cpt < this.lstCheckBoxAttribut.size(); cpt++)
+				this.ctrl.setAttributMasque(this.nameClasse, cpt, !this.lstCheckBoxAttribut.get(cpt).isSelected());
+
+			for (int cpt = 0; cpt < this.lstCheckBoxMethode.size(); cpt++)
+				this.ctrl.setMethodeMasquee(this.nameClasse, cpt, !this.lstCheckBoxMethode.get(cpt).isSelected());
+
+			this.ctrl.majIHM();
 		}
 
 		for (int cpt = 0; cpt < this.lstBtnRetirerAttribut.size(); cpt++)
@@ -174,9 +180,10 @@ public class PanelEdition extends JPanel implements ActionListener
 		}
 
 
-		
-	}
+		//majAttribut();
+		//majMethode();		
 
+	}
 
 	private void mettreAJourCheckBoxGlobale( JCheckBox cbAll , List<JCheckBox> checkBoxes) 
 	{
@@ -227,6 +234,7 @@ public class PanelEdition extends JPanel implements ActionListener
 		this.lstBtnModifierAttributs.clear();
 		this.lstBtnModifierMethodes.clear();
 
+		
 		// Aucune classe sélectionnée
 
 		if (this.nameClasse == null) 
@@ -235,12 +243,13 @@ public class PanelEdition extends JPanel implements ActionListener
 		}
 		else // Une classe est sélectionnée
 		{
+
 				
 			/*------------------------------------- */
 			/*      Création des composants         */
 			/*------------------------------------- */
-			List<String> attributs = this.ctrl.getNomAttribut(this.nameClasse);
-			List<String> methodes  = this.ctrl.getNomMethode (this.nameClasse);
+			List<String> attributs = this.ctrl.getTousLesAttributs (this.nameClasse);
+			List<String> methodes  = this.ctrl.getToutesLesMethodes(this.nameClasse);
 
 			this.btnAjouterAttribut = new JButton("Ajouter un attribut");
 			this.btnAjouterMethodes = new JButton("Ajouter une méthode");
@@ -261,14 +270,14 @@ public class PanelEdition extends JPanel implements ActionListener
 
 			this.add(panelAttribut);
 
-			for (String attribut : attributs) 
+			for (int cpt = 0; cpt < attributs.size(); cpt++) 
 			{
 				JPanel ligne = new JPanel(new GridLayout(0, 4));
 
-				JLabel    lbl = new JLabel(attribut);
+				JLabel    lbl = new JLabel(attributs.get(cpt));
 				JButton   btnModificationAttribut = new JButton("Modifier"); 
 				JButton   btnRetirer      = new JButton("Retirer");
-				JCheckBox cbAttribut      = new JCheckBox("Afficher", true );
+				JCheckBox cbAttribut      = new JCheckBox("Afficher", !this.ctrl.estAttributMasque(this.nameClasse, cpt) );
 
 				this.lstAttributs           .add(lbl);
 				this.lstBtnRetirerAttribut  .add(btnRetirer);
@@ -300,14 +309,14 @@ public class PanelEdition extends JPanel implements ActionListener
 
 			this.add(panelMethode);
 
-			for (String methode : methodes) 
+			for (int cpt = 0; cpt < methodes.size(); cpt++) 
 			{
 				JPanel ligne = new JPanel(new GridLayout(0, 4));
 
-				JLabel lbl = new JLabel(methode);
+				JLabel lbl = new JLabel(methodes.get(cpt));
 				JButton btn = new JButton("Retirer");
 				JButton   btnModificationMethode = new JButton("Modifier"); 
-				JCheckBox cbMethode = new JCheckBox("Afficher",true);
+				JCheckBox cbMethode = new JCheckBox("Afficher", !this.ctrl.estMethodeMasquee(this.nameClasse, cpt));
 				
 
 
