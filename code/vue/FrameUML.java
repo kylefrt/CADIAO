@@ -148,6 +148,7 @@ public class FrameUML extends JFrame implements ActionListener
 	public void majIHM()
 	{
 		this.panelAffichage.repaint();
+		this.panelEdition.majIhm();
 	}
 
 	/* met le panel d'édition à gauche ou à droite */
