@@ -45,7 +45,7 @@ public class PanelEdition extends JPanel implements ActionListener
 
 	public PanelEdition( Controleur ctrl)
 	{
-		this.setPreferredSize( new Dimension ( 430, 0));
+		this.setPreferredSize( new Dimension ( 500, 0));
 		
 		this.ctrl = ctrl;
 		this.nameClasse = null;

@@ -12,6 +12,8 @@ import code.metier.Parametre;
 import java.util.ArrayList;
 import java.util.List;
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 
 
 import javax.swing.JOptionPane;
@@ -73,6 +75,22 @@ public class Controleur
 		}
 		
 		return titre;
+	}
+
+	//Retourne le contenu du fichier xml ouvert
+	public String getTexteXml()
+	{
+		if ( this.file == null || this.diag == null )
+			return "Aucun fichier ouvert";
+
+		try
+		{
+			return Files.readString(this.file.toPath());
+		}
+		catch ( IOException e )
+		{
+			return "Impossible de lire le fichier";
+		}
 	}
 
 	//Retourne la liste de tout les attributs d'une classe

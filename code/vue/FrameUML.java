@@ -31,7 +31,7 @@ public class FrameUML extends JFrame implements ActionListener
 	private PanelAffichage panelAffichage;
 
 	private boolean        estInverse;
-	private PanelArbre     panelArbre;
+	private PanelArboXml   panelArboXml;
 	private JPanel         panelCentre;
 
 	// menu Fichier
@@ -40,7 +40,7 @@ public class FrameUML extends JFrame implements ActionListener
 	// menu Affichage
 	private JMenuItem menuiAffichagePleinEcran;
 	private JMenuItem menuiAffichageInverserCote;
-	private JMenuItem menuiAffichageArborescence;
+	private JMenuItem menuiAffichageArboXml;
 	// menu Aide
 	private JMenuItem menuiAideAfficherDTD;
 	private JMenuItem menuiAideAfficheRaccourcis;
@@ -69,9 +69,10 @@ public class FrameUML extends JFrame implements ActionListener
 		this.panelAffichage = new PanelAffichage( this.ctrl );
 		this.panelZoom      = new PanelZoom( this.panelAffichage );
 
-		this.panelArbre     = new PanelArbre( this.ctrl );
+		this.panelArboXml   = new PanelArboXml( this.ctrl );
 		this.panelCentre    = new JPanel( new BorderLayout() );
-		//this.panelArbre.setVisible(false);
+		
+		this.panelArboXml.setVisible(false);
 
 
 		// le menu
@@ -85,7 +86,7 @@ public class FrameUML extends JFrame implements ActionListener
 
 		this.menuiAffichagePleinEcran   = new JMenuItem("Plein écran");
 		this.menuiAffichageInverserCote = new JMenuItem("Inverser côté");
-		this.menuiAffichageArborescence = new JMenuItem("Arborescence");
+		this.menuiAffichageArboXml      = new JMenuItem("Arbo / Xml");
 
 		this.menuiAideAfficherDTD               = new JMenuItem("Afficher DTD");
 		this.menuiAideAfficheRaccourcis         = new JMenuItem("Raccourcis clavier");
@@ -99,10 +100,10 @@ public class FrameUML extends JFrame implements ActionListener
 		this.panelCentre.add(this.panelAffichage, BorderLayout.CENTER);
  
 
-		this.add(this.panelBtn,    BorderLayout.NORTH);
-		this.add(this.panelZoom,   BorderLayout.SOUTH);
-		this.add(this.panelArbre,  BorderLayout.WEST);
-		this.add(this.panelCentre, BorderLayout.CENTER);
+		this.add(this.panelBtn     , BorderLayout.NORTH );
+		this.add(this.panelZoom    , BorderLayout.SOUTH );
+		this.add(this.panelArboXml , BorderLayout.WEST  );
+		this.add(this.panelCentre  , BorderLayout.CENTER);
  
 		// le menu
 		menuFichier.add(this.menuiFichierOuvrir);
@@ -111,7 +112,7 @@ public class FrameUML extends JFrame implements ActionListener
  
 		menuAffichage.add(this.menuiAffichagePleinEcran);
 		menuAffichage.add(this.menuiAffichageInverserCote);
-		menuAffichage.add(this.menuiAffichageArborescence);
+		menuAffichage.add(this.menuiAffichageArboXml);
  
 		menuAide.add(this.menuiAideAfficherDTD);
 		menuAide.add(this.menuiAideAfficheRaccourcis);
@@ -132,7 +133,7 @@ public class FrameUML extends JFrame implements ActionListener
 		this.menuiFichierQuitter               .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK));
 		this.menuiAffichagePleinEcran          .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_P, InputEvent.CTRL_DOWN_MASK));
 		this.menuiAffichageInverserCote        .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_I, InputEvent.CTRL_DOWN_MASK));
-		this.menuiAffichageArborescence        .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_T, InputEvent.CTRL_DOWN_MASK));
+		this.menuiAffichageArboXml             .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_T, InputEvent.CTRL_DOWN_MASK));
 		this.menuiAideAfficherDTD              .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_D, InputEvent.CTRL_DOWN_MASK));
 		this.menuiAideAfficheRaccourcis		   .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_R, InputEvent.CTRL_DOWN_MASK));
 		this.menuiAideAfficherManuelUtilisateur.setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_M, InputEvent.CTRL_DOWN_MASK));
@@ -147,7 +148,7 @@ public class FrameUML extends JFrame implements ActionListener
 		this.menuiFichierQuitter               .addActionListener(this);
 		this.menuiAffichagePleinEcran          .addActionListener(this);
 		this.menuiAffichageInverserCote        .addActionListener(this);
-		this.menuiAffichageArborescence        .addActionListener(this);
+		this.menuiAffichageArboXml             .addActionListener(this);
 		this.menuiAideAfficherDTD              .addActionListener(this);
 		this.menuiAideAfficheRaccourcis        .addActionListener(this);
 		this.menuiAideAfficherManuelUtilisateur.addActionListener(this);
@@ -213,10 +214,10 @@ public class FrameUML extends JFrame implements ActionListener
 			{
 				File file = chooser.getSelectedFile();
 				this.ctrl.setFile( file.getAbsolutePath() );
-			}
 
-			this.panelEdition.majIhm();
-			this.panelArbre  .majIhm();
+				this.panelEdition.setNomClasseSelected(null);
+				this.panelArboXml.majIhm();
+			}
 		}
 
 		if (e.getSource() == this.menuiFichierQuitter)
@@ -232,7 +233,7 @@ public class FrameUML extends JFrame implements ActionListener
 			this.panelEdition.setVisible(visible);
 			this.panelZoom   .setVisible(visible);
 
-			if ( !visible ) { this.panelArbre.setVisible(false) ;}
+			if ( !visible ) { this.panelArboXml.setVisible(false) ;}
  
 			this.revalidate();
 			this.repaint();
@@ -241,9 +242,9 @@ public class FrameUML extends JFrame implements ActionListener
  
 		if (e.getSource() == this.menuiAffichageInverserCote) { this.inverserCote();}
  
-		if (e.getSource() == this.menuiAffichageArborescence)
+		if (e.getSource() == this.menuiAffichageArboXml)
 		{
-			this.panelArbre.setVisible( !this.panelArbre.isVisible() );
+			this.panelArboXml.setVisible( !this.panelArboXml.isVisible() );
  
 			this.revalidate();
 			this.repaint();
@@ -290,7 +291,8 @@ public class FrameUML extends JFrame implements ActionListener
 				"Ctrl + O : Ouvrir                           \n" +
 				"Ctrl + Z : Annuler                          \n" +
 				"Suppr    : Supprimer la sélection           \n" + 
-				"Ctrl + P : voir le diagramme en plein écran \n" + 
+				"Ctrl + P : voir le diagramme en plein écran \n" +
+				"Ctrl + T : Afficher arborescence / XML      \n" + 
 				"Ctrl + I : Inverser les cotés               \n" + 
 				"Ctrl + D : Afficher la DTD                  \n" + 
 				"Ctrl + R : Afficher les raccourcis          \n" +
