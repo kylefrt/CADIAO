@@ -1,0 +1,251 @@
+package code.vue;
+
+import code.Controleur;
+
+import java.awt.BorderLayout;
+import java.awt.GridLayout;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Window;
+import java.awt.event.ActionListener;
+import java.awt.event.ActionEvent;
+
+import javax.swing.event.DocumentListener;
+import javax.swing.event.DocumentEvent;
+
+import javax.swing.*;
+import javax.swing.table.*;
+
+
+
+public class PanelModifMethode extends JPanel implements ActionListener, DocumentListener
+{
+	private Controleur   ctrl;
+    
+    private JTextField   txtNom;
+    private JTextField   txtTypedeRetour;
+    private JRadioButton rbPublic;
+    private JRadioButton rbPrivate;
+    private JRadioButton rbProtected;
+    private JCheckBox    cbStatic;
+    private JCheckBox    cbAbstract;
+    
+    private JButton      btnAnnuler;
+    private JButton      btnConfirmer;
+	private JButton      btnEffacerTout;
+
+	private JTable            tableParametres;
+	private DefaultTableModel modeleParametre;
+	private JButton           btnAjouterParam;
+	private JButton           btnSupprimerParam;
+
+    public PanelModifMethode ( Controleur ctrl )
+	{
+        this.setLayout(new BorderLayout(15,20));
+        this.setSize( new Dimension( 700, 700));
+        this.setLocation( 300, 300 );
+        
+		/*------------------------------------- */
+		/*      Création des composants         */
+		/*------------------------------------- */
+
+		this.txtNom          = new JTextField(30);
+		this.txtTypedeRetour = new JTextField(30);
+
+		this.rbPrivate       = new JRadioButton("private");
+		this.rbProtected     = new JRadioButton("protected");
+		this.rbPublic        = new JRadioButton("public");
+
+		ButtonGroup btg = new ButtonGroup();
+		btg.add(this.rbPrivate);
+		btg.add(this.rbPublic);
+		btg.add(this.rbProtected);
+
+		this.rbPublic.setSelected(true);
+
+        JPanel panelBtn  = new JPanel();
+        JPanel panelRadioB = new JPanel(new GridLayout(1,4));
+        JPanel panelCheckBox = new JPanel();
+		JPanel panelParam    = new JPanel( new BorderLayout(10,10));
+		JPanel panelBtnParam = new JPanel();
+
+		panelParam.setBorder( BorderFactory.createTitledBorder("Paramètres"));
+        
+
+		this.cbAbstract      = new JCheckBox("abstract");
+		this.cbStatic        = new JCheckBox("static");
+
+		this.btnAnnuler      = new JButton("Annuler");
+		this.btnEffacerTout  = new JButton("Effacer tout");
+		this.btnConfirmer    = new JButton("Confirmer");
+		this.btnConfirmer.setEnabled(false);
+		
+
+		String[] colonnes = { "nom du paramètre", "Type du paramètre"};
+
+		this.modeleParametre = new DefaultTableModel(colonnes, 0);
+		this.tableParametres = new JTable( this.modeleParametre);
+
+		this.btnAjouterParam = new JButton("Ajouter");
+		this.btnSupprimerParam = new JButton("Supprimer");
+
+		JScrollPane scrollPane = new JScrollPane(this.tableParametres);
+		panelParam.add(scrollPane, BorderLayout.CENTER);
+
+		panelBtnParam.add(this.btnSupprimerParam);
+		panelBtnParam.add(this.btnAjouterParam  );
+
+
+        /*-------------------------------------*/
+		/*   Positionnement des composants     */
+		/*-------------------------------------*/
+		panelParam.add(panelBtnParam, BorderLayout.SOUTH);
+
+		panelRadioB.add(new JLabel("Visibilité :"));
+		panelRadioB.add(this.rbPublic);
+		panelRadioB.add(this.rbPrivate);
+		panelRadioB.add(this.rbProtected);
+		
+
+		// Partie gauche : les champs
+		JPanel panelLabel = new JPanel(new GridLayout(3, 1));
+		JPanel panelSaisie = new JPanel(new GridLayout(3, 1, 0, 15));
+
+		panelLabel.add(new JLabel("Nom :"));
+		panelSaisie.add(this.txtNom);
+
+		panelLabel.add(new JLabel("Type de retour :"));
+		panelSaisie.add(this.txtTypedeRetour);
+
+
+
+		// Partie supérieure
+		JPanel panelHaut = new JPanel(new BorderLayout(20, 10));
+		JPanel panelCentre = new JPanel( new BorderLayout(20, 20));
+
+		panelHaut.add(panelRadioB, BorderLayout.NORTH);
+		panelHaut.add(panelLabel, BorderLayout.WEST);
+		panelHaut.add(panelSaisie, BorderLayout.CENTER);
+
+		panelCentre.add(panelHaut, BorderLayout.NORTH);
+		panelCentre.add(panelParam, BorderLayout.CENTER);
+
+		// Partie inférieure : cases à cocher
+		panelCheckBox.add(this.cbStatic);
+		panelCheckBox.add(this.cbAbstract);
+
+
+		// Boutons
+		panelBtn.add(this.btnAnnuler);
+		panelBtn.add(this.btnEffacerTout);
+		panelBtn.add(this.btnConfirmer);
+		
+
+
+		// Partie centrale
+		JPanel panelBas = new JPanel(new GridLayout(2, 1));
+
+		panelBas.add(panelCheckBox);
+		panelBas.add(panelBtn);
+
+
+		// Assemblage final
+
+		this.setBorder(BorderFactory.createEmptyBorder(25, 25, 25, 25));
+
+		this.add(panelCentre, BorderLayout.CENTER);
+		this.add(panelBas, BorderLayout.SOUTH);
+     
+
+		/*------------------------------------- */
+		/*     Activation des composants        */
+		/*------------------------------------- */
+
+		this.btnAnnuler  .addActionListener(this);
+		this.btnConfirmer.addActionListener(this);
+		this.btnEffacerTout.addActionListener(this);
+		this.btnSupprimerParam.addActionListener(this);
+		this.btnAjouterParam.addActionListener(this);
+
+		this.txtNom         .getDocument().addDocumentListener(this);
+		this.txtTypedeRetour.getDocument().addDocumentListener(this);
+
+
+        this.setVisible(true);
+	}
+
+	public void actionPerformed ( ActionEvent e )
+	{
+
+		if ( e.getSource() == this.btnEffacerTout )
+		{
+			this.rbPublic.setSelected(true);
+
+			this.txtNom         .setText("");
+			this.txtTypedeRetour.setText("");
+
+			this.cbStatic.setSelected   (false);
+			this.cbAbstract.setSelected(false);
+		}
+		
+		if ( e.getSource() == this.btnAnnuler )
+		{
+			Window fenetre = SwingUtilities.getWindowAncestor(this);
+			fenetre.dispose();
+		}
+
+		if( e.getSource() == this.btnConfirmer )
+		{
+
+		}
+
+		if ( e.getSource() == this.btnSupprimerParam )
+		{
+			int ligne = this.tableParametres.getSelectedRow();
+
+			if ( ligne != -1 )
+				this.modeleParametre.removeRow(ligne);
+			else
+				JOptionPane.showMessageDialog(this, "Aucun paramètre n'a été sélectionée");
+		}
+
+		if ( e.getSource() == this.btnAjouterParam )
+		{
+			this.modeleParametre.addRow( new Object[]{"", "" });
+		}
+	}
+
+
+	public void insertUpdate( DocumentEvent e )
+	{
+		this.verifierChamp();
+	}
+
+	public void removeUpdate( DocumentEvent e )
+	{
+		this.verifierChamp();
+	}
+
+	public void changedUpdate( DocumentEvent e )
+	{
+		this.verifierChamp();
+	}
+
+	public void verifierChamp()
+	{
+		this.btnConfirmer.setEnabled( !this.txtNom.getText().trim().isEmpty() );
+	}
+
+	
+
+
+    public static void main(String[] args) {
+
+        JFrame frame = new JFrame("Modification");
+
+        frame.setContentPane(new PanelModifMethode(null));
+
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}

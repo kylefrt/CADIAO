@@ -50,7 +50,6 @@ public class FrameUML extends JFrame implements ActionListener
 
 		this.setTitle("Cadiao");
 		this.setSize(largeur, hauteur);
-		this.setLocation(20, 20);
 
 		/*------------------------------------- */
 		/*      Création des composants         */

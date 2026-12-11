@@ -32,7 +32,9 @@ public class PanelEdition extends JPanel implements ActionListener
 	private JCheckBox             cbAttributAll;
 	private JCheckBox             cbMethodeAll;
 	
-	private String              nameClasse           ;
+	private String                nameClasse           ;
+
+	private PanelModification     panelModif;
 
 
 	public PanelEdition( Controleur ctrl)
@@ -57,6 +59,7 @@ public class PanelEdition extends JPanel implements ActionListener
 		this.cbMethodeAll  = new JCheckBox( "Afficher tout", true );
 
 		this.majIhm();
+		System.out.println(lstBtnModifierAttributs.size());
 		
 	}
 
@@ -65,12 +68,60 @@ public class PanelEdition extends JPanel implements ActionListener
 	{
 		if ( e.getSource() ==  this.btnAjouterAttribut  )
 		{
-			System.out.println("AJOUTER ATTRIBUT");
+			JFrame frameModif = new JFrame("Création d'attribut");
+
+			frameModif.setContentPane(new PanelModification(null));
+
+
+			frameModif.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+    
+			frameModif.pack();
+			frameModif.setVisible(true);
 		}
 
 		if ( e.getSource() ==  this.btnAjouterMethodes )
 		{
-			System.out.println("AJOUTER METHODES ");
+			JFrame frameModifMethode = new JFrame("Création d'une méthode");
+
+			frameModifMethode.setContentPane(new PanelModifMethode(null));
+
+
+			frameModifMethode.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+    
+			frameModifMethode.pack();
+			frameModifMethode.setVisible(true);
+		}
+
+		for(JButton btn : this.lstBtnModifierAttributs)
+		{
+			if(e.getSource() == btn)
+			{
+				JFrame frameModif = new JFrame("Modification d'attribut");
+
+				frameModif.setContentPane(new PanelModification(null));
+
+
+				frameModif.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+		
+				frameModif.pack();
+				frameModif.setVisible(true);
+			}
+		}
+
+		for(JButton btnMethode : this.lstBtnModifierMethodes)
+		{
+			if(e.getSource() == btnMethode)
+			{
+				JFrame frameModifMethode = new JFrame("Modification de la méthode");
+
+				frameModifMethode.setContentPane(new PanelModifMethode(null));
+
+
+				frameModifMethode.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+		
+				frameModifMethode.pack();
+				frameModifMethode.setVisible(true);
+			}
 		}
 
 		if ( e.getSource() ==  this.btnAppliquer  )
@@ -106,6 +157,8 @@ public class PanelEdition extends JPanel implements ActionListener
 		this.lstMethodes.clear();
 		this.lstCheckBoxAttribut.clear();
 		this.lstCheckBoxMethode.clear();
+		this.lstBtnModifierAttributs.clear();
+		this.lstBtnModifierMethodes.clear();
 
 		// Aucune classe sélectionnée
 
@@ -163,7 +216,8 @@ public class PanelEdition extends JPanel implements ActionListener
 
 				this.add(ligne);
 
-				btnRetirer     .addActionListener(this);
+				btnRetirer             .addActionListener(this);
+				btnModificationAttribut.addActionListener(this);
 				
 				cbAttribut.addActionListener(this);
 
@@ -193,7 +247,7 @@ public class PanelEdition extends JPanel implements ActionListener
 
 				this.lstMethodes.add(lbl);
 				this.lstBtnRetirerMethode.add(btn);
-				this.lstBtnModifierAttributs.add(btnModificationMethode) ;
+				this.lstBtnModifierMethodes.add(btnModificationMethode) ;
 				this.lstCheckBoxMethode.add(cbMethode) ; 
 				
 
@@ -206,6 +260,7 @@ public class PanelEdition extends JPanel implements ActionListener
 			
 
 				this.add(ligne);
+				btnModificationMethode.addActionListener(this);
 			}
 
 			
