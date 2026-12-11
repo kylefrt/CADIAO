@@ -100,15 +100,5 @@
 	          multDepart="*" multArrive="1" roleArrive="statut"/>
 
 
-	<!-- Classe Test de pleine ecrant -->
-	<classe nom="Test" positionX="1700" positionY="600">
-
-		<attribut nom="tes"     type="String"/>
-
-
-		<methode  nom="getTest"   retour="String"/>
-		<methode  nom="getTests"   retour="String"/>
-
-	</classe>
 
 </diagramme>

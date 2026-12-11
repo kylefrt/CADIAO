@@ -144,9 +144,20 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 			this.lstNomAttributs = this.ctrl.getNomAttribut(nomClasse);
 			this.lstNomMethodes  = this.ctrl.getNomMethode (nomClasse);
 
+
 			// Largeur maximale d'une ligne du titre, des attributs ou des méthodes
 			int largeurTexteMax = largeurMaxLigne(metriquesTitre, titre);
+      
+			//Trois petit points ... si un membre n'est pas afficher 
+			if (this.lstNomAttributs.size() < this.ctrl.getTousLesAttributs(nomClasse).size())
+				this.lstNomAttributs.add("...");
 
+			if (this.lstNomMethodes.size() < this.ctrl.getToutesLesMethodes(nomClasse).size())
+				this.lstNomMethodes.add("...");
+	
+			// Largeur du texte le plus large (titre, attributs ou méthodes)
+			//int largeurTexteMax = metriquesTitre.stringWidth(nomClasse);
+			
 			for (String attribut : this.lstNomAttributs)
 				largeurTexteMax = Math.max(largeurTexteMax, largeurMaxLigne(metriquesNormales, attribut));
 

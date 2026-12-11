@@ -85,7 +85,8 @@ public class Controleur
 			if(classe.getNom().equals(nomClasse))
 			{
 				for(Attribut attribut : classe.getAttributs())
-					lstAttributs.add(attribut.toString());
+					if (!attribut.estMasquer())
+						lstAttributs.add(attribut.toString());
 			}
 				
 		}
@@ -103,7 +104,8 @@ public class Controleur
 			if(classe.getNom().equals(nomClasse))
 			{
 				for(Methode methode : classe.getMethodes())
-					lstMethodes.add(methode.toString());
+					if (!methode.estMasquer())
+						lstMethodes.add(methode.toString());
 			}
 				
 		}
@@ -312,6 +314,58 @@ public class Controleur
 		this.ihm.setNomClasseSelected( name );
 	}
 
+
+	//Actualisation de l'affichage
+	public void majIHM()
+	{
+		this.ihm.majIHM();
+	}
+
+	//Retourne tous les attributs d'une classe (masqués compris)
+	public List<String> getTousLesAttributs(String nomClasse)
+	{
+		List<String> lstAttributs = new ArrayList<String>();
+
+		for (Classe classe : this.lstClasse)
+			if (classe.getNom().equals(nomClasse))
+				for (Attribut attribut : classe.getAttributs())
+					lstAttributs.add(attribut.toString());
+
+		return lstAttributs;
+	}
+
+	//Retourne toutes les méthodes d'une classe (masquées comprises)
+	public List<String> getToutesLesMethodes(String nomClasse)
+	{
+		List<String> lstMethodes = new ArrayList<String>();
+
+		for (Classe classe : this.lstClasse)
+			if (classe.getNom().equals(nomClasse))
+				for (Methode methode : classe.getMethodes())
+					lstMethodes.add(methode.toString());
+
+		return lstMethodes;
+	}
+
+	public boolean estAttributMasque(String nomClasse, int cpt)
+	{
+		return this.diag.getClasse(nomClasse).getAttributs().get(cpt).estMasquer();
+	}
+
+	public boolean estMethodeMasquee(String nomClasse, int cpt)
+	{
+		return this.diag.getClasse(nomClasse).getMethodes().get(cpt).estMasquer();
+	}
+
+	public void setAttributMasque(String nomClasse, int cpt, boolean masque)
+	{
+		this.diag.getClasse(nomClasse).getAttributs().get(cpt).setMasquer(masque);
+	}
+
+	public void setMethodeMasquee(String nomClasse, int cpt, boolean masque)
+	{
+		this.diag.getClasse(nomClasse).getMethodes().get(cpt).setMasquer(masque);
+	}
 
 	public static void main(String[] arg)
 	{
