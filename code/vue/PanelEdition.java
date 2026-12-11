@@ -105,7 +105,11 @@ public class PanelEdition extends JPanel implements ActionListener
 
 		if ( e.getSource() ==  this.btnAjouterAttribut  )
 		{
-			this.ouvrirFenetre("Création d'attributs", new PanelModification(ctrl, null));
+			PanelModification panelModification = new PanelModification(ctrl, null);
+
+			panelModification.setNomClasse(this.nameClasse);
+
+			this.ouvrirFenetre("Création d'attributs", panelModification);
 		}
 
 		if ( e.getSource() ==  this.btnAjouterMethodes )
@@ -121,8 +125,13 @@ public class PanelEdition extends JPanel implements ActionListener
 		if( index != -1)
 		{
 			String[] infos = this.ctrl.getInfosAttribut( this.nameClasse, index );
+
+			PanelModification panelModification = new PanelModification(ctrl, infos);
+
+			panelModification.setIndex(index);
+			panelModification.setNomClasse(this.nameClasse);
 				
-			this.ouvrirFenetre("Modifier attributs", new PanelModification(ctrl, infos));
+			this.ouvrirFenetre("Modifier attributs", panelModification);
 		}
 
 

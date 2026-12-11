@@ -35,6 +35,9 @@ public class PanelModification extends JPanel implements ActionListener, Documen
     private JButton      btnConfirmer;
 	private JButton      btnEffacerTout;
 
+	private Integer      indexBtn;
+	private String       clsSelectionnee;
+
 
     public PanelModification ( Controleur ctrl, String[] s)
 	{
@@ -46,6 +49,9 @@ public class PanelModification extends JPanel implements ActionListener, Documen
 		/*      Création des composants         */
 		/*------------------------------------- */
 		
+		this.indexBtn = null;
+		this.ctrl = ctrl;
+
 		this.txtMultAttribut = new JTextField(30);
 		this.txtNom          = new JTextField(30);
 		this.txtType         = new JTextField(30);
@@ -202,10 +208,48 @@ public class PanelModification extends JPanel implements ActionListener, Documen
 
 		if( e.getSource() == this.btnConfirmer )
 		{
+			if ( this.cbConstante.isSelected())
+				this.txtNom.setText( this.txtNom.getText().toUpperCase());
 
+			String nom = this.txtNom.getText().trim();
+			String type = this.txtType.getText().trim();
+			String v = "private";
+			String m = null;
+
+			if ( this.rbPublic.isSelected())
+				v = this.rbPublic.getText();
+			
+			if ( this.rbProtected.isSelected())
+				v = this.rbProtected.getText();
+			
+			if ( this.rbPackage.isSelected())
+				v = this.rbPackage.getText();
+			
+			Boolean estStatic = this.cbStatic   .isSelected();
+			Boolean estConst  = this.cbConstante.isSelected();
+
+			if ( !this.txtMultAttribut.getText().isEmpty() )
+				m = this.txtMultAttribut.getText().trim();
+
+			if ( this.clsSelectionnee != null )
+				this.ctrl.changerAttribut( this.clsSelectionnee, this.indexBtn, nom, type, m, v, estStatic, estConst );
+		
+			this.ctrl.majIHM();
+
+			JFrame f = (JFrame) SwingUtilities.getWindowAncestor(this);
+			f.dispose();
 		}
 	}
 
+	public void setIndex(int index)
+	{
+		this.indexBtn = index;
+	}
+
+	public void setNomClasse(String nom )
+	{
+		this.clsSelectionnee = nom;
+	}
 
 	public void insertUpdate( DocumentEvent e )
 	{

@@ -222,7 +222,8 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
 
 		if( e.getSource() == this.btnConfirmer )
 		{
-
+			JFrame f = (JFrame) SwingUtilities.getWindowAncestor(this);
+			f.dispose();
 		}
 
 		if ( e.getSource() == this.btnSupprimerParam )
