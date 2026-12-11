@@ -446,6 +446,7 @@ public class Controleur
 			default:
 				return EVisibilite.PUBLIC;
 		}
+	}
 
 	////Methode quand ont appuie sur reinitialiser 
 	//Recharge le fichier XML d'origine : annule toutes les modifications

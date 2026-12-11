@@ -23,6 +23,8 @@ import java.awt.event.KeyEvent;
 
 public class FrameUML extends JFrame implements ActionListener
 {
+	//private static final int TAILLE_JSLIT_BARRE = 6;
+
 	private Controleur     ctrl;
 
 	private PanelBoutons   panelBtn;
@@ -47,7 +49,11 @@ public class FrameUML extends JFrame implements ActionListener
 	private JMenuItem menuiAideAfficherManuelUtilisateur;
 
 
-	public FrameUML(Controleur ctrl)
+	//private JSplitPane splitArboXml;
+	//private JSplitPane splitEdition;
+
+
+	public FrameUML( Controleur ctrl )
 	{
 		Dimension tailleEcran = Toolkit.getDefaultToolkit().getScreenSize();
 		int       largeur = (int) tailleEcran.getWidth ();
@@ -91,6 +97,18 @@ public class FrameUML extends JFrame implements ActionListener
 		this.menuiAideAfficherDTD               = new JMenuItem("Afficher DTD");
 		this.menuiAideAfficheRaccourcis         = new JMenuItem("Raccourcis clavier");
 		this.menuiAideAfficherManuelUtilisateur = new JMenuItem("Manuel utilisateur");
+
+
+		//jSlipBarre 
+		//this.splitEdition = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, this.panelEdition, this.panelArboXml == null ? null : this.panelAffichage);
+		//this.splitArboXml = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, this.panelArboXml, this.splitEdition);
+
+		/* 
+		this.configurerSplit(this.splitEdition);
+		this.configurerSplit(this.splitArboXml);
+
+		this.afficherPanel(this.splitArboXml, this.panelArboXml, false);
+		*/
 
 		/*------------------------------------- */
 		/*   Positionnement des composants      */
