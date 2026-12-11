@@ -144,6 +144,7 @@ public class PanelEdition extends JPanel implements ActionListener
 				this.ctrl.setMethodeMasquee(this.nameClasse, cpt, !this.lstCheckBoxMethode.get(cpt).isSelected());
 
 			this.ctrl.majIHM();
+			this.ctrl.fermerPanelEdition();
 		}
 
 

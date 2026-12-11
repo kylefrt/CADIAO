@@ -731,6 +731,8 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 				}
 			}
 
+			if (PanelAffichage.this.nomSelection == null) { PanelAffichage.this.ctrl.fermerPanelEdition() ;}
+
 			this.posX = xReel;
 			this.posY = yReel;
 

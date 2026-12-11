@@ -17,6 +17,7 @@
 ./code/vue/PanelBoutons.java
 ./code/vue/PanelEdition.java 
 ./code/vue/PanelModification.java
+./code/vue/PanelArbre.java
 
 ./code/vue/PanelZoom.java 
 ./code/vue/FrameUML.java
