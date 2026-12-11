@@ -45,6 +45,10 @@ public class PanelEdition extends JPanel implements ActionListener
 		this.nameClasse = null;
 
 		this.setLayout(new GridLayout(0, 1));
+		
+		/*------------------------------------- */
+		/*      Création des composants         */
+		/*------------------------------------- */
 
 		this.lstBtnRetirerAttribut = new ArrayList<JButton>()  ;
 		this.lstBtnRetirerMethode = new ArrayList<JButton>()   ;
@@ -58,6 +62,13 @@ public class PanelEdition extends JPanel implements ActionListener
 		this.cbAttributAll = new JCheckBox( "Afficher tout", true );
 		this.cbMethodeAll  = new JCheckBox( "Afficher tout", true );
 
+		/*------------------------------------- */
+		/*     Activation des composants        */
+		/*------------------------------------- */
+
+		this.cbAttributAll.addActionListener(this) ; 
+		this.cbMethodeAll .addActionListener(this);
+
 		this.majIhm();
 		System.out.println(lstBtnModifierAttributs.size());
 		
@@ -66,6 +77,23 @@ public class PanelEdition extends JPanel implements ActionListener
 
 	public void actionPerformed ( ActionEvent e )
 	{
+		if (e.getSource() == this.cbAttributAll)
+		{
+			setToutesCheckBox(this.lstCheckBoxAttribut, this.cbAttributAll.isSelected());
+		}
+		if (e.getSource() == this.cbMethodeAll)
+		{
+			setToutesCheckBox(this.lstCheckBoxMethode, this.cbMethodeAll.isSelected());
+		}
+		if (this.lstCheckBoxAttribut.contains(e.getSource()))
+		{
+			mettreAJourCheckBoxGlobale(this.cbAttributAll, this.lstCheckBoxAttribut);
+		}
+		if (this.lstCheckBoxMethode.contains(e.getSource()))
+		{
+			mettreAJourCheckBoxGlobale(this.cbMethodeAll, this.lstCheckBoxMethode);
+		}
+
 		if ( e.getSource() ==  this.btnAjouterAttribut  )
 		{
 			JFrame frameModif = new JFrame("Création d'attribut");
@@ -129,13 +157,52 @@ public class PanelEdition extends JPanel implements ActionListener
 			System.out.println("APPLIQUER");
 		}
 
-		//Ont verifie le clic en parcourant le tableau 
 		for (int cpt = 0; cpt < this.lstBtnRetirerAttribut.size(); cpt++)
 		{
-			if (e.getSource() == this.lstBtnRetirerAttribut.get(cpt) || e.getSource() == this.lstBtnRetirerMethode.get(cpt))
+			if (e.getSource() == this.lstBtnRetirerAttribut.get(cpt))
 			{
-				System.out.println("Bouton n°" + cpt + " cliqué");
+				System.out.println("Bouton retirer attribut n°" + cpt + " cliqué");
 			}
+		}
+
+		for (int cpt = 0; cpt < this.lstBtnRetirerMethode.size(); cpt++)
+		{
+			if (e.getSource() == this.lstBtnRetirerMethode.get(cpt))
+			{
+				System.out.println("Bouton retirer méthode n°" + cpt + " cliqué");
+			}
+		}
+
+
+		
+	}
+
+
+	private void mettreAJourCheckBoxGlobale( JCheckBox cbAll , List<JCheckBox> checkBoxes) 
+	{
+		//Donnée
+		boolean toutCoche ;
+
+		//Instruction
+		if ( checkBoxes.isEmpty() ){ return ;}
+
+		toutCoche = true;
+		for (JCheckBox cb : checkBoxes)
+		{
+			if (!cb.isSelected())
+			{
+				toutCoche = false;
+				break;
+			}
+		}
+		cbAll.setSelected(toutCoche);
+	}
+
+	private void setToutesCheckBox(List<JCheckBox> checkBoxes, boolean etat)
+	{
+		for (JCheckBox cb : checkBoxes)
+		{
+			cb.setSelected(etat);
 		}
 	}
 
@@ -190,7 +257,7 @@ public class PanelEdition extends JPanel implements ActionListener
 			JPanel panelAttribut = new JPanel( new BorderLayout());
 
 			panelAttribut.add( new JLabel("Attributs :"), BorderLayout.CENTER );
-			panelAttribut.add( this.cbMethodeAll        , BorderLayout.EAST   );
+			panelAttribut.add( this.cbAttributAll       , BorderLayout.EAST   );
 
 			this.add(panelAttribut);
 
@@ -229,7 +296,7 @@ public class PanelEdition extends JPanel implements ActionListener
 			JPanel panelMethode = new JPanel( new BorderLayout());
 
 			panelMethode.add( new JLabel("Méthodes :"), BorderLayout.CENTER );
-			panelMethode.add( this.cbAttributAll      , BorderLayout.EAST   );
+			panelMethode.add( this.cbMethodeAll      , BorderLayout.EAST   );
 
 			this.add(panelMethode);
 
