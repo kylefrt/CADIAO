@@ -10,6 +10,10 @@ import javax.swing.*;
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Insets;
+import java.awt.Component;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
@@ -39,12 +43,13 @@ public class PanelEdition extends JPanel implements ActionListener
 
 	public PanelEdition( Controleur ctrl)
 	{
-		this.setPreferredSize( new Dimension ( 350, 0));
+		this.setPreferredSize( new Dimension ( 430, 0));
 		
 		this.ctrl = ctrl;
 		this.nameClasse = null;
 
-		this.setLayout(new GridLayout(0, 1));
+		this.setLayout(new BorderLayout(0, 10));
+		this.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 		
 		/*------------------------------------- */
 		/*      Création des composants         */
@@ -239,7 +244,9 @@ public class PanelEdition extends JPanel implements ActionListener
 
 		if (this.nameClasse == null) 
 		{
-			this.add(new JLabel("Aucune classe sélectionnée"));
+			JLabel lblVide = new JLabel("Aucune classe sélectionnée", SwingConstants.CENTER);
+			lblVide.setFont(lblVide.getFont().deriveFont(Font.ITALIC));
+			this.add(lblVide, BorderLayout.CENTER);
 		}
 		else // Une classe est sélectionnée
 		{
@@ -251,98 +258,91 @@ public class PanelEdition extends JPanel implements ActionListener
 			List<String> attributs = this.ctrl.getTousLesAttributs (this.nameClasse);
 			List<String> methodes  = this.ctrl.getToutesLesMethodes(this.nameClasse);
 
-			this.btnAjouterAttribut = new JButton("Ajouter un attribut");
-			this.btnAjouterMethodes = new JButton("Ajouter une méthode");
+			this.btnAjouterAttribut = new JButton("+ Ajouter un attribut");
+			this.btnAjouterMethodes = new JButton("+ Ajouter une méthode");
 			this.btnAppliquer       = new JButton("Appliquer");
-			
 
+			// Titre : nom de la classe en gras
+			JLabel lblTitre = new JLabel(this.nameClasse);
+			lblTitre.setFont(lblTitre.getFont().deriveFont(Font.BOLD, 16f));
 
-			/*------------------------------------- */
-			/*   Positionnement des composants      */
-			/*------------------------------------- */
-
-			this.add(new JLabel("Nom de la classe : " + this.nameClasse));
-
-			JPanel panelAttribut = new JPanel( new BorderLayout());
-
-			panelAttribut.add( new JLabel("Attributs :"), BorderLayout.CENTER );
-			panelAttribut.add( this.cbAttributAll       , BorderLayout.EAST   );
-
-			this.add(panelAttribut);
+			// Bloc des attributs
+			JPanel panelListeAttributs = new JPanel();
+			panelListeAttributs.setLayout(new BoxLayout(panelListeAttributs, BoxLayout.Y_AXIS));
 
 			for (int cpt = 0; cpt < attributs.size(); cpt++) 
 			{
-				JPanel ligne = new JPanel(new GridLayout(0, 4));
-
-				JLabel    lbl = new JLabel(attributs.get(cpt));
-				JButton   btnModificationAttribut = new JButton("Modifier"); 
-				JButton   btnRetirer      = new JButton("Retirer");
-				JCheckBox cbAttribut      = new JCheckBox("Afficher", !this.ctrl.estAttributMasque(this.nameClasse, cpt) );
+				JLabel    lbl                     = new JLabel(attributs.get(cpt));
+				JButton   btnModificationAttribut = this.creerPetitBouton("Modifier");
+				JButton   btnRetirer              = this.creerPetitBouton("Retirer");
+				JCheckBox cbAttribut              = new JCheckBox("", !this.ctrl.estAttributMasque(this.nameClasse, cpt) );
 
 				this.lstAttributs           .add(lbl);
 				this.lstBtnRetirerAttribut  .add(btnRetirer);
 				this.lstBtnModifierAttributs.add(btnModificationAttribut);
 				this.lstCheckBoxAttribut    .add(cbAttribut);
 
-				
-				ligne.add(lbl);
-				ligne.add(btnRetirer);
-				ligne.add(btnModificationAttribut);
-				ligne.add(cbAttribut) ; 
-
-				this.add(ligne);
+				panelListeAttributs.add(this.creerLigne(cbAttribut, lbl, btnModificationAttribut, btnRetirer));
 
 				btnRetirer             .addActionListener(this);
 				btnModificationAttribut.addActionListener(this);
-				
-				cbAttribut.addActionListener(this);
-
+				cbAttribut             .addActionListener(this);
 			}
 
-
-			this.add(this.btnAjouterAttribut);
-
-			JPanel panelMethode = new JPanel( new BorderLayout());
-
-			panelMethode.add( new JLabel("Méthodes :"), BorderLayout.CENTER );
-			panelMethode.add( this.cbMethodeAll      , BorderLayout.EAST   );
-
-			this.add(panelMethode);
+			// Bloc des méthodes
+			JPanel panelListeMethodes = new JPanel();
+			panelListeMethodes.setLayout(new BoxLayout(panelListeMethodes, BoxLayout.Y_AXIS));
 
 			for (int cpt = 0; cpt < methodes.size(); cpt++) 
 			{
-				JPanel ligne = new JPanel(new GridLayout(0, 4));
+				JLabel    lbl                    = new JLabel(methodes.get(cpt));
+				JButton   btn                    = this.creerPetitBouton("Retirer");
+				JButton   btnModificationMethode = this.creerPetitBouton("Modifier"); 
+				JCheckBox cbMethode              = new JCheckBox("", !this.ctrl.estMethodeMasquee(this.nameClasse, cpt));
 
-				JLabel lbl = new JLabel(methodes.get(cpt));
-				JButton btn = new JButton("Retirer");
-				JButton   btnModificationMethode = new JButton("Modifier"); 
-				JCheckBox cbMethode = new JCheckBox("Afficher", !this.ctrl.estMethodeMasquee(this.nameClasse, cpt));
-				
-
-
-
-				this.lstMethodes.add(lbl);
-				this.lstBtnRetirerMethode.add(btn);
+				this.lstMethodes           .add(lbl);
+				this.lstBtnRetirerMethode  .add(btn);
 				this.lstBtnModifierMethodes.add(btnModificationMethode) ;
-				this.lstCheckBoxMethode.add(cbMethode) ; 
-				
+				this.lstCheckBoxMethode    .add(cbMethode) ; 
 
-				btn.addActionListener(this);
+				panelListeMethodes.add(this.creerLigne(cbMethode, lbl, btnModificationMethode, btn));
 
-				ligne.add(lbl);
-				ligne.add(btn);
-				ligne.add(btnModificationMethode) ; 
-				ligne.add(cbMethode) ; 
-			
-
-				this.add(ligne);
+				btn                   .addActionListener(this);
 				btnModificationMethode.addActionListener(this);
+				cbMethode             .addActionListener(this);
 			}
 
-			
-			this.add(this.btnAjouterMethodes);
-			this.add( new JLabel());
-			this.add(this.btnAppliquer);
+			// Les cases "Afficher tout" reflètent l'état des cases de la classe
+			this.cbAttributAll.setSelected(true);
+			this.cbMethodeAll .setSelected(true);
+			this.mettreAJourCheckBoxGlobale(this.cbAttributAll, this.lstCheckBoxAttribut);
+			this.mettreAJourCheckBoxGlobale(this.cbMethodeAll , this.lstCheckBoxMethode );
+
+
+			/*------------------------------------- */
+			/*   Positionnement des composants      */
+			/*------------------------------------- */
+
+			// Centre : les deux sections l'une sous l'autre, avec défilement
+			JPanel panelCentre = new JPanel();
+			panelCentre.setLayout(new BoxLayout(panelCentre, BoxLayout.Y_AXIS));
+
+			panelCentre.add(this.creerSection("Attributs", this.cbAttributAll, panelListeAttributs, this.btnAjouterAttribut));
+			panelCentre.add(Box.createVerticalStrut(10));
+			panelCentre.add(this.creerSection("Méthodes" , this.cbMethodeAll , panelListeMethodes , this.btnAjouterMethodes));
+			panelCentre.add(Box.createVerticalGlue());
+
+			JScrollPane scroll = new JScrollPane(panelCentre);
+			scroll.setBorder(null);
+			scroll.getVerticalScrollBar().setUnitIncrement(16);
+
+			// Bas : bouton Appliquer
+			JPanel panelBas = new JPanel(new FlowLayout(FlowLayout.CENTER));
+			panelBas.add(this.btnAppliquer);
+
+			this.add(lblTitre , BorderLayout.NORTH );
+			this.add(scroll   , BorderLayout.CENTER);
+			this.add(panelBas , BorderLayout.SOUTH );
 
 			/*------------------------------------- */
 			/*     Activation des composants        */
@@ -351,12 +351,65 @@ public class PanelEdition extends JPanel implements ActionListener
 			this.btnAjouterAttribut.addActionListener(this);
 			this.btnAjouterMethodes.addActionListener(this);
 			this.btnAppliquer.addActionListener(this);
-			this.cbAttributAll.addActionListener(this);
-			this.cbMethodeAll.addActionListener(this);
-			
 		}
 
 		this.revalidate();
 		this.repaint();
+	}
+
+	/* Une ligne : [case] texte ............ [Modifier] [Retirer] */
+	private JPanel creerLigne(JCheckBox cb, JLabel lbl, JButton btnModifier, JButton btnRetirer)
+	{
+		JPanel ligne = new JPanel(new BorderLayout(5, 0));
+
+		cb .setToolTipText("Afficher dans le diagramme");
+		lbl.setToolTipText(lbl.getText());   // texte complet au survol s'il est coupé
+
+		JPanel panelBoutons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 2, 0));
+		panelBoutons.add(btnModifier);
+		panelBoutons.add(btnRetirer);
+
+		ligne.add(cb          , BorderLayout.WEST  );
+		ligne.add(lbl         , BorderLayout.CENTER);
+		ligne.add(panelBoutons, BorderLayout.EAST  );
+
+		// la ligne garde sa hauteur naturelle (pas étirée)
+		ligne.setMaximumSize(new Dimension(Integer.MAX_VALUE, ligne.getPreferredSize().height));
+		ligne.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+		return ligne;
+	}
+
+	/* Une section encadrée : titre + "Afficher tout" en haut, liste, bouton "+ Ajouter" en bas */
+	private JPanel creerSection(String titre, JCheckBox cbTout, JPanel panelListe, JButton btnAjouter)
+	{
+		JPanel section = new JPanel(new BorderLayout(0, 5));
+		section.setBorder(BorderFactory.createCompoundBorder(
+			BorderFactory.createTitledBorder(titre),
+			BorderFactory.createEmptyBorder(2, 5, 5, 5)));
+
+		JPanel panelHaut = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+		panelHaut.add(cbTout);
+
+		JPanel panelAjout = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+		panelAjout.add(btnAjouter);
+
+		section.add(panelHaut , BorderLayout.NORTH );
+		section.add(panelListe, BorderLayout.CENTER);
+		section.add(panelAjout, BorderLayout.SOUTH );
+
+		section.setMaximumSize(new Dimension(Integer.MAX_VALUE, section.getPreferredSize().height));
+		section.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+		return section;
+	}
+
+	/* Petit bouton compact */
+	private JButton creerPetitBouton(String texte)
+	{
+		JButton btn = new JButton(texte);
+		btn.setMargin(new Insets(1, 4, 1, 4));
+		btn.setFont(btn.getFont().deriveFont(11f));
+		return btn;
 	}
 }

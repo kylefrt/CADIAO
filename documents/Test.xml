@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE diagramme SYSTEM "cadiao.dtd">
+
+<diagramme nom ="Bibliotheque">
+
+
+	<!-- Classe abstraite -->
+	<classe nom ="Document" abstract ="true" positionX ="380" positionY ="40">
+
+		<attribut nom="titre"  type="String"/>
+		<attribut nom="annee"  type="int"/>
+
+		<methode  nom="getTitre" retour="String"/>
+		<methode  nom="getType"  retour="String" abstract="true"/>
+
+	</classe>
+
+
+
+	<!-- Classe avec une interface -->
+	<classe nom="Empruntable" stereotype="interface" positionX="720" positionY="40">
+
+		<methode nom="estDisponible" retour="boolean"/>
+		<methode nom="emprunter"     retour="void">
+			<parametre type="Adherent" nom="a"/>
+		</methode>
+		<methode nom="rendre"        retour="void"/>
+
+	</classe>
+
+
+
+	<!-- Classe avec de l'heritage et une implementation -->
+	<classe nom="Livre" positionX="380" positionY="260">
+
+		<attribut nom="isbn"     type="String"/>
+		<attribut nom="nbPages"  type="int"   />
+		<attribut nom="statut"   type="Statut"/>
+		<attribut nom="1"  type="int"   />
+		<attribut nom="2"   type="Statut"/>
+		<attribut nom="1"  type="int"   />
+		<attribut nom="2"   type="Statut"/>
+		<attribut nom="1"  type="int"   />
+		<attribut nom="2"   type="Statut"/>
+		<attribut nom="1"  type="int"   />
+		<attribut nom="2"   type="Statut"/>
+		<attribut nom="1"  type="int"   />
+		<attribut nom="2"   type="Statut"/>
+		<attribut nom="1"  type="int"   />
+		<attribut nom="2"   type="Statut"/>
+		<attribut nom="1"  type="int"   />
+		<attribut nom="2"   type="Statut"/>
+		<attribut nom="1"  type="int"   />
+		<attribut nom="2"   type="Statut"/>
+		<attribut nom="1"  type="int"   />
+		<attribut nom="2"   type="Statut"/>
+		<attribut nom="1"  type="int"   />
+		<attribut nom="2"   type="Statut"/>
+		<attribut nom="1"  type="int"   />
+		<attribut nom="2"   type="Statut"/>
+		<attribut nom="1"  type="int"   />
+		<attribut nom="2"   type="Statut"/>
+		<attribut nom="1"  type="int"   />
+		<attribut nom="2"   type="Statut"/>
+		
+		<attribut nom="resume"   type="String" masquer="true"/>
+
+		<methode  nom="getIsbn"   retour="String"/>
+		<methode  nom="getType"   retour="String"/>
+		<methode  nom="setStatut" retour="void">
+			<parametre type="Statut" nom="s"/>
+		</methode>
+		<methode  nom="calculerAmende" retour="double" visibilite="private" masquer="true">
+			<parametre type="int" nom="joursRetard"/>
+		</methode>
+
+	</classe>
+
+
+
+	<!-- Membres statiques , constantes , multiplicite , visibilites -->
+	<classe nom="Adherent" positionX="40" positionY="260">
+	
+		<attribut nom="MAX_EMPRUNTS" type="int" visibilite="public" static="true" constante="true"/>
+		<attribut nom="compteur"     type="int" static="true"/>
+		<attribut nom="nom"          type="String"/>
+		<attribut nom="prenom"       type="String"/>
+		<attribut nom="telephones"   type="String" multiplicite="0..*"/>
+		<attribut nom="email"        type="String" visibilite="protected"/>
+
+		<methode  nom="getNom"         retour="String" />
+		<methode  nom="getNbAdherents" retour="int"     static="true"/>
+		<methode  nom="peutEmprunter"  retour="boolean"/>
+
+	</classe>
+
+
+
+	<!-- Classe-association -->
+	<classe nom="Emprunt" positionX="210" positionY="480">
+
+		<attribut nom="dateEmprunt" type="String"/>
+		<attribut nom="dateRetour"  type="String"/>
+
+		<methode  nom="estEnRetard" retour="boolean"/>
+
+	</classe>
+
+
+
+	<!-- Classe avec une Enumeration -->
+	<classe nom="Statut" stereotype="enumeration" positionX="720" positionY="260">
+
+		<attribut nom="DISPONIBLE" type="Statut" visibilite="public" static="true" constante="true"/>
+		<attribut nom="EMPRUNTE"   type="Statut" visibilite="public" static="true" constante="true"/>
+		<attribut nom="PERDU"      type="Statut" visibilite="public" static="true" constante="true"/>
+
+	</classe>
+
+	<relation type="generalisation" depart="Livre" arrive="Document" multDepart="1" multArrive="1"/>
+	<relation type="implementation" depart="Livre" arrive="Empruntable" multDepart="1" multArrive="1"/>
+
+	<relation type="association" depart="Adherent" arrive="Livre" multDepart="0..*" multArrive="0..*" 
+	          roleDepart="emprunteur" roleArrive="empruntes" classeAssoc="Emprunt"/>
+
+	<relation type="association" depart="Livre" arrive="Statut"
+	          multDepart="*" multArrive="1" roleArrive="statut"/>
+
+
+	<!-- Classe Test de pleine ecrant -->
+	<classe nom="Test" positionX="1700" positionY="600">
+
+		<attribut nom="tes"     type="String"/>
+
+
+		<methode  nom="getTest"   retour="String"/>
+		<methode  nom="getTests"   retour="String"/>
+
+	</classe>
+
+</diagramme>
