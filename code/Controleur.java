@@ -189,6 +189,46 @@ public class Controleur
 	}
 
 
+	public void changerAttribut ( String nomClasse, Integer index, String nom, String type, String multiplicite, String v, Boolean statique, Boolean constante )
+	{
+		List<Attribut> temp = new ArrayList<Attribut>();
+			
+		for ( Classe c : this.diag.getAllClasse() )
+		{
+			if ( c.getNom().equals(nomClasse))
+			{
+				List<Attribut> lstActuelle = this.diag.getClasse(nomClasse).getAttributs();	
+
+				Attribut a = new Attribut( type, constante, nom, this.convertirVisibilite(v), statique, false );
+
+				if ( multiplicite != null )
+					a.setMultiplicite(multiplicite);
+
+				if ( index != null )
+				{
+					for ( int cpt = 0; cpt < lstActuelle.size(); cpt ++)
+					{
+						if ( cpt == index )
+							temp.add(a);
+						else
+							temp.add( lstActuelle.get(cpt));	
+					}
+				}
+				else
+				{
+					for ( int cpt = 0; cpt < lstActuelle.size(); cpt ++)
+							temp.add( lstActuelle.get(cpt));	
+
+					temp.add(a);
+				}
+						
+
+				this.diag.getClasse(nomClasse).setLstAttributs( temp );		
+			}
+		}
+
+	}
+
 
 	public double getPosX    (String nomClasse) 
 	{ 
@@ -374,6 +414,21 @@ public class Controleur
 		this.diag.getClasse(nomClasse).getMethodes().get(cpt).setMasquer(masque);
 	}
 
+
+	private EVisibilite convertirVisibilite(String valeur)
+	{
+		switch (valeur.toLowerCase())
+		{
+			case "private":
+				return EVisibilite.PRIVATE;
+			case "protected":
+				return EVisibilite.PROTECTED;
+			case "package":
+				return EVisibilite.PACKAGE;
+			default:
+				return EVisibilite.PUBLIC;
+		}
+
 	////Methode quand ont appuie sur reinitialiser 
 	//Recharge le fichier XML d'origine : annule toutes les modifications
 	public void reinitialiser()
@@ -383,6 +438,7 @@ public class Controleur
 
 		this.setFile( this.file.getAbsolutePath() );   // relit le fichier depuis le disque
 		this.ihm.setNomClasseSelected( null );         // vide le panel d'édition
+
 	}
 
 	public static void main(String[] arg)

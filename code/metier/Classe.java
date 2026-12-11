@@ -116,6 +116,11 @@ public class Classe
 			this.lstMethode.add ( methode );
     }
 
+	public void setLstAttributs ( List<Attribut> lst )
+	{
+		this.lstAttribut = lst;
+	}
+
 
 	public String toString()
 	{
