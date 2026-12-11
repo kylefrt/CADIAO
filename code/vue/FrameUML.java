@@ -4,6 +4,7 @@ import code.Controleur;
 
 import javax.swing.*;
 import javax.swing.filechooser.*;
+import java.awt.KeyEventDispatcher;
 
 import java.awt.BorderLayout;
 import java.awt.Desktop;
@@ -15,6 +16,9 @@ import java.awt.Toolkit;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
 
 
 public class FrameUML extends JFrame implements ActionListener
@@ -101,6 +105,22 @@ public class FrameUML extends JFrame implements ActionListener
 		menuMaBarre.add(menuFichier);
 		menuMaBarre.add(menuAffichage);
 		menuMaBarre.add(menuAide);
+
+
+		//Memonique 
+		menuFichier  .setMnemonic('F');
+		menuAffichage.setMnemonic('A');
+		menuAide     .setMnemonic('H');
+
+		//Raccourcis clavier accelere avec Ctrl + ... 
+		this.menuiFichierOuvrir                .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK));
+		this.menuiFichierQuitter               .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK));
+		this.menuiAffichagePleinEcran          .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_P, InputEvent.CTRL_DOWN_MASK));
+		this.menuiAffichageInverserCote        .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_I, InputEvent.CTRL_DOWN_MASK));
+		this.menuiAideAfficherDTD              .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_D, InputEvent.CTRL_DOWN_MASK));
+		this.menuiAideAfficheRaccourcis		   .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_R, InputEvent.CTRL_DOWN_MASK));
+		this.menuiAideAfficherManuelUtilisateur.setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_M, InputEvent.CTRL_DOWN_MASK));
+
 
 		this.setJMenuBar(menuMaBarre);
 
@@ -222,12 +242,26 @@ public class FrameUML extends JFrame implements ActionListener
 		if (e.getSource() == this.menuiAideAfficheRaccourcis)
 		{
 			JOptionPane.showMessageDialog(this,
-				"Ctrl + O : Ouvrir\n" +
-				"Ctrl + Z : Annuler\n" +
-				"Suppr    : Supprimer la sélection",
+				"Mnemonic ( ouvrir le menu )\n" +
+				"Alt + F : Ouvrir le menu Fichier \n" +
+				"Alt + A : Ouvrir le menu Afficher\n" +
+				"Alt + H : Ouvrir le menu Aide    \n" +
+				"                                 \n" +
+				"Mnemonic ( sous-éléments )       \n" +
+				
+				"Ctrl + O : Ouvrir                           \n" +
+				"Ctrl + Z : Annuler                          \n" +
+				"Suppr    : Supprimer la sélection           \n" + 
+				"Ctrl + P : voir le diagramme en plein écran \n" + 
+				"Ctrl + I : Inverser les cotés               \n" + 
+				"Ctrl + D : Afficher la DTD                  \n" + 
+				"Ctrl + R : Afficher les raccourcis          \n" +
+				"Ctrl + M : Afficher le manuel Utilisateur   \n",
 				"Raccourcis clavier", JOptionPane.INFORMATION_MESSAGE);
 		}
 	}
+
+	
 
 
 	public void setNomClasseSelected ( String name )
