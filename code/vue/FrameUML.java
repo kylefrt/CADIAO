@@ -62,8 +62,8 @@ public class FrameUML extends JFrame implements ActionListener
 		// les panels
 		this.panelBtn       = new PanelBoutons();
 		this.panelEdition   = new PanelEdition( this.ctrl );
-		this.panelZoom      = new PanelZoom();
 		this.panelAffichage = new PanelAffichage(this.ctrl);
+		this.panelZoom      = new PanelZoom(this.panelAffichage);
 
 		// le menu
 		JMenuBar menuMaBarre   = new JMenuBar();
@@ -165,6 +165,7 @@ public class FrameUML extends JFrame implements ActionListener
 		this.revalidate();
 		this.repaint();
 	}
+
 
 
 	/*------------------------------------- */

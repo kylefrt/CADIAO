@@ -7,6 +7,7 @@ import code.metier.Methode;
 import code.metier.Attribut;
 import code.metier.Classe;
 import code.metier.LectureXml;
+import code.metier.Parametre;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,6 +23,7 @@ public class Controleur
 	private Diagramme  diag   ;
 	private File       file   ;
 	private List<Classe>    lstClasse ;
+
 
 	public Controleur()
 	{
@@ -57,12 +59,28 @@ public class Controleur
 		return lstNom;
 	}
 
+	public String getTitreClasse      (String nomClasse) 
+	{ 
+		String titre = "";
+
+		for(Classe classe : this.lstClasse)
+		{
+			if(classe.getNom().equals(nomClasse))
+			{
+				titre = classe.toString();
+			}
+
+		}
+		
+		return titre;
+	}
+
 	//Retourne la liste de tout les attributs d'une classe
 	public List<String> getNomAttribut    (String nomClasse) 
 	{ 
 		List<String> lstAttributs = new ArrayList<String>();
 
-		for(Classe classe : lstClasse)
+		for(Classe classe : this.lstClasse)
 		{
 			if(classe.getNom().equals(nomClasse))
 			{
@@ -95,9 +113,86 @@ public class Controleur
 		return lstMethodes;
 	}
 
-	public int getPosX    (String nomClasse) 
+
+	public String[] getInfosAttribut ( String nomClasse, int index)
+	{
+		for ( Classe classe : this.lstClasse )
+		{
+			if ( classe.getNom().equals(nomClasse))
+			{
+				Attribut attribut = classe.getAttributs().get(index);
+
+				return new String[] {	attribut.getNom(),
+										attribut.getType(),
+										attribut.getMultAttribut(),
+										attribut.getVisibilite().getNom(),
+										String.valueOf(attribut.estConstante()),
+										String.valueOf(attribut.estStatique())
+									};
+			}
+		}
+
+		return null;
+	}
+
+
+	public String[] getInfosMethodes ( String nomClasse, int index)
+	{
+		for ( Classe classe : this.lstClasse )
+		{
+			if ( classe.getNom().equals(nomClasse))
+			{
+				
+				Methode methode = classe.getMethodes().get(index);
+
+				return new String[] {	methode.getNom(),
+										methode.getRetour(),
+										methode.getVisibilite().getNom(),
+										String.valueOf(methode.estAbstraite()),
+										String.valueOf(methode.estStatique()),
+									};
+			}
+		}
+
+		return null;
+	}
+
+
+	public String[][] getParametreMethode(String nomClasse, int indexMethode)
+	{
+		for (Classe classe : this.lstClasse)
+		{
+			if (classe.getNom().equals(nomClasse))
+			{
+				if (indexMethode < 0 || indexMethode >= classe.getMethodes().size())
+					return null;
+
+				Methode methode = classe.getMethodes().get(indexMethode);
+
+				List<Parametre> lstParam = methode.getParametres();
+
+				String[][] tabParam = new String[lstParam.size()][2];
+
+				for (int i = 0; i < lstParam.size(); i++)
+				{
+					Parametre p = lstParam.get(i);
+
+					tabParam[i][0] = p.getNom();
+					tabParam[i][1] = p.getType();
+				}
+
+				return tabParam;
+			}
+		}
+
+		return null;
+	}
+
+
+
+	public double getPosX    (String nomClasse) 
 	{ 
-		Integer posX = 0;
+		double posX = 0;
 
 		for(Classe classe : lstClasse)
 		{
@@ -110,9 +205,9 @@ public class Controleur
 		return posX;
 	}
 
-	public int getPosY    (String nomClasse) 
+	public double getPosY    (String nomClasse) 
 	{ 
-		Integer posY = 0;
+		double posY = 0;
 
 		for(Classe classe : lstClasse)
 		{
@@ -125,7 +220,7 @@ public class Controleur
 		return posY;
 	}
 	//Méthode pour deplacer les classe a la souris 
-	public void deplacerClasse(String nom, int dx, int dy)
+	public void deplacerClasse(String nom, double dx, double dy)
 	{
 		Classe c = this.diag.getClasse(nom);
 		if (c != null)

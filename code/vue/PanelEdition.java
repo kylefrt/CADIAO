@@ -32,9 +32,11 @@ public class PanelEdition extends JPanel implements ActionListener
 	private ArrayList<JCheckBox>  lstCheckBoxMethode  ;
 	private ArrayList<JCheckBox>  lstCheckBoxAttribut ;
 	private ArrayList<JButton>    lstBtnModifierAttributs ;
-	private ArrayList<JButton>    lstBtnModifierMethodes         ;
+	private ArrayList<JButton>    lstBtnModifierMethodes  ;
 	private JCheckBox             cbAttributAll;
 	private JCheckBox             cbMethodeAll;
+
+	private JFrame                frameSecondaire;
 	
 	private String                nameClasse           ;
 
@@ -67,12 +69,14 @@ public class PanelEdition extends JPanel implements ActionListener
 		this.cbAttributAll = new JCheckBox( "Afficher tout", true );
 		this.cbMethodeAll  = new JCheckBox( "Afficher tout", true );
 
+		this.frameSecondaire = null;
 		/*------------------------------------- */
 		/*     Activation des composants        */
 		/*------------------------------------- */
 
 		this.cbAttributAll.addActionListener(this) ; 
 		this.cbMethodeAll .addActionListener(this);
+
 
 		this.majIhm();
 		System.out.println(lstBtnModifierAttributs.size());
@@ -101,60 +105,34 @@ public class PanelEdition extends JPanel implements ActionListener
 
 		if ( e.getSource() ==  this.btnAjouterAttribut  )
 		{
-			JFrame frameModif = new JFrame("Création d'attribut");
-
-			frameModif.setContentPane(new PanelModification(null));
-
-
-			frameModif.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-    
-			frameModif.pack();
-			frameModif.setVisible(true);
+			this.ouvrirFenetre("Création d'attributs", new PanelModification(ctrl, null));
 		}
 
 		if ( e.getSource() ==  this.btnAjouterMethodes )
 		{
-			JFrame frameModifMethode = new JFrame("Création d'une méthode");
 
-			frameModifMethode.setContentPane(new PanelModifMethode(null));
-
-
-			frameModifMethode.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-    
-			frameModifMethode.pack();
-			frameModifMethode.setVisible(true);
+			this.ouvrirFenetre("Créer méthode", new PanelModifMethode(ctrl, null, null));
+			
 		}
 
-		for(JButton btn : this.lstBtnModifierAttributs)
+
+		int index = this.lstBtnModifierAttributs.indexOf( e.getSource());
+
+		if( index != -1)
 		{
-			if(e.getSource() == btn)
-			{
-				JFrame frameModif = new JFrame("Modification d'attribut");
-
-				frameModif.setContentPane(new PanelModification(null));
-
-
-				frameModif.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-		
-				frameModif.pack();
-				frameModif.setVisible(true);
-			}
+			String[] infos = this.ctrl.getInfosAttribut( this.nameClasse, index );
+				
+			this.ouvrirFenetre("Modifier attributs", new PanelModification(ctrl, infos));
 		}
 
-		for(JButton btnMethode : this.lstBtnModifierMethodes)
+
+		int indexMethode = this.lstBtnModifierMethodes.indexOf( e.getSource());
+
+		if( indexMethode != -1)
 		{
-			if(e.getSource() == btnMethode)
-			{
-				JFrame frameModifMethode = new JFrame("Modification de la méthode");
-
-				frameModifMethode.setContentPane(new PanelModifMethode(null));
-
-
-				frameModifMethode.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-		
-				frameModifMethode.pack();
-				frameModifMethode.setVisible(true);
-			}
+			String[] infos = this.ctrl.getInfosMethodes( this.nameClasse, indexMethode );
+				
+			this.ouvrirFenetre("Modifier méthode", new PanelModifMethode(ctrl, infos, ctrl.getParametreMethode(this.nameClasse, indexMethode )));
 		}
 
 		if ( e.getSource() ==  this.btnAppliquer  )
@@ -167,6 +145,7 @@ public class PanelEdition extends JPanel implements ActionListener
 
 			this.ctrl.majIHM();
 		}
+
 
 		for (int cpt = 0; cpt < this.lstBtnRetirerAttribut.size(); cpt++)
 		{
@@ -356,6 +335,21 @@ public class PanelEdition extends JPanel implements ActionListener
 		this.revalidate();
 		this.repaint();
 	}
+
+
+	private void ouvrirFenetre(String titre, JPanel contenu)
+	{
+		if (this.frameSecondaire == null)
+		{
+			this.frameSecondaire = new JFrame(titre);
+			this.frameSecondaire.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+		}
+
+		this.frameSecondaire.setTitle(titre);
+		this.frameSecondaire.setContentPane(contenu);
+		this.frameSecondaire.pack();
+		this.frameSecondaire.setVisible(true);
+		this.frameSecondaire.toFront(); // Remet la fenêtre au premier plan si elle était cachée
 
 	/* Une ligne : [case] texte ............ [Modifier] [Retirer] */
 	private JPanel creerLigne(JCheckBox cb, JLabel lbl, JButton btnModifier, JButton btnRetirer)

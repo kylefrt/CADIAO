@@ -11,11 +11,13 @@ public class PanelZoom extends JPanel implements ChangeListener
 {
 	private JLabel lblPourcentage ; 
 	private JSlider sbZoom; 
+	private PanelAffichage panelAffichage;
 
 
-	public PanelZoom()
+	public PanelZoom(PanelAffichage panelAffichage)
 	{
 		this.setLayout(new BorderLayout());
+		this.panelAffichage = panelAffichage;
 
 		/*------------------------------------- */
 		/*      Création des composants         */
@@ -42,12 +44,24 @@ public class PanelZoom extends JPanel implements ChangeListener
 		this.sbZoom.addChangeListener(this);
 	
 	}
-	
+
+	public void setValeurZoom(int pourcentage)
+	{
+		this.sbZoom.setValue(pourcentage);
+	}
+		
 
     public void stateChanged(ChangeEvent e) 
 	{
-        if (e.getSource() == this.sbZoom)
-            this.lblPourcentage.setText( String.format("%-6s", this.sbZoom.getValue() + " %"));
+		if (e.getSource() == this.sbZoom)
+		{
+            int valeur = this.sbZoom.getValue();
+			this.lblPourcentage.setText(String.format("%-6s", valeur + " %"));
+
+			double facteurZoom = valeur / 100.0;
+			this.panelAffichage.setZoom(facteurZoom);
+		}
+
 
     }
 	

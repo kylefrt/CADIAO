@@ -39,7 +39,7 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
 	private JButton           btnAjouterParam;
 	private JButton           btnSupprimerParam;
 
-    public PanelModifMethode ( Controleur ctrl )
+    public PanelModifMethode ( Controleur ctrl, String[] s, String[][] tabParam)
 	{
         this.setLayout(new BorderLayout(15,20));
         this.setSize( new Dimension( 700, 700));
@@ -63,8 +63,8 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
 
 		this.rbPublic.setSelected(true);
 
-        JPanel panelBtn  = new JPanel();
-        JPanel panelRadioB = new JPanel(new GridLayout(1,4));
+        JPanel panelBtn      = new JPanel();
+        JPanel panelRadioB   = new JPanel(new GridLayout(1,4));
         JPanel panelCheckBox = new JPanel();
 		JPanel panelParam    = new JPanel( new BorderLayout(10,10));
 		JPanel panelBtnParam = new JPanel();
@@ -86,7 +86,7 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
 		this.modeleParametre = new DefaultTableModel(colonnes, 0);
 		this.tableParametres = new JTable( this.modeleParametre);
 
-		this.btnAjouterParam = new JButton("Ajouter");
+		this.btnAjouterParam   = new JButton("Ajouter");
 		this.btnSupprimerParam = new JButton("Supprimer");
 
 		JScrollPane scrollPane = new JScrollPane(this.tableParametres);
@@ -94,7 +94,7 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
 
 		panelBtnParam.add(this.btnSupprimerParam);
 		panelBtnParam.add(this.btnAjouterParam  );
-
+	
 
         /*-------------------------------------*/
 		/*   Positionnement des composants     */
@@ -171,7 +171,33 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
 		this.txtTypedeRetour.getDocument().addDocumentListener(this);
 
 
-        this.setVisible(true);
+		if ( s != null )
+		{
+			this.txtNom         .setText( s[0]);
+			this.txtTypedeRetour.setText( s[1]);
+
+			this.rbPrivate  .setSelected(s[2].equals("PRIVATE"  ));
+			this.rbPublic   .setSelected(s[2].equals("PUBLIC"   ));
+			this.rbProtected.setSelected(s[2].equals("PROTECTED"));
+			
+			this.cbAbstract.setSelected(Boolean.parseBoolean(s[3]));
+			this.cbStatic  .setSelected(Boolean.parseBoolean(s[4]));
+		}
+
+        if (tabParam != null)
+		{
+			for (int i = 0; i < tabParam.length; i++)
+			{
+				this.modeleParametre.addRow(new Object[]
+				{
+					tabParam[i][0],
+					tabParam[i][1]
+				});
+			}
+		}
+
+		this.verifierChamp();
+		this.setVisible(true);
 	}
 
 	public void actionPerformed ( ActionEvent e )
@@ -235,17 +261,4 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
 	{
 		this.btnConfirmer.setEnabled( !this.txtNom.getText().trim().isEmpty() );
 	}
-
-	
-
-
-    public static void main(String[] args) {
-
-        JFrame frame = new JFrame("Modification");
-
-        frame.setContentPane(new PanelModifMethode(null));
-
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setVisible(true);
-    }
 }

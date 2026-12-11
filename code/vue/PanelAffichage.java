@@ -13,89 +13,96 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.FontMetrics;
 import java.awt.Font;
-import java.awt.Rectangle;
 import java.awt.BasicStroke;
 import java.awt.Stroke;
 import java.awt.Color;
-import java.awt.Polygon;
 import java.awt.event.*;
-import java.awt.Point;
+import java.awt.geom.Rectangle2D;
+import java.awt.geom.Line2D;
+import java.awt.geom.Point2D;
+import java.awt.geom.Path2D;
 
 
 public class PanelAffichage extends JPanel implements AdjustmentListener 
 {
-	private static final Font POLICE_NORMALE    = new Font(Font.SANS_SERIF, Font.PLAIN, 14);
-	private static final Font POLICE_TITRE      = new Font(Font.SANS_SERIF, Font.BOLD , 16);
-	private static final int  MARGE             = 5;
-	private static final Stroke TRAIT_POINTILLE = new BasicStroke(1.0f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10.0f, new float[]{5.0f, 5.0f}, 0.0f);
-	private static final int ECART_LIENS        = 15;  // décalage entre deux liens sur un même côté
-	private static final int MARGE_COIN         = 8;   // un lien ne s'accroche pas à moins de 8 px d'un coin
-	private static final int DISTANCE_COULOIR   = 20;  // distance entre un obstacle et le couloir qui le contourne
-	private static final int DISTANCE_VIRAGE    = 15;  // distance entre un obstacle et le virage avant/après
-		
+	private static final Font   POLICE_NORMALE    = new Font(Font.SANS_SERIF, Font.PLAIN, 14);
+	private static final Font   POLICE_TITRE      = new Font(Font.SANS_SERIF, Font.BOLD , 16);
+	private static final int    MARGE             = 5;
+	private static final Stroke TRAIT_POINTILLE   = new BasicStroke(1.0f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10.0f, new float[]{5.0f, 5.0f}, 0.0f);
+	private static final int    ECART_LIENS       = 15;  // décalage entre deux liens sur un même côté
+	private static final int    MARGE_COIN        = 8;   // un lien ne s'accroche pas à moins de 8 px d'un coin
+	private static final int    DISTANCE_COULOIR  = 20;  // distance entre un obstacle et le couloir qui le contourne
+	private static final int    DISTANCE_VIRAGE   = 15;  // distance entre un obstacle et le virage avant/après
 
+	private Controleur               ctrl            ;
+	private PanelZoom                panelZoom       ;
+	private List<String>             lstNomClasse    ; 
+	private List<String>             lstNomAttributs ;
+	private List<String>             lstNomMethodes  ;
+	private List<Rectangle2D.Double> lstBoites       ;
 
-	private Controleur      ctrl            ;
-	private List<String>    lstNomClasse    ; 
-	private List<String>    lstNomAttributs ;
-	private List<String>    lstNomMethodes  ;
-	private List<Rectangle> lstBoites       ;
-
-	private String nomSelection;   // nom de la classe cliquée 
+	private String  nomSelection   ; // nom de la classe cliquée 
 	private boolean estSelectionne ; 
 
+	private JScrollBar sbHorizontale ; 
+	private JScrollBar sbVerticale   ;
 
-	private JScrollBar      sbHorizontale ; 
-	private JScrollBar      sbVerticale   ;
+	private double zoom = 1.0;
 
-	public PanelAffichage(Controleur ctrl )
+	public PanelAffichage(Controleur ctrl)
 	{
-	
 		/*------------------------------------- */
 		/*      Création des composants         */
 		/*------------------------------------- */
 
-		this.ctrl = ctrl ; 
+		this.ctrl = ctrl; 
 		this.setLayout(new BorderLayout());
-		this.lstBoites = new ArrayList<Rectangle>();
+		this.lstBoites = new ArrayList<Rectangle2D.Double>();
 		
-		sbHorizontale = new JScrollBar ( JScrollBar.HORIZONTAL, 0 , 40 , 0 , 1500 );
-		sbVerticale   = new JScrollBar ( JScrollBar.VERTICAL  , 0 , 40 , 0 , 1500 );
-		
+		this.sbHorizontale = new JScrollBar(JScrollBar.HORIZONTAL, 0, 40, 0, 1500);
+		this.sbVerticale   = new JScrollBar(JScrollBar.VERTICAL  , 0, 40, 0, 1500);
 
 		this.nomSelection   = "";
-		this.estSelectionne = false ; 
+		this.estSelectionne = false; 
 
 		GererSouris gereSouris = new GererSouris();
 		this.addMouseListener      (gereSouris);
 		this.addMouseMotionListener(gereSouris);
+		this.addMouseWheelListener (gereSouris);
 
 		/*------------------------------------- */
 		/*     Activation des composants        */
 		/*------------------------------------- */
 
-		this.add( this.sbHorizontale , BorderLayout.SOUTH);
-		this.add( this.sbVerticale   , BorderLayout.EAST);
+		this.add(this.sbHorizontale, BorderLayout.SOUTH);
+		this.add(this.sbVerticale  , BorderLayout.EAST);
 
 		this.sbHorizontale.addAdjustmentListener(this);
 		this.sbVerticale  .addAdjustmentListener(this);
-
 	}
 
-	public void adjustmentValueChanged( AdjustmentEvent e) 
+	public void setZoom(double zoom)
 	{
+		this.zoom = zoom;
+		this.repaint();
+	}
 
+	public void setPanelZoom(PanelZoom panelZoom)
+	{
+		this.panelZoom = panelZoom;
+	}
+
+	public void adjustmentValueChanged(AdjustmentEvent e) 
+	{
 		if (e.getSource() == this.sbHorizontale) 
 		{
 			this.repaint();
 		}
 		if (e.getSource() == this.sbVerticale) 
 		{
-			//System.out.println("Scrollbar : " + this.sbVerticale.getValue()); 
 			this.repaint();
 		}
 	}
-
 
 	public void paintComponent(Graphics g)
 	{
@@ -103,21 +110,20 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 		int        dX;
 		int        dY;
 
-		//Instruction
 		super.paintComponent(g);
 
-		g2d    = (Graphics2D) g.create();
-		dX = this.sbHorizontale.getValue();
-		dY = this.sbVerticale  .getValue();
+		g2d = (Graphics2D) g.create();
+		dX  = this.sbHorizontale.getValue();
+		dY  = this.sbVerticale  .getValue();
 
-		g2d.translate( - dX , - dY );
+		g2d.translate(-dX, -dY);
+		g2d.scale(this.zoom, this.zoom);
 
 		this.dessinerRectangle(g2d);
 		this.dessinerLien(g2d);
 
 		g2d.dispose();
 	}
-
 
 	public void dessinerRectangle(Graphics2D g)
 	{
@@ -126,15 +132,22 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 		FontMetrics metriquesNormales = g.getFontMetrics(POLICE_NORMALE);
 		FontMetrics metriquesTitre    = g.getFontMetrics(POLICE_TITRE);
 		int hauteurLigne = metriquesNormales.getHeight();
-		int hauteurTitre = metriquesTitre   .getHeight();
 
 		this.lstNomClasse = this.ctrl.getNomClasse();
 
 		for (String nomClasse : this.lstNomClasse)
 		{
+			String titre = this.ctrl.getTitreClasse(nomClasse);
+			String[] lignesTitre = titre.split("\n", -1);
+			int hauteurTitre = lignesTitre.length * metriquesTitre.getHeight();
+
 			this.lstNomAttributs = this.ctrl.getNomAttribut(nomClasse);
 			this.lstNomMethodes  = this.ctrl.getNomMethode (nomClasse);
 
+
+			// Largeur maximale d'une ligne du titre, des attributs ou des méthodes
+			int largeurTexteMax = largeurMaxLigne(metriquesTitre, titre);
+      
 			//Trois petit points ... si un membre n'est pas afficher 
 			if (this.lstNomAttributs.size() < this.ctrl.getTousLesAttributs(nomClasse).size())
 				this.lstNomAttributs.add("...");
@@ -143,66 +156,159 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 				this.lstNomMethodes.add("...");
 	
 			// Largeur du texte le plus large (titre, attributs ou méthodes)
-			int largeurTexteMax = metriquesTitre.stringWidth(nomClasse);
+			//int largeurTexteMax = metriquesTitre.stringWidth(nomClasse);
 			
 			for (String attribut : this.lstNomAttributs)
-				largeurTexteMax = Math.max(largeurTexteMax, metriquesNormales.stringWidth(attribut));
-			
+				largeurTexteMax = Math.max(largeurTexteMax, largeurMaxLigne(metriquesNormales, attribut));
+
 			for (String methode : this.lstNomMethodes)
-				largeurTexteMax = Math.max(largeurTexteMax, metriquesNormales.stringWidth(methode));
+				largeurTexteMax = Math.max(largeurTexteMax, largeurMaxLigne(metriquesNormales, methode));
 
-			int xBoite = this.ctrl.getPosX(nomClasse);
-			int yBoite = this.ctrl.getPosY(nomClasse);
+			double xBoite = this.ctrl.getPosX(nomClasse);
+			double yBoite = this.ctrl.getPosY(nomClasse);
 
-			int hauteurZoneAttributs = this.lstNomAttributs.size() * hauteurLigne;
-			int hauteurZoneMethodes  = this.lstNomMethodes .size() * hauteurLigne;
+			double hauteurZoneAttributs = this.compterLignes(this.lstNomAttributs) * hauteurLigne;
+			double hauteurZoneMethodes  = this.compterLignes(this.lstNomMethodes) * hauteurLigne;
 
-			int largeurBoite = largeurTexteMax + 2 * MARGE;
-			int hauteurBoite = hauteurTitre + hauteurZoneAttributs + hauteurZoneMethodes + 2 * MARGE;
+			double largeurBoite = largeurTexteMax + 2 * MARGE;
+			double hauteurBoite = hauteurTitre + hauteurZoneAttributs + hauteurZoneMethodes + 2 * MARGE;
 
 			// Sélection
 			this.estSelectionne = nomClasse.equals(this.nomSelection);
 
 			// Cadre
+			Rectangle2D.Double boite = new Rectangle2D.Double(xBoite, yBoite, largeurBoite, hauteurBoite);
 			g.setColor(this.estSelectionne ? Color.BLUE : Color.BLACK);
 			g.setStroke(new BasicStroke(2.5f));
-			g.drawRect(xBoite, yBoite, largeurBoite, hauteurBoite);
+			g.draw(boite);
 			g.setStroke(new BasicStroke(1.0f));
 			g.setColor(Color.BLACK);
 
-			this.lstBoites.add(new Rectangle(xBoite, yBoite, largeurBoite, hauteurBoite));
+			this.lstBoites.add(boite);
 
 			// Titre centré
-			int xTitre = xBoite + (largeurBoite - metriquesTitre.stringWidth(nomClasse)) / 2;
-			int yTitre = yBoite + metriquesTitre.getAscent();
 			g.setFont(POLICE_TITRE);
-			g.drawString(nomClasse, xTitre, yTitre);
+
+			double yTitre = yBoite + metriquesTitre.getAscent();
+
+			for (String ligne : lignesTitre)
+			{
+				double xTitre = xBoite + (largeurBoite - metriquesTitre.stringWidth(ligne)) / 2.0;
+
+				g.drawString(ligne, (float) xTitre, (float) yTitre);
+				yTitre += metriquesTitre.getHeight();
+			}
 
 			// Séparateur titre / attributs
-			int ySeparateurTitre = yBoite + hauteurTitre;
-			g.drawLine(xBoite, ySeparateurTitre, xBoite + largeurBoite, ySeparateurTitre);
+			double ySeparateurTitre = yBoite + hauteurTitre;
+			g.draw(new Line2D.Double(xBoite, ySeparateurTitre, xBoite + largeurBoite, ySeparateurTitre));
 
 			// Attributs
 			g.setFont(POLICE_NORMALE);
 			this.dessinerListe(g, metriquesNormales, this.lstNomAttributs, xBoite, ySeparateurTitre);
 
 			// Séparateur attributs / méthodes
-			int ySeparateurMethodes = ySeparateurTitre + hauteurZoneAttributs;
-			g.drawLine(xBoite, ySeparateurMethodes, xBoite + largeurBoite, ySeparateurMethodes);
+			double ySeparateurMethodes = ySeparateurTitre + hauteurZoneAttributs;
+			g.draw(new Line2D.Double(xBoite, ySeparateurMethodes, xBoite + largeurBoite, ySeparateurMethodes));
 
 			// Méthodes
 			this.dessinerListe(g, metriquesNormales, this.lstNomMethodes, xBoite, ySeparateurMethodes);
 		}
+
+		this.majScrollBars();
 	}
 
-	private void dessinerListe(Graphics2D g, FontMetrics metriques, List<String> lstTextes, int xBoite, int yDebutZone)
+	private void majScrollBars()
 	{
-		int yLigne = yDebutZone + metriques.getAscent();
+		double maxX = 0;
+		double maxY = 0;
+
+		for (Rectangle2D.Double boite : this.lstBoites)
+		{
+			maxX = Math.max(maxX, boite.x + boite.width  + 30);
+			maxY = Math.max(maxY, boite.y + boite.height + 30);
+		}
+
+		int largeurContenu = (int) Math.ceil(maxX * this.zoom);
+		int hauteurContenu = (int) Math.ceil(maxY * this.zoom);
+		int largeurPanel   = this.getWidth();
+		int hauteurPanel   = this.getHeight();
+
+		// Scrollbar horizontale
+		boolean besoinH = largeurContenu > largeurPanel && largeurPanel > 0;
+		if (this.sbHorizontale.isVisible() != besoinH)
+		{
+			this.sbHorizontale.setVisible(besoinH);
+			this.revalidate();
+		}
+
+		if (besoinH)
+		{
+			int valH = Math.max(0, Math.min(this.sbHorizontale.getValue(), largeurContenu - largeurPanel));
+			if (this.sbHorizontale.getMaximum() != largeurContenu || this.sbHorizontale.getVisibleAmount() != largeurPanel || this.sbHorizontale.getValue() != valH)
+				this.sbHorizontale.setValues(valH, largeurPanel, 0, largeurContenu);
+		}
+		else if (this.sbHorizontale.getValue() != 0)
+		{
+			this.sbHorizontale.setValue(0);
+		}
+
+		// Scrollbar verticale
+		boolean besoinV = hauteurContenu > hauteurPanel && hauteurPanel > 0;
+		if (this.sbVerticale.isVisible() != besoinV)
+		{
+			this.sbVerticale.setVisible(besoinV);
+			this.revalidate();
+		}
+
+		if (besoinV)
+		{
+			int valV = Math.max(0, Math.min(this.sbVerticale.getValue(), hauteurContenu - hauteurPanel));
+			if (this.sbVerticale.getMaximum() != hauteurContenu || this.sbVerticale.getVisibleAmount() != hauteurPanel || this.sbVerticale.getValue() != valV)
+				this.sbVerticale.setValues(valV, hauteurPanel, 0, hauteurContenu);
+		}
+		else if (this.sbVerticale.getValue() != 0)
+		{
+			this.sbVerticale.setValue(0);
+		}
+	}
+
+	private void dessinerListe(Graphics2D g, FontMetrics metriques, List<String> lstTextes, double xBoite, double yDebutZone)
+	{
+		double yLigne = yDebutZone + metriques.getAscent();
+
 		for (String texte : lstTextes)
 		{
-			g.drawString(texte, xBoite + MARGE, yLigne);
-			yLigne += metriques.getHeight();
+			String[] lignes = texte.split("\n", -1);
+
+			for (String ligne : lignes)
+			{
+				g.drawString(ligne, (float) (xBoite + MARGE), (float) yLigne);
+				yLigne += metriques.getHeight();
+			}
 		}
+	}
+
+	private int compterLignes(List<String> textes)
+	{
+		int total = 0;
+
+		for (String texte : textes)
+			total += texte.split("\n", -1).length;
+
+		return total;
+	}
+
+	private int largeurMaxLigne(FontMetrics fm, String texte)
+	{
+		int largeurMax = 0;
+
+		String[] lignes = texte.split("\n", -1);
+
+		for (String ligne : lignes)
+			largeurMax = Math.max(largeurMax, fm.stringWidth(ligne));
+
+		return largeurMax;
 	}
 
 	public void dessinerLien(Graphics2D g2)
@@ -211,8 +317,8 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 		int[][] nbLiensParCote = new int[this.lstBoites.size()][4];
 
 		// Couloirs déjà pris, pour que deux liens ne se superposent pas
-		List<Integer> couloirsX = new ArrayList<Integer>();
-		List<Integer> couloirsY = new ArrayList<Integer>();
+		List<Double> couloirsX = new ArrayList<Double>();
+		List<Double> couloirsY = new ArrayList<Double>();
 
 		for (int i = 0; i < this.ctrl.getNbRelations(); i++)
 		{
@@ -235,7 +341,7 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 
 			boolean estReflexive = (indexDepart == indexArrivee);
 
-			List<Point> chemin = estReflexive
+			List<Point2D.Double> chemin = estReflexive
 				? this.calculerCheminReflexif(this.lstBoites.get(indexDepart), nbLiensParCote[indexDepart])
 				: this.calculerCheminEntreDeuxClasses(indexDepart, indexArrivee, nbLiensParCote, couloirsX, couloirsY);
 
@@ -251,23 +357,23 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 	/* ------------------------------------------------------------ */
 
 	/** Boucle qui sort à droite de la boîte et revient par le haut. */
-	private List<Point> calculerCheminReflexif(Rectangle boite, int[] nbLiensParCote)
+	private List<Point2D.Double> calculerCheminReflexif(Rectangle2D.Double boite, int[] nbLiensParCote)
 	{
 		int rangDroite = nbLiensParCote[3]++;
 		int rangHaut   = nbLiensParCote[0]++;
 
-		int margeBoucle = 25 + rangDroite * 12;
+		double margeBoucle = 25 + rangDroite * 12;
 
-		int xDepart  = boite.x + boite.width;
-		int yDepart  = Math.min(boite.y + boite.height - MARGE_COIN, boite.y + 15 + rangDroite * 12);
-		int xArrivee = Math.max(boite.x + MARGE_COIN, boite.x + boite.width - (15 + rangHaut * 12));
-		int yArrivee = boite.y;
+		double xDepart  = boite.x + boite.width;
+		double yDepart  = Math.min(boite.y + boite.height - MARGE_COIN, boite.y + 15 + rangDroite * 12);
+		double xArrivee = Math.max(boite.x + MARGE_COIN, boite.x + boite.width - (15 + rangHaut * 12));
+		double yArrivee = boite.y;
 
-		int xBoucle = xDepart  + margeBoucle;
-		int yBoucle = yArrivee - margeBoucle;
+		double xBoucle = xDepart  + margeBoucle;
+		double yBoucle = yArrivee - margeBoucle;
 
-		return Arrays.asList( new Point(xDepart , yDepart), new Point(xBoucle , yDepart), new Point(xBoucle , yBoucle), 
-		                      new Point(xArrivee, yBoucle), new Point(xArrivee, yArrivee));
+		return Arrays.asList(new Point2D.Double(xDepart , yDepart), new Point2D.Double(xBoucle , yDepart), new Point2D.Double(xBoucle , yBoucle), 
+		                     new Point2D.Double(xArrivee, yBoucle), new Point2D.Double(xArrivee, yArrivee));
 	}
 
 	/**
@@ -275,10 +381,10 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 	 * Un lien vertical est ramené à un lien horizontal en échangeant x et y,
 	 * le calcul n'est donc écrit qu'une seule fois.
 	 */
-	private List<Point> calculerCheminEntreDeuxClasses(int indexDepart, int indexArrivee, int[][] nbLiensParCote, List<Integer> couloirsX, List<Integer> couloirsY )
+	private List<Point2D.Double> calculerCheminEntreDeuxClasses(int indexDepart, int indexArrivee, int[][] nbLiensParCote, List<Double> couloirsX, List<Double> couloirsY)
 	{
-		Rectangle boiteDepart  = this.lstBoites.get(indexDepart);
-		Rectangle boiteArrivee = this.lstBoites.get(indexArrivee);
+		Rectangle2D.Double boiteDepart  = this.lstBoites.get(indexDepart);
+		Rectangle2D.Double boiteArrivee = this.lstBoites.get(indexArrivee);
 
 		double dx = boiteArrivee.getCenterX() - boiteDepart.getCenterX();
 		double dy = boiteArrivee.getCenterY() - boiteDepart.getCenterY();
@@ -292,16 +398,16 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 		int rangArrivee = nbLiensParCote[indexArrivee][premierCote + (sensPositif ? 0 : 1)]++;
 
 		// Toutes les autres boîtes sont des obstacles possibles
-		List<Rectangle> obstacles = new ArrayList<Rectangle>();
-		for (Rectangle boite : this.lstBoites)
+		List<Rectangle2D.Double> obstacles = new ArrayList<Rectangle2D.Double>();
+		for (Rectangle2D.Double boite : this.lstBoites)
 			if (boite != boiteDepart && boite != boiteArrivee)
 				obstacles.add(horizontal ? boite : this.transposer(boite));
 
-		List<Point> chemin = this.calculerCheminHorizontal(	horizontal ? boiteDepart  : this.transposer(boiteDepart),
-			                                                horizontal ? boiteArrivee : this.transposer(boiteArrivee),
-			                                                obstacles, sensPositif, rangDepart, rangArrivee,
-			                                                horizontal ? couloirsX : couloirsY,    // couloirs dans le sens du lien
-			                                                horizontal ? couloirsY : couloirsX);   // couloirs en travers du lien
+		List<Point2D.Double> chemin = this.calculerCheminHorizontal(horizontal ? boiteDepart  : this.transposer(boiteDepart),
+			                                                        horizontal ? boiteArrivee : this.transposer(boiteArrivee),
+			                                                        obstacles, sensPositif, rangDepart, rangArrivee,
+			                                                        horizontal ? couloirsX : couloirsY,    // couloirs dans le sens du lien
+			                                                        horizontal ? couloirsY : couloirsX);   // couloirs en travers du lien
 
 		// Retour au repère d'origine pour un lien vertical
 		if (!horizontal)
@@ -315,28 +421,28 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 	 * Chemin d'un lien horizontal : ligne droite si possible, sinon 3 segments,
 	 * et dans les deux cas contournement s'il y a un obstacle sur le trajet.
 	 */
-	private List<Point> calculerCheminHorizontal(Rectangle boiteDepart, Rectangle boiteArrivee, List<Rectangle> obstacles,
-												boolean versLaDroite, int rangDepart, int rangArrivee,
-												List<Integer> couloirsX, List<Integer> couloirsY)
+	private List<Point2D.Double> calculerCheminHorizontal(Rectangle2D.Double boiteDepart, Rectangle2D.Double boiteArrivee, List<Rectangle2D.Double> obstacles,
+												          boolean versLaDroite, int rangDepart, int rangArrivee,
+												          List<Double> couloirsX, List<Double> couloirsY)
 	{
-		int xDepart  = versLaDroite ? boiteDepart.x + boiteDepart.width : boiteDepart.x;
-		int xArrivee = versLaDroite ? boiteArrivee.x : boiteArrivee.x + boiteArrivee.width;
-		int yDepart  = this.positionSurCote(boiteDepart , rangDepart );
-		int yArrivee = this.positionSurCote(boiteArrivee, rangArrivee);
+		double xDepart  = versLaDroite ? boiteDepart.x + boiteDepart.width : boiteDepart.x;
+		double xArrivee = versLaDroite ? boiteArrivee.x : boiteArrivee.x + boiteArrivee.width;
+		double yDepart  = this.positionSurCote(boiteDepart , rangDepart );
+		double yArrivee = this.positionSurCote(boiteArrivee, rangArrivee);
 
 		// Premiers liens des deux côtés et départ en face de l'arrivée : on aligne pour avoir un trait droit
-		if (rangDepart == 0 && rangArrivee == 0 && yDepart >= boiteArrivee.y + MARGE_COIN && yDepart <= boiteArrivee.y + boiteArrivee.height - MARGE_COIN )
+		if (rangDepart == 0 && rangArrivee == 0 && yDepart >= boiteArrivee.y + MARGE_COIN && yDepart <= boiteArrivee.y + boiteArrivee.height - MARGE_COIN)
 		{
 			yArrivee = yDepart;
 		}
 
-		Point depart  = new Point(xDepart , yDepart );
-		Point arrivee = new Point(xArrivee, yArrivee);
+		Point2D.Double depart  = new Point2D.Double(xDepart , yDepart );
+		Point2D.Double arrivee = new Point2D.Double(xArrivee, yArrivee);
 
 		// 1) Chemin direct : ligne droite, ou 3 segments avec un couloir au milieu
 		boolean ligneDroite = (yDepart == yArrivee) && !this.estProche(couloirsY, yDepart, 10);
-		int     xMilieu     = 0;
-		List<Point> chemin;
+		double  xMilieu     = 0;
+		List<Point2D.Double> chemin;
 
 		if (ligneDroite)
 		{
@@ -344,12 +450,12 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 		}
 		else
 		{
-			xMilieu = this.trouverCouloirLibre((xDepart + xArrivee) / 2, couloirsX, obstacles, true, yDepart, yArrivee);
+			xMilieu = this.trouverCouloirLibre((xDepart + xArrivee) / 2.0, couloirsX, obstacles, true, yDepart, yArrivee);
 			couloirsX.add(xMilieu);
-			chemin = Arrays.asList(depart, new Point(xMilieu, yDepart), new Point(xMilieu, yArrivee), arrivee);
+			chemin = Arrays.asList(depart, new Point2D.Double(xMilieu, yDepart), new Point2D.Double(xMilieu, yArrivee), arrivee);
 		}
 
-		Rectangle obstacle = this.trouverObstacleSurChemin(obstacles, chemin);
+		Rectangle2D.Double obstacle = this.trouverObstacleSurChemin(obstacles, chemin);
 		if (obstacle == null)
 		{
 			if (ligneDroite) couloirsY.add(yDepart);
@@ -358,48 +464,48 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 
 		// 2) Il y a un obstacle : on le contourne par le haut ou par le bas
 		boolean contournerParLeHaut = obstacle.getCenterY() > (yDepart + yArrivee) / 2.0;
-		int yInitial = contournerParLeHaut ? obstacle.y - DISTANCE_COULOIR : obstacle.y + obstacle.height + DISTANCE_COULOIR;
+		double yInitial = contournerParLeHaut ? obstacle.y - DISTANCE_COULOIR : obstacle.y + obstacle.height + DISTANCE_COULOIR;
 
-		int yContournement = this.trouverCouloirLibre(yInitial, couloirsY, obstacles, false, xDepart, xArrivee);
+		double yContournement = this.trouverCouloirLibre(yInitial, couloirsY, obstacles, false, xDepart, xArrivee);
 		couloirsY.add(yContournement);
 
 		// Sans couloir milieu (ligne droite), on se base sur le centre de l'obstacle : on longe l'obstacle
-		int xReference = ligneDroite ? (int) obstacle.getCenterX() : xMilieu;
+		double xReference = ligneDroite ? obstacle.getCenterX() : xMilieu;
 
-		int xAvantObstacle = versLaDroite ? Math.min(xReference, obstacle.x - DISTANCE_VIRAGE) : Math.max(xReference, obstacle.x + obstacle.width + DISTANCE_VIRAGE);
-		int xApresObstacle = versLaDroite ? Math.max(xReference, obstacle.x + obstacle.width + DISTANCE_VIRAGE)	: Math.min(xReference, obstacle.x - DISTANCE_VIRAGE);
+		double xAvantObstacle = versLaDroite ? Math.min(xReference, obstacle.x - DISTANCE_VIRAGE) : Math.max(xReference, obstacle.x + obstacle.width + DISTANCE_VIRAGE);
+		double xApresObstacle = versLaDroite ? Math.max(xReference, obstacle.x + obstacle.width + DISTANCE_VIRAGE) : Math.min(xReference, obstacle.x - DISTANCE_VIRAGE);
 
-		return Arrays.asList(depart, new Point(xAvantObstacle, yDepart)       , new Point(xAvantObstacle, yContournement),
-							         new Point(xApresObstacle, yContournement), new Point(xApresObstacle, yArrivee), arrivee);
+		return Arrays.asList(depart, new Point2D.Double(xAvantObstacle, yDepart)       , new Point2D.Double(xAvantObstacle, yContournement),
+							         new Point2D.Double(xApresObstacle, yContournement), new Point2D.Double(xApresObstacle, yArrivee), arrivee);
 	}
 
 	/** Position du point d'accroche sur un côté : au centre, puis en alternant haut/bas pour chaque lien suivant. */
-	private int positionSurCote(Rectangle boite, int rang)
+	private double positionSurCote(Rectangle2D.Double boite, int rang)
 	{
-		int decalage = ((rang + 1) / 2) * ECART_LIENS * (rang % 2 == 0 ? -1 : 1);
+		double decalage = ((rang + 1) / 2) * ECART_LIENS * (rang % 2 == 0 ? -1 : 1);
 
-		return Math.max(boite.y + MARGE_COIN, Math.min(boite.y + boite.height - MARGE_COIN, (int) boite.getCenterY() + decalage));
+		return Math.max(boite.y + MARGE_COIN, Math.min(boite.y + boite.height - MARGE_COIN, boite.getCenterY() + decalage));
 	}
 
 	/* ------------------------------------------------------------ */
 	/*                  OBSTACLES ET COULOIRS                       */
 	/* ------------------------------------------------------------ */
 
-	private Rectangle trouverObstacle(List<Rectangle> obstacles, int x1, int y1, int x2, int y2)
+	private Rectangle2D.Double trouverObstacle(List<Rectangle2D.Double> obstacles, double x1, double y1, double x2, double y2)
 	{
-		for (Rectangle obstacle : obstacles)
+		for (Rectangle2D.Double obstacle : obstacles)
 			if (obstacle.intersectsLine(x1, y1, x2, y2)) return obstacle;
 		return null;
 	}
 
-	private Rectangle trouverObstacleSurChemin(List<Rectangle> obstacles, List<Point> chemin)
+	private Rectangle2D.Double trouverObstacleSurChemin(List<Rectangle2D.Double> obstacles, List<Point2D.Double> chemin)
 	{
 		for (int cpt = 0; cpt < chemin.size() - 1; cpt++)
 		{
-			Point a = chemin.get(cpt);
-			Point b = chemin.get(cpt + 1);
+			Point2D.Double a = chemin.get(cpt);
+			Point2D.Double b = chemin.get(cpt + 1);
 
-			Rectangle obstacle = this.trouverObstacle(obstacles, a.x, a.y, b.x, b.y);
+			Rectangle2D.Double obstacle = this.trouverObstacle(obstacles, a.x, a.y, b.x, b.y);
 			if (obstacle != null) 
 				return obstacle;
 		}
@@ -411,10 +517,10 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 	 * couloirVertical = true  : couloir à x = valeur, de y = debut à y = fin
 	 * couloirVertical = false : couloir à y = valeur, de x = debut à x = fin
 	 */
-	private int trouverCouloirLibre(int valeurInitiale, List<Integer> couloirsPris, List<Rectangle> obstacles, boolean couloirVertical, int debut, int fin)
+	private double trouverCouloirLibre(double valeurInitiale, List<Double> couloirsPris, List<Rectangle2D.Double> obstacles, boolean couloirVertical, double debut, double fin)
 	{
-		int valeur = valeurInitiale;
-		int essai  = 0;
+		double valeur = valeurInitiale;
+		int    essai  = 0;
 
 		while (essai < 30 && !this.couloirEstLibre(valeur, couloirsPris, obstacles, couloirVertical, debut, fin))
 		{
@@ -425,7 +531,7 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 		return valeur;
 	}
 
-	private boolean couloirEstLibre(int valeur, List<Integer> couloirsPris, List<Rectangle> obstacles, boolean couloirVertical, int debut, int fin)
+	private boolean couloirEstLibre(double valeur, List<Double> couloirsPris, List<Rectangle2D.Double> obstacles, boolean couloirVertical, double debut, double fin)
 	{
 		if (this.estProche(couloirsPris, valeur, 12)) return false;
 
@@ -437,7 +543,7 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 	/* ------------------------------------------------------------ */
 
 	/** Trace le chemin, puis l'embout au bout et les multiplicités aux deux extrémités. */
-	private void dessinerChemin(Graphics2D g2, List<Point> chemin, String typeRelation, String multDepart, String multArrivee)
+	private void dessinerChemin(Graphics2D g2, List<Point2D.Double> chemin, String typeRelation, String multDepart, String multArrivee)
 	{
 		Stroke traitPrecedent = g2.getStroke();
 		if (this.typeContient(typeRelation, "IMPLEMENTATION", "REALISATION", "DEPENDANCE"))
@@ -445,25 +551,25 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 
 		for (int cpt = 0; cpt < chemin.size() - 1; cpt++)
 		{
-			Point a = chemin.get(cpt);
-			Point b = chemin.get(cpt + 1);
-			g2.drawLine(a.x, a.y, b.x, b.y);
+			Point2D.Double a = chemin.get(cpt);
+			Point2D.Double b = chemin.get(cpt + 1);
+			g2.draw(new Line2D.Double(a.x, a.y, b.x, b.y));
 		}
 
 		g2.setStroke(traitPrecedent);
 
-		Point depart       = chemin.get(0);
-		Point apresDepart  = chemin.get(1);
-		Point arrivee      = chemin.get(chemin.size() - 1);
-		Point avantArrivee = chemin.get(chemin.size() - 2);
+		Point2D.Double depart       = chemin.get(0);
+		Point2D.Double apresDepart  = chemin.get(1);
+		Point2D.Double arrivee      = chemin.get(chemin.size() - 1);
+		Point2D.Double avantArrivee = chemin.get(chemin.size() - 2);
 
-		this.dessinerEmbout       (g2, avantArrivee.x, avantArrivee.y, arrivee.x, arrivee.y, typeRelation);
-		this.dessinerMultiplicite (g2, depart.x , depart.y , apresDepart .x, apresDepart .y, multDepart );
-		this.dessinerMultiplicite (g2, arrivee.x, arrivee.y, avantArrivee.x, avantArrivee.y, multArrivee);
+		this.dessinerEmbout      (g2, avantArrivee.x, avantArrivee.y, arrivee.x, arrivee.y, typeRelation);
+		this.dessinerMultiplicite(g2, depart.x , depart.y , apresDepart .x, apresDepart .y, multDepart );
+		this.dessinerMultiplicite(g2, arrivee.x, arrivee.y, avantArrivee.x, avantArrivee.y, multArrivee);
 	}
 
 	/** Trait pointillé entre le milieu du lien et la classe-association (s'il y en a une). */
-	private void dessinerLienClasseAssociation(Graphics2D g2, int indexRelation, Point milieuLien)
+	private void dessinerLienClasseAssociation(Graphics2D g2, int indexRelation, Point2D.Double milieuLien)
 	{
 		String nomAssociation = this.ctrl.getRelationClassAssoc(indexRelation);
 		if (nomAssociation == null) return;
@@ -471,23 +577,23 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 		int indexAssociation = this.lstNomClasse.indexOf(nomAssociation);
 		if (indexAssociation == -1) return;
 
-		Rectangle boite = this.lstBoites.get(indexAssociation);
+		Rectangle2D.Double boite = this.lstBoites.get(indexAssociation);
 		double dx = boite.getCenterX() - milieuLien.x;
 		double dy = boite.getCenterY() - milieuLien.y;
 
-		Point cible;
+		Point2D.Double cible;
 		if (Math.abs(dx) > Math.abs(dy))
-			cible = new Point(dx > 0 ? boite.x : boite.x + boite.width, (int) boite.getCenterY());
+			cible = new Point2D.Double(dx > 0 ? boite.x : boite.x + boite.width, boite.getCenterY());
 		else
-			cible = new Point((int) boite.getCenterX(), dy > 0 ? boite.y : boite.y + boite.height);
+			cible = new Point2D.Double(boite.getCenterX(), dy > 0 ? boite.y : boite.y + boite.height);
 
 		Stroke traitPrecedent = g2.getStroke();
 		g2.setStroke(TRAIT_POINTILLE);
-		g2.drawLine(milieuLien.x, milieuLien.y, cible.x, cible.y);
+		g2.draw(new Line2D.Double(milieuLien.x, milieuLien.y, cible.x, cible.y));
 		g2.setStroke(traitPrecedent);
 	}
 
-	private void dessinerEmbout(Graphics2D g2, int xOrigine, int yOrigine, int xPointe, int yPointe, String type)
+	private void dessinerEmbout(Graphics2D g2, double xOrigine, double yOrigine, double xPointe, double yPointe, String type)
 	{
 		boolean estTriangle = this.typeContient(type, "HERITAGE", "GENERALISATION", "IMPLEMENTATION", "REALISATION");
 		boolean estFleche   = this.typeContient(type, "UNIDIRECTIONNEL", "DEPENDANCE", "NAVIGABLE");
@@ -496,26 +602,31 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 			return;
 
 		double angle  = Math.atan2(yPointe - yOrigine, xPointe - xOrigine);
-		int    taille = 12;
+		double taille = 12;
 
-		int xGauche = (int) (xPointe - taille * Math.cos(angle - Math.PI / 6));
-		int yGauche = (int) (yPointe - taille * Math.sin(angle - Math.PI / 6));
-		int xDroite = (int) (xPointe - taille * Math.cos(angle + Math.PI / 6));
-		int yDroite = (int) (yPointe - taille * Math.sin(angle + Math.PI / 6));
+		double xGauche = xPointe - taille * Math.cos(angle - Math.PI / 6);
+		double yGauche = yPointe - taille * Math.sin(angle - Math.PI / 6);
+		double xDroite = xPointe - taille * Math.cos(angle + Math.PI / 6);
+		double yDroite = yPointe - taille * Math.sin(angle + Math.PI / 6);
 
 		if (estTriangle)
 		{
-			Polygon triangle = new Polygon(new int[]{xPointe, xGauche, xDroite}, new int[]{yPointe, yGauche, yDroite}, 3);
+			Path2D.Double triangle = new Path2D.Double();
+			triangle.moveTo(xPointe, yPointe);
+			triangle.lineTo(xGauche, yGauche);
+			triangle.lineTo(xDroite, yDroite);
+			triangle.closePath();
+
 			Color couleurPrecedente = g2.getColor();
 			g2.setColor(Color.WHITE);
-			g2.fillPolygon(triangle);
+			g2.fill(triangle);
 			g2.setColor(couleurPrecedente);
-			g2.drawPolygon(triangle);
+			g2.draw(triangle);
 		}
 		else
 		{
-			g2.drawLine(xPointe, yPointe, xGauche, yGauche);
-			g2.drawLine(xPointe, yPointe, xDroite, yDroite);
+			g2.draw(new Line2D.Double(xPointe, yPointe, xGauche, yGauche));
+			g2.draw(new Line2D.Double(xPointe, yPointe, xDroite, yDroite));
 		}
 	}
 
@@ -524,17 +635,17 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 	/* ------------------------------------------------------------ */
 
 	/** Milieu du segment central du chemin : c'est là que s'accroche le lien vers la classe-association. */
-	private Point milieuDuChemin(List<Point> chemin)
+	private Point2D.Double milieuDuChemin(List<Point2D.Double> chemin)
 	{
 		int indexSegment = (chemin.size() - 1) / 2;
-		Point a = chemin.get(indexSegment);
-		Point b = chemin.get(indexSegment + 1);
-		return new Point((a.x + b.x) / 2, (a.y + b.y) / 2);
+		Point2D.Double a = chemin.get(indexSegment);
+		Point2D.Double b = chemin.get(indexSegment + 1);
+		return new Point2D.Double((a.x + b.x) / 2.0, (a.y + b.y) / 2.0);
 	}
 
 	/** Échange x et y : sert à traiter un lien vertical comme un lien horizontal. */
-	private Rectangle transposer(Rectangle r) { return new Rectangle(r.y, r.x, r.height, r.width); }
-	private Point     transposer(Point p)     { return new Point(p.y, p.x); }
+	private Rectangle2D.Double transposer(Rectangle2D.Double r) { return new Rectangle2D.Double(r.y, r.x, r.height, r.width); }
+	private Point2D.Double     transposer(Point2D.Double p)     { return new Point2D.Double(p.y, p.x); }
 
 	private boolean typeContient(String type, String... motsCles)
 	{
@@ -549,23 +660,21 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 		return multiplicite != null && multiplicite.trim().equals("1");
 	}
 
-
-	private boolean estProche(List<Integer> liste, int valeur, int marge)
+	private boolean estProche(List<Double> liste, double valeur, double marge)
 	{
-		for (int v : liste)
+		for (double v : liste)
 		{
 			if (Math.abs(v - valeur) < marge) return true;
 		}
 		return false;
 	}
 
-	public String getNomClasseClique ()
+	public String getNomClasseClique()
 	{
 		return this.nomSelection;
 	}
 
-
-	private void dessinerMultiplicite(Graphics2D g2, int xAncre, int yAncre, int xVers, int yVers, String mult)
+	private void dessinerMultiplicite(Graphics2D g2, double xAncre, double yAncre, double xVers, double yVers, String mult)
 	{
 		if (mult == null || mult.trim().isEmpty()) return;
 
@@ -578,10 +687,10 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 		int largeurTexte = fm.stringWidth(mult);
 
 		// Avancer de seulement 5 px depuis le bord de la boîte pour rester collé à l'origine du trait
-		int xSurLigne = (int) (xAncre + (dx / norme) * 5);
-		int ySurLigne = (int) (yAncre + (dy / norme) * 5);
+		double xSurLigne = xAncre + (dx / norme) * 5;
+		double ySurLigne = yAncre + (dy / norme) * 5;
 
-		int xTexte, yTexte;
+		double xTexte, yTexte;
 		if (Math.abs(dx) >= Math.abs(dy))
 		{
 			// Si le lien part vers la gauche (dx < 0), décaler de la largeur du texte pour ne pas rentrer dans la boîte
@@ -597,18 +706,18 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 			yTexte = (dy >= 0) ? (ySurLigne + fm.getAscent() - 2) : ySurLigne;
 		}
 
-		g2.drawString(mult, xTexte, yTexte);
+		g2.drawString(mult, (float) xTexte, (float) yTexte);
 	}
 
 	private class GererSouris extends MouseAdapter
 	{
-		int posX, posY;
+		double posX, posY;
 
 		public void mousePressed(MouseEvent e)
 		{
 			// Conversion des coordonnées écran vers les coordonnées du diagramme
-			int xReel = e.getX() + PanelAffichage.this.sbHorizontale.getValue();
-			int yReel = e.getY() + PanelAffichage.this.sbVerticale  .getValue();
+			double xReel = (e.getX() + PanelAffichage.this.sbHorizontale.getValue()) / PanelAffichage.this.zoom;
+			double yReel = (e.getY() + PanelAffichage.this.sbVerticale  .getValue()) / PanelAffichage.this.zoom;
 
 			PanelAffichage.this.nomSelection = null;
 
@@ -625,7 +734,6 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 			this.posX = xReel;
 			this.posY = yReel;
 
-
 			PanelAffichage.this.repaint();
 		}
 
@@ -633,8 +741,8 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 		{
 			if (PanelAffichage.this.nomSelection != null)
 			{
-				int xReel = e.getX() + PanelAffichage.this.sbHorizontale.getValue();
-				int yReel = e.getY() + PanelAffichage.this.sbVerticale  .getValue();
+				double xReel = (e.getX() + PanelAffichage.this.sbHorizontale.getValue()) / PanelAffichage.this.zoom;
+				double yReel = (e.getY() + PanelAffichage.this.sbVerticale  .getValue()) / PanelAffichage.this.zoom;
 
 				PanelAffichage.this.ctrl.deplacerClasse(PanelAffichage.this.nomSelection,
 														xReel - this.posX,
@@ -643,6 +751,21 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 				this.posY = yReel;
 
 				PanelAffichage.this.repaint();
+			}
+		}
+
+		public void mouseWheelMoved(MouseWheelEvent e)
+		{
+			double pas         = (e.getWheelRotation() < 0) ? 0.1 : -0.1;
+			double nouveauZoom = Math.max(0.5, Math.min(2.0, PanelAffichage.this.zoom + pas));
+
+			if (PanelAffichage.this.panelZoom != null)
+			{
+				PanelAffichage.this.panelZoom.setValeurZoom((int) Math.round(nouveauZoom * 100));
+			}
+			else
+			{
+				PanelAffichage.this.setZoom(nouveauZoom);
 			}
 		}
 	}

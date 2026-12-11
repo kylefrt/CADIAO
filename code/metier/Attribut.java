@@ -99,6 +99,22 @@ public class Attribut extends Membre
         }
         sRet += this.getNom() + " : " + this.getType() ;  
 
+        if(this.estConstante()) 
+            sRet += " {gelé} ";
+        if(this.estStatique())
+        {
+            StringBuilder sb = new StringBuilder();
+            for (char c : sRet.toCharArray())  
+            {
+                sb.append(c).append('\u0332'); //permet de souligner chaque caractère 
+            }
+            return sb.toString();
+        }
+
+        if(this.multAttribut != null)
+            sRet += " [" + this.multAttribut + "] ";
+        
+
         return sRet;
     }
 }

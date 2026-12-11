@@ -22,8 +22,8 @@ public class Classe
 
 	//Attributs d'instance
 	private String       nom;
-    private int          x;
-    private int          y;
+    private double         x;
+    private double         y;
 
 	private EStereotype   stereotype;
     private EVisibilite   visibilite;
@@ -39,7 +39,7 @@ public class Classe
 	/*----------------------------*/
 	/*  Constructeur de la classe */
 	/*----------------------------*/
-	public Classe ( String nom , int x , int y )
+	public Classe ( String nom , double x , double y )
     {
         this.nom        = nom ;
 		this.x          = x ;
@@ -60,8 +60,8 @@ public class Classe
 	/*  Accesseur                 */
 	/*----------------------------*/
 	public String       getNom()         { return this.nom        ;}
-	public int          getX()           { return this.x          ;}
-	public int          getY()           { return this.y          ;}
+	public double       getX()           { return this.x          ;}
+	public double       getY()           { return this.y          ;}
 	public EStereotype  getStereotype()  { return this.stereotype ;}
 	public EVisibilite  getVisibilite()  { return this.visibilite ;}
 	public List<Membre> getMembres()     { return this.lstMembres ;}
@@ -75,6 +75,7 @@ public class Classe
 
 	public boolean estAbstraite()        { return this.abstraite ;}
 	public boolean estMasquer()          { return this.masquer   ;}
+	public boolean estVueIncomplete()    { return true           ;}
 
 	/*----------------------------*/
 	/*  Modificateur              */
@@ -92,14 +93,8 @@ public class Classe
 	/*----------------------------*/
 	/*  Méthodes                  */
 	/*----------------------------*/
-	
 
-	public boolean estVueIncomplete()
-    {
-        return true ;
-    }
-
-	public void deplacer ( int x , int y )
+	public void deplacer ( double x , double y )
     {
         this.x = x;
         this.y = y;
@@ -117,17 +112,24 @@ public class Classe
 	
 	public void ajouterMethode ( Methode methode )
     {
-        if ( methode != null ){ this.lstMethode.add ( methode ) ;}
+        if ( methode != null )
+			this.lstMethode.add ( methode );
     }
 
 
-	public int getAncreX ( int largeur )
+	public String toString()
 	{
-		return this.x + ( largeur / 2 );
+
+		String sRet = this.nom;
+
+		switch (this.getStereotype())
+		{
+			case INTERFACE   : sRet += "\n<<Interface>>"  ; break;
+			case ENUMERATION : sRet += "\n<<Enumération>>"; break;
+			default :                                     break;
+		}
+
+		return sRet;
 	}
 
-	public int getAncreY ( int hauteur )
-	{
-		return this.y + ( hauteur / 2 );
-	}
 }

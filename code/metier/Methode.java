@@ -106,17 +106,36 @@ public class Methode extends Membre
         return sRet;
     }
 
+
     public String toString()
     {
         String sRet = "" ;
+
         switch (this.getVisibilite()) 
         {
-            case PRIVATE : sRet += "-"  ;
+            case PRIVATE   : sRet += "- "  ;
                 break;
-            case PUBLIC : sRet += "+"  ;
+            case PUBLIC    : sRet += "+ "  ;
+                break;
+            default        : sRet += "# "  ;
                 break;
         }
-        sRet += this.getNom()  + " () : " + this.getRetour() ;
+
+        sRet += this.getNom() + " ( ";
+
+        for ( int cpt = 0; cpt < this.getParametres().size(); cpt ++)
+        {
+            if ( cpt > 0 )
+                sRet += ", ";
+
+            sRet += this.getParametres().get(cpt).getNom() + " : " + this.getParametres().get(cpt).getType();
+        }
+
+
+        sRet += " ) : ";
+
+        if ( ! this.retour.equals("void") )
+            sRet += this.retour;
         
         return sRet;
     }
