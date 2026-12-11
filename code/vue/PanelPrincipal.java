@@ -27,7 +27,7 @@ public class PanelPrincipal extends JPanel
 		/*      Création des composants         */
 		/*------------------------------------- */
 
-		this.panelBtn      		 = new PanelBoutons()  ;
+		this.panelBtn      		 = new PanelBoutons(this.ctrl)  ;
 		this.panelEdition        = new PanelEdition( this.ctrl )      ;
 		this.panelZoom           = new PanelZoom()         ; 
 		this.panelAffichage      = new PanelAffichage(this.ctrl)    ; 

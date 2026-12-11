@@ -387,6 +387,13 @@ public class Controleur
 		return lstMethodes;
 	}
 
+	public String getNomDiagramme ()
+	{
+		if ( this.diag == null ) { return "" ;}
+
+		return this.diag.getNom();
+	}
+
 	public boolean estAttributMasque(String nomClasse, int cpt)
 	{
 		return this.diag.getClasse(nomClasse).getAttributs().get(cpt).estMasquer();
@@ -407,6 +414,7 @@ public class Controleur
 		this.diag.getClasse(nomClasse).getMethodes().get(cpt).setMasquer(masque);
 	}
 
+
 	private EVisibilite convertirVisibilite(String valeur)
 	{
 		switch (valeur.toLowerCase())
@@ -420,10 +428,28 @@ public class Controleur
 			default:
 				return EVisibilite.PUBLIC;
 		}
+
+	////Methode quand ont appuie sur reinitialiser 
+	//Recharge le fichier XML d'origine : annule toutes les modifications
+	public void reinitialiser()
+	{
+		if ( this.file == null )
+			return;   // aucun fichier ouvert
+
+		this.setFile( this.file.getAbsolutePath() );   // relit le fichier depuis le disque
+		this.ihm.setNomClasseSelected( null );         // vide le panel d'édition
+
 	}
 
 	public static void main(String[] arg)
 	{
 		new Controleur();
 	}
+
+
+	public void fermerPanelEdition ()
+	{
+		this.ihm.fermerPanelEdition();
+	}
+
 }

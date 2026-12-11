@@ -1,5 +1,5 @@
 package code.vue;
-
+import code.Controleur;
 import javax.swing.*;
 
 import java.awt.BorderLayout;
@@ -10,23 +10,23 @@ import java.awt.Color;
 
 public class PanelBoutons extends JPanel implements ActionListener
 {
-	private JButton       btnAnnuler;
 	private JButton       btnReinitialiser;
 	private JButton       btnAjouterClasse;
 	private JButton       btnAjouterLien;
 	private JButton       btnSupprimer;
 	private JToggleButton btnLecture;
 	private JToggleButton btnEdition;
+	private Controleur ctrl         ; 
 	
-	public PanelBoutons()
+	public PanelBoutons(Controleur ctrl)
 	{
 		this.setLayout(new BorderLayout());
-
+		this.ctrl = ctrl ; 
 		/*------------------------------------- */
 		/*      Création des composants         */
 		/*------------------------------------- */
 
-		this.btnAnnuler       = new JButton("Annuler"             );
+		
 		this.btnReinitialiser = new JButton("réinitialiser"       );
 		this.btnAjouterClasse = new JButton("Ajouter une classe"  );
 		this.btnAjouterLien   = new JButton("Ajouter un lien"     );
@@ -58,7 +58,7 @@ public class PanelBoutons extends JPanel implements ActionListener
 		/*   Positionnement des composants      */
 		/*------------------------------------- */
 
-		panelAction.add(this.btnAnnuler       );
+		
 		panelAction.add(this.btnReinitialiser );
 		panelCreer .add(this.btnAjouterClasse );
 		panelCreer .add(this.btnAjouterLien   );
@@ -75,7 +75,6 @@ public class PanelBoutons extends JPanel implements ActionListener
 		/*     Activation des composants        */
 		/*------------------------------------- */
 
-		this.btnAnnuler.      addActionListener(this);
 		this.btnReinitialiser.addActionListener(this);
 		this.btnAjouterClasse.addActionListener(this);
 		this.btnAjouterLien.  addActionListener(this);
@@ -94,7 +93,6 @@ public class PanelBoutons extends JPanel implements ActionListener
 
 			this.btnAjouterClasse.setEnabled(true);
 			this.btnAjouterLien  .setEnabled(true);
-			this.btnAnnuler      .setEnabled(true);
 			this.btnReinitialiser.setEnabled(true);
 			this.btnSupprimer    .setEnabled(true);
 		}
@@ -107,7 +105,6 @@ public class PanelBoutons extends JPanel implements ActionListener
 
 			this.btnAjouterClasse.setEnabled(false);
 			this.btnAjouterLien  .setEnabled(false);
-			this.btnAnnuler      .setEnabled(false);
 			this.btnReinitialiser.setEnabled(false);
 			this.btnSupprimer    .setEnabled(false);
 		}
@@ -122,14 +119,10 @@ public class PanelBoutons extends JPanel implements ActionListener
 			System.out.println("Ajouter Lien");
 		}
 
-		if(e.getSource() == this.btnAnnuler)
-		{
-			System.out.println("Annuler");
-		}
 
 		if(e.getSource() == this.btnReinitialiser)
 		{
-			System.out.println("Réinitialiser");
+			this.ctrl.reinitialiser() ; 
 		}
 
 		if(e.getSource() == this.btnSupprimer)

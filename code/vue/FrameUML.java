@@ -29,7 +29,10 @@ public class FrameUML extends JFrame implements ActionListener
 	private PanelZoom      panelZoom;
 	private PanelEdition   panelEdition;
 	private PanelAffichage panelAffichage;
+
 	private boolean        estInverse;
+	private PanelArbre     panelArbre;
+	private JPanel         panelCentre;
 
 	// menu Fichier
 	private JMenuItem menuiFichierOuvrir;
@@ -37,6 +40,7 @@ public class FrameUML extends JFrame implements ActionListener
 	// menu Affichage
 	private JMenuItem menuiAffichagePleinEcran;
 	private JMenuItem menuiAffichageInverserCote;
+	private JMenuItem menuiAffichageArborescence;
 	// menu Aide
 	private JMenuItem menuiAideAfficherDTD;
 	private JMenuItem menuiAideAfficheRaccourcis;
@@ -60,10 +64,15 @@ public class FrameUML extends JFrame implements ActionListener
 		/*------------------------------------- */
 
 		// les panels
-		this.panelBtn       = new PanelBoutons();
-		this.panelEdition   = new PanelEdition( this.ctrl );
-		this.panelAffichage = new PanelAffichage(this.ctrl);
-		this.panelZoom      = new PanelZoom(this.panelAffichage);
+		this.panelBtn       = new PanelBoutons  ( this.ctrl );
+		this.panelEdition   = new PanelEdition  ( this.ctrl );
+		this.panelAffichage = new PanelAffichage( this.ctrl );
+		this.panelZoom      = new PanelZoom( this.panelAffichage );
+
+		this.panelArbre     = new PanelArbre( this.ctrl );
+		this.panelCentre    = new JPanel( new BorderLayout() );
+		//this.panelArbre.setVisible(false);
+
 
 		// le menu
 		JMenuBar menuMaBarre   = new JMenuBar();
@@ -76,6 +85,7 @@ public class FrameUML extends JFrame implements ActionListener
 
 		this.menuiAffichagePleinEcran   = new JMenuItem("Plein écran");
 		this.menuiAffichageInverserCote = new JMenuItem("Inverser côté");
+		this.menuiAffichageArborescence = new JMenuItem("Arborescence");
 
 		this.menuiAideAfficherDTD               = new JMenuItem("Afficher DTD");
 		this.menuiAideAfficheRaccourcis         = new JMenuItem("Raccourcis clavier");
@@ -85,43 +95,49 @@ public class FrameUML extends JFrame implements ActionListener
 		/*   Positionnement des composants      */
 		/*------------------------------------- */
 
-		this.add(this.panelBtn,       BorderLayout.NORTH);
-		this.add(this.panelZoom,      BorderLayout.SOUTH);
-		this.add(this.panelEdition,   BorderLayout.WEST);
-		this.add(this.panelAffichage, BorderLayout.CENTER);
+		this.panelCentre.add(this.panelEdition,   BorderLayout.WEST);
+		this.panelCentre.add(this.panelAffichage, BorderLayout.CENTER);
+ 
 
+		this.add(this.panelBtn,    BorderLayout.NORTH);
+		this.add(this.panelZoom,   BorderLayout.SOUTH);
+		this.add(this.panelArbre,  BorderLayout.WEST);
+		this.add(this.panelCentre, BorderLayout.CENTER);
+ 
 		// le menu
 		menuFichier.add(this.menuiFichierOuvrir);
 		menuFichier.addSeparator();
 		menuFichier.add(this.menuiFichierQuitter);
-
+ 
 		menuAffichage.add(this.menuiAffichagePleinEcran);
 		menuAffichage.add(this.menuiAffichageInverserCote);
-
+		menuAffichage.add(this.menuiAffichageArborescence);
+ 
 		menuAide.add(this.menuiAideAfficherDTD);
 		menuAide.add(this.menuiAideAfficheRaccourcis);
 		menuAide.add(this.menuiAideAfficherManuelUtilisateur);
-
+ 
 		menuMaBarre.add(menuFichier);
 		menuMaBarre.add(menuAffichage);
 		menuMaBarre.add(menuAide);
-
-
+ 
+ 
 		//Memonique 
 		menuFichier  .setMnemonic('F');
 		menuAffichage.setMnemonic('A');
 		menuAide     .setMnemonic('H');
-
-		//Raccourcis clavier accelere avec Ctrl + ... 
+ 
+		//Raccourcis clavier accelere
 		this.menuiFichierOuvrir                .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK));
 		this.menuiFichierQuitter               .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK));
 		this.menuiAffichagePleinEcran          .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_P, InputEvent.CTRL_DOWN_MASK));
 		this.menuiAffichageInverserCote        .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_I, InputEvent.CTRL_DOWN_MASK));
+		this.menuiAffichageArborescence        .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_T, InputEvent.CTRL_DOWN_MASK));
 		this.menuiAideAfficherDTD              .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_D, InputEvent.CTRL_DOWN_MASK));
 		this.menuiAideAfficheRaccourcis		   .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_R, InputEvent.CTRL_DOWN_MASK));
 		this.menuiAideAfficherManuelUtilisateur.setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_M, InputEvent.CTRL_DOWN_MASK));
-
-
+ 
+ 
 		this.setJMenuBar(menuMaBarre);
 
 		/*------------------------------------- */
@@ -131,6 +147,7 @@ public class FrameUML extends JFrame implements ActionListener
 		this.menuiFichierQuitter               .addActionListener(this);
 		this.menuiAffichagePleinEcran          .addActionListener(this);
 		this.menuiAffichageInverserCote        .addActionListener(this);
+		this.menuiAffichageArborescence        .addActionListener(this);
 		this.menuiAideAfficherDTD              .addActionListener(this);
 		this.menuiAideAfficheRaccourcis        .addActionListener(this);
 		this.menuiAideAfficherManuelUtilisateur.addActionListener(this);
@@ -154,14 +171,22 @@ public class FrameUML extends JFrame implements ActionListener
 	/* met le panel d'édition à gauche ou à droite */
 	public void inverserCote()
 	{
-		this.remove(this.panelEdition);
-
+		this.panelCentre.remove(this.panelEdition);
+ 
 		if (this.estInverse)
-			this.add(this.panelEdition, BorderLayout.WEST);
+			this.panelCentre.add(this.panelEdition, BorderLayout.WEST);
 		else
-			this.add(this.panelEdition, BorderLayout.EAST);
-
+			this.panelCentre.add(this.panelEdition, BorderLayout.EAST);
+ 
 		this.estInverse = !this.estInverse;
+ 
+		this.revalidate();
+		this.repaint();
+	}
+
+	public void fermerPanelEdition()
+	{
+		this.panelEdition.setVisible(false);
 
 		this.revalidate();
 		this.repaint();
@@ -192,6 +217,7 @@ public class FrameUML extends JFrame implements ActionListener
 			}
 
 			this.panelEdition.majIhm();
+			this.panelArbre  .majIhm();
 		}
 
 		if (e.getSource() == this.menuiFichierQuitter)
@@ -207,13 +233,22 @@ public class FrameUML extends JFrame implements ActionListener
 			this.panelEdition.setVisible(visible);
 			this.panelZoom   .setVisible(visible);
 
+			if ( !visible ) { this.panelArbre.setVisible(false) ;}
+ 
 			this.revalidate();
 			this.repaint();
-
+ 
 		}
-
-		if (e.getSource() == this.menuiAffichageInverserCote)
-			this.inverserCote();
+ 
+		if (e.getSource() == this.menuiAffichageInverserCote) { this.inverserCote();}
+ 
+		if (e.getSource() == this.menuiAffichageArborescence)
+		{
+			this.panelArbre.setVisible( !this.panelArbre.isVisible() );
+ 
+			this.revalidate();
+			this.repaint();
+		}
 
 		/* ---------- MENU AIDE ---------- */
 		if (e.getSource() == this.menuiAideAfficherManuelUtilisateur)
@@ -272,5 +307,14 @@ public class FrameUML extends JFrame implements ActionListener
 	{
 		this.panelEdition.setNomClasseSelected(name);
 		this.panelEdition.majIhm();
+
+		// si on reclic sur une classe , on rouvre le panel edition (sauf en plein ecran )
+		if ( this.panelBtn.isVisible() && !this.panelEdition.isVisible() )
+		{
+			this.panelEdition.setVisible(true);
+
+			this.revalidate();
+			this.repaint();
+		}
 	}
 }
