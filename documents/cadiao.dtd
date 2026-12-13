@@ -31,7 +31,7 @@
 <!ELEMENT methode ( parametre* ) >
 <!ATTLIST methode
 	nom         CDATA                           #REQUIRED
-	retour      CDATA                           #REQUIRED
+	retour      CDATA                           "void"
 	visibilite ( public | private | protected ) "public"
 	abstract   ( true   | false)                "false"
 	static     ( true   | false)                "false"
