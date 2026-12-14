@@ -87,6 +87,8 @@ public class Classe
 	public void setVisibilite ( EVisibilite visibilite ) { this.visibilite = visibilite ;}
 	public void setAbstraite  ( boolean    abstraite   ) { this.abstraite  = abstraite  ;}
 	public void setMasquer    ( boolean    masquer     ) { this.masquer    = masquer    ;}
+	public void setMethodes   (List<Methode> lstMethodes){ this.lstMethode = lstMethodes;} 
+	public void setLstAttributs ( List<Attribut> lst )   { this.lstAttribut = lst;	     }
 	
 	
 
@@ -115,11 +117,6 @@ public class Classe
         if ( methode != null )
 			this.lstMethode.add ( methode );
     }
-
-	public void setLstAttributs ( List<Attribut> lst )
-	{
-		this.lstAttribut = lst;
-	}
 
 
 	public String toString()

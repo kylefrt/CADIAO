@@ -5,7 +5,6 @@ import code.Controleur;
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.Window;
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
@@ -29,6 +28,9 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
     private JRadioButton rbProtected;
     private JCheckBox    cbStatic;
     private JCheckBox    cbAbstract;
+
+	private String       clsSelectionnee;
+	private Integer      index;
     
     private JButton      btnAnnuler;
     private JButton      btnConfirmer;
@@ -48,6 +50,9 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
 		/*------------------------------------- */
 		/*      Création des composants         */
 		/*------------------------------------- */
+		this.ctrl            = ctrl;
+		this.clsSelectionnee = null;
+		this.index           = null;
 
 		this.txtNom          = new JTextField(30);
 		this.txtTypedeRetour = new JTextField(30);
@@ -198,6 +203,8 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
 
 		this.verifierChamp();
 		this.setVisible(true);
+
+		this.modeleParametre.addTableModelListener(e -> this.verifierChamp());
 	}
 
 	public void actionPerformed ( ActionEvent e )
@@ -222,6 +229,40 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
 
 		if( e.getSource() == this.btnConfirmer )
 		{
+			String     nom          = this.txtNom.getText().trim();
+			String     retour       = "void";
+			
+			if (!this.txtTypedeRetour.getText().isEmpty())
+				retour = this.txtTypedeRetour.getText().trim();
+
+			String     v            = "private";
+			Boolean    estStatique  = this.cbStatic.isSelected();
+			Boolean    estAbstract  = this.cbAbstract.isSelected();
+
+			if ( this.rbPublic.isSelected())
+				v = this.rbPublic.getText();
+			
+			if ( this.rbProtected.isSelected())
+				v = this.rbProtected.getText();
+
+			if (this.tableParametres.isEditing())
+			{
+				this.tableParametres.getCellEditor().stopCellEditing();
+			}
+
+			int nbLignes = this.tableParametres.getRowCount();
+			String[][] tab          = new String[nbLignes][2];
+
+			for ( int lig = 0; lig < nbLignes; lig++ )
+				for ( int col = 0; col < 2; col ++ )
+					tab[lig][col] = this.tableParametres.getValueAt(lig, col).toString();
+
+
+			if ( this.clsSelectionnee != null )
+				this.ctrl.changerMethode(this.clsSelectionnee, this.index, nom, retour, v, estStatique, estAbstract, tab);
+
+			this.ctrl.majIHM();
+
 			JFrame f = (JFrame) SwingUtilities.getWindowAncestor(this);
 			f.dispose();
 		}
@@ -242,6 +283,15 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
 		}
 	}
 
+	public void setIndex(int index)
+	{
+		this.index = index;
+	}
+
+	public void setNomClasse(String nom )
+	{
+		this.clsSelectionnee = nom;
+	}
 
 	public void insertUpdate( DocumentEvent e )
 	{
@@ -260,6 +310,21 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
 
 	public void verifierChamp()
 	{
-		this.btnConfirmer.setEnabled( !this.txtNom.getText().trim().isEmpty() );
+		boolean valide = !this.txtNom.getText().trim().isEmpty();
+
+		// Vérification de toutes les cellules du tableau
+		for (int lig = 0; lig < this.tableParametres.getRowCount(); lig++)
+		{
+			for (int col = 0; col < this.tableParametres.getColumnCount(); col++)
+			{
+				String valeur = this.tableParametres.getValueAt(lig, col).toString();
+
+				if (valeur.toString().trim().isEmpty())
+					valide = false;
+			}
+		}
+
+		this.btnConfirmer.setEnabled(valide);
 	}
+	
 }

@@ -248,6 +248,56 @@ public class Controleur
 	}
 
 
+	public void changerMethode ( String nomClasse, Integer index, String nom, String retour, String v, Boolean statique, Boolean abstraite, String[][] tabParam )
+	{
+		List<Methode> temp = new ArrayList<Methode>();
+			
+		for ( Classe c : this.diag.getAllClasse() )
+		{
+			if ( c.getNom().equals(nomClasse))
+			{
+				List<Methode> lstActuelle = this.diag.getClasse(nomClasse).getMethodes();	
+
+				Methode m = new Methode( retour, abstraite, nom, this.convertirVisibilite(v), statique, false);
+				List<Parametre> lstParam = new ArrayList<Parametre>();
+
+				if ( tabParam != null )
+				{
+					for (int lig = 0; lig < tabParam.length; lig++)
+						lstParam.add(new Parametre(tabParam[lig][0], tabParam[lig][1]));
+				}
+				
+				
+				if ( lstParam != null )
+					m.setParam(lstParam);
+					
+
+				if ( index != null )
+				{
+					for ( int cpt = 0; cpt < lstActuelle.size(); cpt ++)
+					{
+						if ( cpt == index )
+							temp.add(m);
+						else
+							temp.add( lstActuelle.get(cpt));	
+					}
+				}
+				else
+				{
+					for ( int cpt = 0; cpt < lstActuelle.size(); cpt ++)
+							temp.add( lstActuelle.get(cpt));	
+
+					temp.add(m);
+				}
+						
+
+				this.diag.getClasse(nomClasse).setMethodes(temp);
+			}
+		}
+
+	}
+
+
 	public double getPosX    (String nomClasse) 
 	{ 
 		double posX = 0;
