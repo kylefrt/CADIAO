@@ -21,10 +21,10 @@
 	<classe nom="Empruntable" stereotype="interface" positionX="720" positionY="40">
 
 		<methode nom="estDisponible" retour="boolean"/>
-		<methode nom="emprunter"     retour="void">
+		<methode nom="emprunter">
 			<parametre type="Adherent" nom="a"/>
 		</methode>
-		<methode nom="rendre"        retour="void"/>
+		<methode nom="rendre"/>
 
 	</classe>
 
@@ -40,7 +40,7 @@
 
 		<methode  nom="getIsbn"   retour="String"/>
 		<methode  nom="getType"   retour="String"/>
-		<methode  nom="setStatut" retour="void">
+		<methode  nom="setStatut">
 			<parametre type="Statut" nom="s"/>
 		</methode>
 		<methode  nom="calculerAmende" retour="double" visibilite="private" masquer="true">
