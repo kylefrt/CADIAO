@@ -15,7 +15,6 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 
-
 import javax.swing.JOptionPane;
 
 
@@ -38,14 +37,23 @@ public class Controleur
 		this.ihm       = new FrameUML(this)   ;
 	}
 
-	//public int getNbAtrributs       () { return this.classe.getNbAtrributs();}
-	//public int getNbMethodes        () { return this.classe.getNbMethodes() ;}
+	public File getFile(){return this.file;}
+
 	public int getNbClasses           () 
 	{ 
 		if ( this.diag == null )
 			return 0;
 
 		return this.diag.getNbClasses()    ;
+	}
+
+
+	public String getUml()
+	{
+		if ( this.diag != null )
+			return this.diag.toUml();
+
+		return null;
 	}
 
 	//Retourne la liste de tout les nom de classe
@@ -76,6 +84,8 @@ public class Controleur
 		
 		return titre;
 	}
+
+
 
 	//Retourne le contenu du fichier xml ouvert
 	public String getTexteXml()
@@ -205,6 +215,8 @@ public class Controleur
 
 		return null;
 	}
+
+
 
 
 	public void changerAttribut ( String nomClasse, Integer index, String nom, String type, String multiplicite, String v, Boolean statique, Boolean constante )
@@ -392,28 +404,34 @@ public class Controleur
 		return this.diag.getAllRelations().get(index).getMultArrive();
 	}
 
-	public void setFile ( String url )
+	// Mémorise simplement le fichier
+	public void definirFile(String url)
 	{
-		this.file = new File ( url );
+		this.file = new File(url);
+	}
 
-		try 
+	// Charge un diagramme depuis un fichier
+	public void ouvrirFile(String url)
+	{
+		this.file = new File(url);
+
+		try
 		{
-			Diagramme d = new LectureXml().charger(file);
+			Diagramme d = new LectureXml().charger(this.file);
 
-			if ( d == null )
+			if (d == null)
 			{
-				JOptionPane.showMessageDialog( this.ihm, "Le fichier doit être un .xml", "Erreur de chargement", JOptionPane.ERROR_MESSAGE );
-            	return;
+				JOptionPane.showMessageDialog(this.ihm,	"Le fichier doit être un .xml", "Erreur de chargement", JOptionPane.ERROR_MESSAGE);
+				return;
 			}
 
 			this.diag = d;
 			this.lstClasse = this.diag.getAllClasse();
-
 			this.ihm.majIHM();
 		}
-		catch ( Exception e )
+		catch (Exception e)
 		{
-			JOptionPane.showMessageDialog( this.ihm, "Le fichier doit être un .xml", "Erreur de chargement", JOptionPane.ERROR_MESSAGE);
+			JOptionPane.showMessageDialog( this.ihm, "Erreur lors du chargement du fichier", "Erreur", JOptionPane.ERROR_MESSAGE );
 		}
 	}
 
@@ -510,27 +528,25 @@ public class Controleur
 		}
 	}
 
-	////Methode quand ont appuie sur reinitialiser 
+	//Methode quand ont appuie sur reinitialiser 
 	//Recharge le fichier XML d'origine : annule toutes les modifications
 	public void reinitialiser()
 	{
 		if ( this.file == null )
 			return;   // aucun fichier ouvert
 
-		this.setFile( this.file.getAbsolutePath() );   // relit le fichier depuis le disque
+		this.ouvrirFile( this.file.getAbsolutePath());   // relit le fichier depuis le disque
 		this.ihm.setNomClasseSelected( null );         // vide le panel d'édition
 
 	}
-
-	public static void main(String[] arg)
-	{
-		new Controleur();
-	}
-
 
 	public void fermerPanelEdition ()
 	{
 		this.ihm.fermerPanelEdition();
 	}
 
+	public static void main(String[] arg)
+	{
+		new Controleur();
+	}
 }

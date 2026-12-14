@@ -16,6 +16,8 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 
+import java.nio.charset.StandardCharsets;
+
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 
@@ -43,7 +45,10 @@ public class FrameUML extends JFrame implements ActionListener
 	// menu Fichier
 	private JMenuItem menuiFichierOuvrir;
 	private JMenuItem menuiFichierQuitter;
+	private JMenuItem menuiFichierEnregistrer;
+	private JMenuItem menuiFichierEnregistrerSous;
 	private JMenuItem menuiFichierExporterPdf;
+
 
 	// menu Affichage
 	private JMenuItem menuiAffichagePleinEcran;
@@ -99,9 +104,10 @@ public class FrameUML extends JFrame implements ActionListener
 		JMenu    menuAide      = new JMenu("Aide");
 
 		this.menuiFichierOuvrir      = new JMenuItem("Ouvrir");
+    this.menuiFichierEnregistrer     = new JMenuItem("Enregistrer");
+		this.menuiFichierEnregistrerSous = new JMenuItem("Enregistrer Sous");
 		this.menuiFichierQuitter     = new JMenuItem("Quitter");
 		this.menuiFichierExporterPdf = new JMenuItem("Exporter en PDF") ; 
-
 		this.menuiAffichagePleinEcran   = new JMenuItem("Plein écran");
 		this.menuiAffichageInverserCote = new JMenuItem("Inverser côté");
 		this.menuiAffichageArboXml      = new JMenuItem("Arbo / Xml");
@@ -126,6 +132,9 @@ public class FrameUML extends JFrame implements ActionListener
 		// le menu
 		menuFichier.add(this.menuiFichierOuvrir);
 		menuFichier.addSeparator();
+		menuFichier.add(this.menuiFichierEnregistrer);
+		menuFichier.add(this.menuiFichierEnregistrerSous);
+		menuFichier.addSeparator();
 		menuFichier.add(this.menuiFichierQuitter);
 		menuFichier.add(this.menuiFichierExporterPdf); 
  
@@ -148,14 +157,16 @@ public class FrameUML extends JFrame implements ActionListener
 		menuAide     .setMnemonic('H');
  
 		//Raccourcis clavier accelere
-		this.menuiFichierOuvrir                .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK));
-		this.menuiFichierQuitter               .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK));
-		this.menuiAffichagePleinEcran          .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_P, InputEvent.CTRL_DOWN_MASK));
-		this.menuiAffichageInverserCote        .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_I, InputEvent.CTRL_DOWN_MASK));
-		this.menuiAffichageArboXml             .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_T, InputEvent.CTRL_DOWN_MASK));
-		this.menuiAideAfficherDTD              .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_D, InputEvent.CTRL_DOWN_MASK));
-		this.menuiAideAfficheRaccourcis		   .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_R, InputEvent.CTRL_DOWN_MASK));
-		this.menuiAideAfficherManuelUtilisateur.setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_M, InputEvent.CTRL_DOWN_MASK));
+		this.menuiFichierOuvrir                .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK                             ));
+		this.menuiFichierEnregistrer           .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK                             ));
+		this.menuiFichierEnregistrerSous       .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK));
+		this.menuiFichierQuitter               .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK                             ));
+		this.menuiAffichagePleinEcran          .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_P, InputEvent.CTRL_DOWN_MASK                             ));
+		this.menuiAffichageInverserCote        .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_I, InputEvent.CTRL_DOWN_MASK                             ));
+		this.menuiAffichageArboXml             .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_T, InputEvent.CTRL_DOWN_MASK                             ));
+		this.menuiAideAfficherDTD              .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_D, InputEvent.CTRL_DOWN_MASK                             ));
+		this.menuiAideAfficheRaccourcis		   .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_R, InputEvent.CTRL_DOWN_MASK                             ));
+		this.menuiAideAfficherManuelUtilisateur.setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_M, InputEvent.CTRL_DOWN_MASK                             ));
  
  
 		this.setJMenuBar(menuMaBarre);
@@ -164,6 +175,8 @@ public class FrameUML extends JFrame implements ActionListener
 		/*     Activation des composants        */
 		/*------------------------------------- */
 		this.menuiFichierOuvrir                .addActionListener(this);
+		this.menuiFichierEnregistrer           .addActionListener(this);
+		this.menuiFichierEnregistrerSous       .addActionListener(this);
 		this.menuiFichierQuitter               .addActionListener(this);
 		this.menuiFichierExporterPdf           .addActionListener(this); 
 		this.menuiAffichagePleinEcran          .addActionListener(this);
@@ -279,11 +292,21 @@ public class FrameUML extends JFrame implements ActionListener
 			if ( retour == JFileChooser.APPROVE_OPTION )
 			{
 				File file = chooser.getSelectedFile();
-				this.ctrl.setFile( file.getAbsolutePath() );
+				this.ctrl.ouvrirFile(file.getAbsolutePath() );
 
 				this.panelEdition.setNomClasseSelected(null);
 				this.panelArboXml.majIhm();
 			}
+		}
+
+		if(e.getSource() == this.menuiFichierEnregistrer)
+		{
+			this.enregistrer();
+		}
+
+		if(e.getSource() == this.menuiFichierEnregistrerSous)
+		{
+			this.enregistrerSous();
 		}
 
 		if (e.getSource() == this.menuiFichierQuitter)
@@ -430,4 +453,63 @@ public class FrameUML extends JFrame implements ActionListener
 										"Erreur", JOptionPane.ERROR_MESSAGE);
 		}
 	}
+
+
+
+		public void enregistrer()
+		{
+			if ( this.ctrl.getFile() == null )
+			{
+				this.enregistrerSous();
+				return;
+			}
+
+			try
+			{
+				String s = this.ctrl.getUml();
+
+				if (s == null)
+				{
+					JOptionPane.showMessageDialog(this, "Aucun diagramme à enregistrer.");
+					return;
+				}
+
+				Files.writeString(this.ctrl.getFile().toPath(), s, StandardCharsets.UTF_8);
+			}
+			catch ( IOException e )
+			{
+				JOptionPane.showMessageDialog(this, "Erreur lors de l'enregistrement : " + e.getMessage());
+			}
+		}
+
+
+		public void enregistrerSous()
+		{
+			JFileChooser chooser = new JFileChooser();
+			FileNameExtensionFilter filtre = new FileNameExtensionFilter("Fichier XML (*.xml)", "xml");
+
+			chooser.setFileFilter(filtre);
+			
+			int resultat = chooser.showSaveDialog(this);
+
+			if ( resultat == JFileChooser.APPROVE_OPTION )
+			{
+				File f = chooser.getSelectedFile();
+				
+				if ( !f.getName().toLowerCase().endsWith(".xml"))
+					f = new File( f.getAbsolutePath() + ".xml");
+
+				if (f.exists())
+				{
+					int choix = JOptionPane.showConfirmDialog( this, "Ce fichier existe déjà. Voulez-vous le remplacer ?", "Confirmation", JOptionPane.YES_NO_OPTION );
+
+					if (choix != JOptionPane.YES_OPTION)
+						return;
+				}
+
+				this.ctrl.definirFile(f.getAbsolutePath());
+
+				this.enregistrer();
+			}
+		}
 }

@@ -107,4 +107,29 @@ public class Diagramme
 		return false ;
 	}
 
+
+	public String toUml()
+	{
+
+		String sRet = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + 
+		              "<!DOCTYPE diagramme SYSTEM \"cadiao.dtd\">\n\n";
+		
+		sRet += "<diagramme " + String.format("%-20s", "nom=\"" + this.nom + "\">\n\n\n");
+
+		for ( int cpt = 0; cpt < this.lstClasses.size(); cpt ++)
+		{
+			sRet += this.lstClasses.get(cpt).toUml();
+		}
+
+		sRet += "\n\n\n";
+
+
+		for ( int cpt = 0; cpt < this.lstRelations.size(); cpt ++)
+		{
+			sRet += this.lstRelations.get(cpt).toUml();
+		}
+
+		return sRet + "\n\n\n </diagramme>";
+	}
+
 }

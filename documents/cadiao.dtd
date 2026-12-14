@@ -18,13 +18,13 @@
 
 <!ELEMENT attribut EMPTY >
 <!ATTLIST attribut
-	nom          CDATA                            #REQUIRED
-	type         CDATA                            #REQUIRED
-	multiplicite CDATA                            #IMPLIED
-	visibilite   ( public | private | protected ) "private"
-	static       ( true   | false )               "false"
-	constante    ( true   | false )               "false"
-	masquer      ( true   | false )               "false"
+	nom          CDATA                                     #REQUIRED
+	type         CDATA                                     #REQUIRED
+	multiplicite CDATA                                     #IMPLIED
+	visibilite   ( public | private | protected | package) "private"
+	static       ( true   | false )                        "false"
+	constante    ( true   | false )                        "false"
+	masquer      ( true   | false )                        "false"
 >
 
 

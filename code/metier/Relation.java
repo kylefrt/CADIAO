@@ -85,6 +85,32 @@ public class Relation
 		
 		return false ;
 	}
+
+
+	public String toUml()
+	{
+		String sRet = "<relation ";
+
+		sRet += String.format("%-23s", "type=\"" + this.type.getNom().toLowerCase() + "\" ");
+		sRet += String.format("%-20s", "depart=\"" + this.depart.getNom() + "\" ");
+		sRet += String.format("%-20s", "arrive=\"" + this.arrive.getNom() + "\" ");
+		sRet += String.format("%-20s", "multDepart=\"" + this.multiDepart + "\" ");
+		sRet += String.format("%-20s", "multArrive=\"" + this.multiArrive + "\" ");
+
+		if ( this.roleDepart != null )
+			sRet += String.format("%-28s", "roleDepart=\"" + this.roleDepart + "\" ");
+
+		if ( this.roleArrive != null )
+			sRet += String.format("%-28s", "roleArrive=\"" + this.roleArrive + "\" ");
+
+		if ( this.classAssoc != null )
+			sRet += String.format("%-28s", "classeAssoc=\"" + this.classAssoc + "\" ");
+
+		sRet += "/>\n";
+
+		return sRet;
+	
+	}
 	
 
 }

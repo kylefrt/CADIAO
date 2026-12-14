@@ -9,7 +9,18 @@ package code.metier;
 
 public enum ETypeRelation
 {
-	ASSOCIATION   ,
-	GENERALISATION,
-	IMPLEMENTATION;
+	ASSOCIATION   ("ASSOCIATION"   ),
+	GENERALISATION("GENERALISATION"),
+	IMPLEMENTATION("IMPLEMENTATION");
+
+	private String nom;
+
+	private ETypeRelation (String nom )
+	{
+		if ( !nom.equals("ASSOCIATION") && !nom.equals("GENERALISATION") && !nom.equals("IMPLEMENTATION"))
+			throw new IllegalArgumentException();
+		
+		this.nom = nom;
+	}
+	public String getNom    () { return this.nom     ; }
 }

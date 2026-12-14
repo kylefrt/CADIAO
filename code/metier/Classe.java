@@ -130,6 +130,45 @@ public class Classe
 	}
 
 
+	public String toUml()
+	{
+		String sRet = "<classe ";
+
+		sRet += String.format("%-30s", "nom=\"" + this.nom + "\" ");
+
+		if ( !this.stereotype.getNom().toLowerCase().equals("class"))
+			sRet += String.format("%-25s", "stereotype=\"" + this.stereotype.getNom().toLowerCase() + "\" ");
+		
+		if ( !this.visibilite.getNom().toLowerCase().equals("public"))
+			sRet += String.format("%-23s", "visibilite=\"" + this.visibilite.getNom().toLowerCase() + "\" ");
+		
+		if ( this.estAbstraite())
+			sRet += String.format("%-17s", "abstract=\""   + this.estAbstraite() + "\" ");
+		
+		if ( this.getX() != 0)
+			sRet += String.format("%-16s", "positionX=\""  + (int) Math.round(this.x) + "\" ");
+		
+		if ( this.getY() != 0)
+			sRet += String.format("%-16s", "positionY=\""  + (int) Math.round(this.y) + "\" ");
+		
+		if ( this.estMasquer())
+			sRet += String.format("%-16s", "masquer=\""    + this.estMasquer() + "\" ");
+
+		sRet += ">\n\n";
+
+		for ( int cpt = 0; cpt < this.lstAttribut.size(); cpt ++)
+			sRet += this.lstAttribut.get(cpt).toUml();
+
+		sRet += "\n";
+
+		for ( int cpt = 0; cpt < this.lstMethode.size(); cpt ++)
+			sRet += this.lstMethode.get(cpt).toUml();
+
+		sRet += "\n</classe>\n\n\n\n";
+
+		return sRet;
+	}
+
 	public String toString()
 	{
 
