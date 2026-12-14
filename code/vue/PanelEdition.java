@@ -89,14 +89,17 @@ public class PanelEdition extends JPanel implements ActionListener
 		{
 			setToutesCheckBox(this.lstCheckBoxAttribut, this.cbAttributAll.isSelected());
 		}
+
 		if (e.getSource() == this.cbMethodeAll)
 		{
 			setToutesCheckBox(this.lstCheckBoxMethode, this.cbMethodeAll.isSelected());
 		}
+
 		if (this.lstCheckBoxAttribut.contains(e.getSource()))
 		{
 			mettreAJourCheckBoxGlobale(this.cbAttributAll, this.lstCheckBoxAttribut);
 		}
+
 		if (this.lstCheckBoxMethode.contains(e.getSource()))
 		{
 			mettreAJourCheckBoxGlobale(this.cbMethodeAll, this.lstCheckBoxMethode);
@@ -114,7 +117,11 @@ public class PanelEdition extends JPanel implements ActionListener
 		if ( e.getSource() ==  this.btnAjouterMethodes )
 		{
 
-			this.ouvrirFenetre("Créer méthode", new PanelModifMethode(ctrl, null, null));
+			PanelModifMethode panelModifMethode = new PanelModifMethode(ctrl, null, null);
+
+			panelModifMethode.setNomClasse(this.nameClasse);
+
+			this.ouvrirFenetre("Création de méthode", panelModifMethode);
 			
 		}
 
@@ -125,7 +132,7 @@ public class PanelEdition extends JPanel implements ActionListener
 		{
 			String[] infos = this.ctrl.getInfosAttribut( this.nameClasse, index );
 
-			PanelModification panelModification = new PanelModification(ctrl, infos);
+			PanelModification panelModification = new PanelModification(this.ctrl, infos);
 
 			panelModification.setIndex(index);
 			panelModification.setNomClasse(this.nameClasse);
@@ -139,10 +146,16 @@ public class PanelEdition extends JPanel implements ActionListener
 		if( indexMethode != -1)
 		{
 			String[] infos = this.ctrl.getInfosMethodes( this.nameClasse, indexMethode );
+
+			PanelModifMethode panelModifMethode = new PanelModifMethode(this.ctrl, infos, this.ctrl.getParametreMethode(this.nameClasse, indexMethode ));
+
+			panelModifMethode.setIndex(indexMethode);
+			panelModifMethode.setNomClasse(this.nameClasse);
 				
-			this.ouvrirFenetre("Modifier méthode", new PanelModifMethode(ctrl, infos, ctrl.getParametreMethode(this.nameClasse, indexMethode )));
+			this.ouvrirFenetre("Modifier méthode", panelModifMethode);
 		}
 
+		
 		if ( e.getSource() ==  this.btnAppliquer  )
 		{
 			for (int cpt = 0; cpt < this.lstCheckBoxAttribut.size(); cpt++)
