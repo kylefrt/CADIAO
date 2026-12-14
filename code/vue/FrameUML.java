@@ -21,10 +21,16 @@ import java.nio.charset.StandardCharsets;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 
+/*Exporter en pdf grace a l'imprimante virtuelle du PC*/ 
+import java.awt.print.PageFormat;
+import java.awt.print.PrinterJob;
+import javax.print.StreamPrintService;
+import javax.print.StreamPrintServiceFactory;
+import java.io.FileOutputStream;
 
 public class FrameUML extends JFrame implements ActionListener
 {
-	//private static final int TAILLE_JSLIT_BARRE = 6;
+	private static final int TAILLE_JSLIT_BARRE = 6;
 
 	private Controleur     ctrl;
 
@@ -35,13 +41,15 @@ public class FrameUML extends JFrame implements ActionListener
 
 	private boolean        estInverse;
 	private PanelArboXml   panelArboXml;
-	private JPanel         panelCentre;
 
 	// menu Fichier
 	private JMenuItem menuiFichierOuvrir;
 	private JMenuItem menuiFichierQuitter;
 	private JMenuItem menuiFichierEnregistrer;
 	private JMenuItem menuiFichierEnregistrerSous;
+	private JMenuItem menuiFichierExporterPdf;
+
+
 	// menu Affichage
 	private JMenuItem menuiAffichagePleinEcran;
 	private JMenuItem menuiAffichageInverserCote;
@@ -52,8 +60,8 @@ public class FrameUML extends JFrame implements ActionListener
 	private JMenuItem menuiAideAfficherManuelUtilisateur;
 
 
-	//private JSplitPane splitArboXml;
-	//private JSplitPane splitEdition;
+	private JSplitPane splitArboXml;
+	private JSplitPane splitEdition;
 
 
 	public FrameUML( Controleur ctrl )
@@ -79,10 +87,15 @@ public class FrameUML extends JFrame implements ActionListener
 		this.panelZoom      = new PanelZoom( this.panelAffichage );
 
 		this.panelArboXml   = new PanelArboXml( this.ctrl );
-		this.panelCentre    = new JPanel( new BorderLayout() );
-		
-		this.panelArboXml.setVisible(false);
+		this.panelAffichage.setPanelZoom( this.panelZoom );
 
+		//SlitPane
+		this.splitEdition = new JSplitPane( JSplitPane.HORIZONTAL_SPLIT , this.panelEdition, this.panelAffichage);
+		this.splitArboXml = new JSplitPane( JSplitPane.HORIZONTAL_SPLIT , this.panelArboXml, this.splitEdition);
+
+		this.configurerSplit(this.splitEdition);
+		this.configurerSplit(this.splitArboXml);
+		this.afficherPanel(this.splitArboXml, this.panelArboXml, false);
 
 		// le menu
 		JMenuBar menuMaBarre   = new JMenuBar();
@@ -90,11 +103,11 @@ public class FrameUML extends JFrame implements ActionListener
 		JMenu    menuAffichage = new JMenu("Affichage");
 		JMenu    menuAide      = new JMenu("Aide");
 
-		this.menuiFichierOuvrir          = new JMenuItem("Ouvrir");
-		this.menuiFichierEnregistrer     = new JMenuItem("Enregistrer");
+		this.menuiFichierOuvrir      = new JMenuItem("Ouvrir");
+    this.menuiFichierEnregistrer     = new JMenuItem("Enregistrer");
 		this.menuiFichierEnregistrerSous = new JMenuItem("Enregistrer Sous");
-		this.menuiFichierQuitter         = new JMenuItem("Quitter");
-
+		this.menuiFichierQuitter     = new JMenuItem("Quitter");
+		this.menuiFichierExporterPdf = new JMenuItem("Exporter en PDF") ; 
 		this.menuiAffichagePleinEcran   = new JMenuItem("Plein écran");
 		this.menuiAffichageInverserCote = new JMenuItem("Inverser côté");
 		this.menuiAffichageArboXml      = new JMenuItem("Arbo / Xml");
@@ -104,29 +117,17 @@ public class FrameUML extends JFrame implements ActionListener
 		this.menuiAideAfficherManuelUtilisateur = new JMenuItem("Manuel utilisateur");
 
 
-		//jSlipBarre 
-		//this.splitEdition = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, this.panelEdition, this.panelArboXml == null ? null : this.panelAffichage);
-		//this.splitArboXml = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, this.panelArboXml, this.splitEdition);
 
-		/* 
-		this.configurerSplit(this.splitEdition);
-		this.configurerSplit(this.splitArboXml);
-
-		this.afficherPanel(this.splitArboXml, this.panelArboXml, false);
-		*/
 
 		/*------------------------------------- */
 		/*   Positionnement des composants      */
 		/*------------------------------------- */
 
-		this.panelCentre.add(this.panelEdition,   BorderLayout.WEST);
-		this.panelCentre.add(this.panelAffichage, BorderLayout.CENTER);
  
 
 		this.add(this.panelBtn     , BorderLayout.NORTH );
 		this.add(this.panelZoom    , BorderLayout.SOUTH );
-		this.add(this.panelArboXml , BorderLayout.WEST  );
-		this.add(this.panelCentre  , BorderLayout.CENTER);
+		this.add(this.splitArboXml, BorderLayout.CENTER);
  
 		// le menu
 		menuFichier.add(this.menuiFichierOuvrir);
@@ -135,6 +136,7 @@ public class FrameUML extends JFrame implements ActionListener
 		menuFichier.add(this.menuiFichierEnregistrerSous);
 		menuFichier.addSeparator();
 		menuFichier.add(this.menuiFichierQuitter);
+		menuFichier.add(this.menuiFichierExporterPdf); 
  
 		menuAffichage.add(this.menuiAffichagePleinEcran);
 		menuAffichage.add(this.menuiAffichageInverserCote);
@@ -176,12 +178,14 @@ public class FrameUML extends JFrame implements ActionListener
 		this.menuiFichierEnregistrer           .addActionListener(this);
 		this.menuiFichierEnregistrerSous       .addActionListener(this);
 		this.menuiFichierQuitter               .addActionListener(this);
+		this.menuiFichierExporterPdf           .addActionListener(this); 
 		this.menuiAffichagePleinEcran          .addActionListener(this);
 		this.menuiAffichageInverserCote        .addActionListener(this);
 		this.menuiAffichageArboXml             .addActionListener(this);
 		this.menuiAideAfficherDTD              .addActionListener(this);
 		this.menuiAideAfficheRaccourcis        .addActionListener(this);
 		this.menuiAideAfficherManuelUtilisateur.addActionListener(this);
+
 
 		this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		this.setVisible(true);
@@ -202,28 +206,72 @@ public class FrameUML extends JFrame implements ActionListener
 	/* met le panel d'édition à gauche ou à droite */
 	public void inverserCote()
 	{
-		this.panelCentre.remove(this.panelEdition);
- 
+		int largeurEdition = this.panelEdition.getWidth();
+
+		if ( largeurEdition == 0 )
+			largeurEdition = this.panelEdition.getPreferredSize().width;
+
+		this.splitEdition.setLeftComponent (null);
+		this.splitEdition.setRightComponent(null);
+
 		if (this.estInverse)
-			this.panelCentre.add(this.panelEdition, BorderLayout.WEST);
+		{
+			this.splitEdition.setLeftComponent (this.panelEdition);
+			this.splitEdition.setRightComponent(this.panelAffichage);
+			this.splitEdition.setResizeWeight  (0);
+			this.splitEdition.setDividerLocation(largeurEdition);
+		}
 		else
-			this.panelCentre.add(this.panelEdition, BorderLayout.EAST);
- 
+		{
+			this.splitEdition.setLeftComponent (this.panelAffichage);
+			this.splitEdition.setRightComponent(this.panelEdition);
+			this.splitEdition.setResizeWeight  (1);
+			this.splitEdition.setDividerLocation(this.splitEdition.getWidth() - largeurEdition - TAILLE_JSLIT_BARRE);
+		}
+
 		this.estInverse = !this.estInverse;
- 
+
+		this.revalidate();
+		this.repaint();
+	}
+
+	/* réglage commun des deux JSplitPane */
+	private void configurerSplit(JSplitPane split)
+	{
+		split.setContinuousLayout(true);   // redimensionne en temps réel pendant le glisser
+		split.setDividerSize(TAILLE_JSLIT_BARRE);
+		split.setResizeWeight(0);          // si la fenêtre s'agrandit, c'est le diagramme qui grandit
+		split.setBorder(null);
+	}
+
+	/* affiche ou cache un panel d'un JSplitPane, la barre disparaît avec lui */
+	private void afficherPanel(JSplitPane split, JComponent panel, boolean visible)
+	{
+		panel.setVisible(visible);
+
+		if ( visible )
+		{
+			// taille de depart a la reouverture
+			int largeur = panel.getPreferredSize().width;
+
+			split.setDividerSize(TAILLE_JSLIT_BARRE);
+
+			if ( split.getLeftComponent() == panel ) { split.setDividerLocation(largeur)                                         ;}
+			else                                     { split.setDividerLocation(split.getWidth() - largeur - TAILLE_JSLIT_BARRE) ;}
+		}
+		else
+		{
+			split.setDividerSize(0);
+		}
+
 		this.revalidate();
 		this.repaint();
 	}
 
 	public void fermerPanelEdition()
 	{
-		this.panelEdition.setVisible(false);
-
-		this.revalidate();
-		this.repaint();
+		this.afficherPanel(this.splitEdition, this.panelEdition, false);
 	}
-
-
 
 	/*------------------------------------- */
 	/*     Gestion des clics        		*/
@@ -270,27 +318,20 @@ public class FrameUML extends JFrame implements ActionListener
 		{
 			boolean visible = !this.panelBtn.isVisible();   // inverse l'état actuel
 
-			this.panelBtn    .setVisible(visible);
-			this.panelEdition.setVisible(visible);
-			this.panelZoom   .setVisible(visible);
+			this.panelBtn .setVisible(visible);
+			this.panelZoom.setVisible(visible);
 
-			if ( !visible ) { this.panelArboXml.setVisible(false) ;}
- 
-			this.revalidate();
-			this.repaint();
- 
+			this.afficherPanel(this.splitEdition, this.panelEdition, visible);
+
+			if ( !visible ) { this.afficherPanel(this.splitArboXml, this.panelArboXml, false) ;}
 		}
- 
+
 		if (e.getSource() == this.menuiAffichageInverserCote) { this.inverserCote();}
- 
+
 		if (e.getSource() == this.menuiAffichageArboXml)
 		{
-			this.panelArboXml.setVisible( !this.panelArboXml.isVisible() );
- 
-			this.revalidate();
-			this.repaint();
+			this.afficherPanel(this.splitArboXml, this.panelArboXml, !this.panelArboXml.isVisible());
 		}
-
 		/* ---------- MENU AIDE ---------- */
 		if (e.getSource() == this.menuiAideAfficherManuelUtilisateur)
 		{
@@ -340,6 +381,10 @@ public class FrameUML extends JFrame implements ActionListener
 				"Ctrl + M : Afficher le manuel Utilisateur   \n",
 				"Raccourcis clavier", JOptionPane.INFORMATION_MESSAGE);
 		}
+		if(e.getSource() == this.menuiFichierExporterPdf)
+		{
+			this.exporterPDF();
+		}
 	}
 
 	
@@ -350,13 +395,62 @@ public class FrameUML extends JFrame implements ActionListener
 		this.panelEdition.setNomClasseSelected(name);
 		this.panelEdition.majIhm();
 
-		// si on reclic sur une classe , on rouvre le panel edition (sauf en plein ecran )
+		//jplitbar
 		if ( this.panelBtn.isVisible() && !this.panelEdition.isVisible() )
-		{
-			this.panelEdition.setVisible(true);
+			this.afficherPanel(this.splitEdition, this.panelEdition, true);
 
-			this.revalidate();
-			this.repaint();
+	}
+
+	/* 1. Java "imprime" le diagramme dans un fichier PostScript (.ps)
+	2. la commande Linux ps2pdf transforme ce .ps en .pdf          */
+	private void exporterPDF()
+	{
+		// Choix du fichier PDF
+		JFileChooser chooser = new JFileChooser(new File("../documents/PDF"));
+		chooser.setFileFilter(new FileNameExtensionFilter("Fichier PDF (*.pdf)", "pdf"));
+
+		if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION)
+			return;
+
+		File fichierPdf = chooser.getSelectedFile();
+		if (!fichierPdf.getName().toLowerCase().endsWith(".pdf"))
+			fichierPdf = new File(fichierPdf.getAbsolutePath() + ".pdf");
+
+		File fichierPs = new File(fichierPdf.getAbsolutePath().replaceAll("\\.pdf$", ".ps"));
+
+		try
+		{
+			// Impression dans le fichier .ps (imprimante virtuelle PostScript de Java)
+			FileOutputStream sortie = new FileOutputStream(fichierPs);
+
+			StreamPrintServiceFactory[] fabriques = PrinterJob.lookupStreamPrintServices("application/postscript");
+			StreamPrintService          service   = fabriques[0].getPrintService(sortie);
+
+			PrinterJob job = PrinterJob.getPrinterJob();
+			job.setPrintService(service);
+
+			PageFormat format = job.defaultPage();
+			format.setOrientation(PageFormat.LANDSCAPE);
+
+			job.setPrintable(this.panelAffichage, format);
+			job.print();
+			sortie.close();
+
+			// Conversion avec la commande : ps2pdf fichier.ps fichier.pdf
+			Process commande = new ProcessBuilder("ps2pdf", fichierPs.getAbsolutePath(),
+															fichierPdf.getAbsolutePath()).start();
+
+			if (commande.waitFor() != 0)
+				throw new IOException("ps2pdf a échoué");
+
+			fichierPs.delete();   // on supprime le .ps intermédiaire
+
+			JOptionPane.showMessageDialog(this, "Diagramme exporté :\n" + fichierPdf.getName());
+		}
+		catch (Exception ex)
+		{
+			JOptionPane.showMessageDialog(this, "Erreur lors de l'export PDF :\n" + ex.getMessage(),
+										"Erreur", JOptionPane.ERROR_MESSAGE);
 		}
 	}
 

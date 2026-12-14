@@ -21,9 +21,11 @@ import java.awt.geom.Rectangle2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Point2D;
 import java.awt.geom.Path2D;
+//Fichier pdf 
+import java.awt.print.PageFormat;
+import java.awt.print.Printable;
 
-
-public class PanelAffichage extends JPanel implements AdjustmentListener 
+public class PanelAffichage extends JPanel implements AdjustmentListener, Printable 
 {
 	private static final Font   POLICE_NORMALE    = new Font(Font.SANS_SERIF, Font.PLAIN, 14);
 	private static final Font   POLICE_TITRE      = new Font(Font.SANS_SERIF, Font.BOLD , 16);
@@ -154,6 +156,13 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 
 			if (this.lstNomMethodes.size() < this.ctrl.getToutesLesMethodes(nomClasse).size())
 				this.lstNomMethodes.add("...");
+			
+					// compartiment vide : une ligne "invisible" pour qu'il reste visible
+			if (this.lstNomAttributs.isEmpty())
+				this.lstNomAttributs.add(" ");
+
+			if (this.lstNomMethodes.isEmpty())
+				this.lstNomMethodes.add(" ");
 	
 			// Largeur du texte le plus large (titre, attributs ou méthodes)
 			//int largeurTexteMax = metriquesTitre.stringWidth(nomClasse);
@@ -168,7 +177,7 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 			double yBoite = this.ctrl.getPosY(nomClasse);
 
 			double hauteurZoneAttributs = this.compterLignes(this.lstNomAttributs) * hauteurLigne;
-			double hauteurZoneMethodes  = this.compterLignes(this.lstNomMethodes) * hauteurLigne;
+			double hauteurZoneMethodes  = this.compterLignes(this.lstNomMethodes) * hauteurLigne  ;
 
 			double largeurBoite = largeurTexteMax + 2 * MARGE;
 			double hauteurBoite = hauteurTitre + hauteurZoneAttributs + hauteurZoneMethodes + 2 * MARGE;
@@ -213,6 +222,7 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 
 			// Méthodes
 			this.dessinerListe(g, metriquesNormales, this.lstNomMethodes, xBoite, ySeparateurMethodes);
+
 		}
 
 		this.majScrollBars();
@@ -669,6 +679,35 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 		return false;
 	}
 
+	/* Appelée par Java pour imprimer : dessine TOUT le diagramme sur la page */
+	public int print(Graphics g, PageFormat format, int numPage)
+	{
+		if (numPage > 0 || this.lstBoites.isEmpty())
+			return Printable.NO_SUCH_PAGE;
+
+		// 1. Taille du diagramme : la boîte qui va le plus loin à droite et en bas
+		double largeur = 0;
+		double hauteur = 0;
+		for (Rectangle2D.Double boite : this.lstBoites)
+		{
+			largeur = Math.max(largeur, boite.x + boite.width  + 40);
+			hauteur = Math.max(hauteur, boite.y + boite.height + 40);
+		}
+
+		// 2. On réduit pour que tout rentre dans la page
+		double echelle = Math.min(format.getImageableWidth () / largeur,
+								format.getImageableHeight() / hauteur);
+
+		Graphics2D g2 = (Graphics2D) g;
+		g2.translate(format.getImageableX(), format.getImageableY());
+		g2.scale(echelle, echelle);
+
+		// 3. On dessine
+		this.dessinerRectangle(g2);
+		this.dessinerLien(g2);
+
+		return Printable.PAGE_EXISTS;
+	}
 	public String getNomClasseClique()
 	{
 		return this.nomSelection;
@@ -741,6 +780,7 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 
 		public void mouseDragged(MouseEvent e)
 		{
+
 			if (PanelAffichage.this.nomSelection != null)
 			{
 				double xReel = (e.getX() + PanelAffichage.this.sbHorizontale.getValue()) / PanelAffichage.this.zoom;

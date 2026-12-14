@@ -90,6 +90,7 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
 
 		this.modeleParametre = new DefaultTableModel(colonnes, 0);
 		this.tableParametres = new JTable( this.modeleParametre);
+		this.tableParametres.getTableHeader().setReorderingAllowed(false); //Ne pas pouvoir deplacer methodes
 
 		this.btnAjouterParam   = new JButton("Ajouter");
 		this.btnSupprimerParam = new JButton("Supprimer");

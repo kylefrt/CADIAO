@@ -344,7 +344,7 @@ public class Controleur
 	{
 		Classe c = this.diag.getClasse(nom);
 		if (c != null)
-			c.deplacer(c.getX() + dx, c.getY() + dy);
+			c.deplacer(Math.max(0, c.getX() + dx), Math.max(0, c.getY() + dy));
 	}
 
 	public int getNbRelations()
@@ -500,7 +500,19 @@ public class Controleur
 		this.diag.getClasse(nomClasse).getMethodes().get(cpt).setMasquer(masque);
 	}
 
+	//Retire l'attribut n°cpt de la classe, puis met à jour l'affichage
+	public void retirerAttribut(String nomClasse, int cpt)
+	{
+		this.diag.getClasse(nomClasse).retirerAttribut(cpt);
+		this.majIHM();
+	}
 
+	//Retire la méthode n°cpt de la classe, puis met à jour l'affichage
+	public void retirerMethode(String nomClasse, int cpt)
+	{
+		this.diag.getClasse(nomClasse).retirerMethode(cpt);
+		this.majIHM();
+	}
 	private EVisibilite convertirVisibilite(String valeur)
 	{
 		switch (valeur.toLowerCase())

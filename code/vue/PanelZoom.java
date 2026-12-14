@@ -45,6 +45,7 @@ public class PanelZoom extends JPanel implements ChangeListener
 	
 	}
 
+
 	public void setValeurZoom(int pourcentage)
 	{
 		this.sbZoom.setValue(pourcentage);
