@@ -432,7 +432,19 @@ public class Controleur
 		this.diag.getClasse(nomClasse).getMethodes().get(cpt).setMasquer(masque);
 	}
 
+	//Retire l'attribut n°cpt de la classe, puis met à jour l'affichage
+	public void retirerAttribut(String nomClasse, int cpt)
+	{
+		this.diag.getClasse(nomClasse).retirerAttribut(cpt);
+		this.majIHM();
+	}
 
+	//Retire la méthode n°cpt de la classe, puis met à jour l'affichage
+	public void retirerMethode(String nomClasse, int cpt)
+	{
+		this.diag.getClasse(nomClasse).retirerMethode(cpt);
+		this.majIHM();
+	}
 	private EVisibilite convertirVisibilite(String valeur)
 	{
 		switch (valeur.toLowerCase())

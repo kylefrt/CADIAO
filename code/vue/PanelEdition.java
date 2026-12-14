@@ -78,8 +78,7 @@ public class PanelEdition extends JPanel implements ActionListener
 		this.cbMethodeAll .addActionListener(this);
 
 
-		this.majIhm();
-		System.out.println(lstBtnModifierAttributs.size());
+		this.majIhm(); 
 		
 	}
 
@@ -161,21 +160,31 @@ public class PanelEdition extends JPanel implements ActionListener
 		{
 			if (e.getSource() == this.lstBtnRetirerAttribut.get(cpt))
 			{
-				System.out.println("Bouton retirer attribut n°" + cpt + " cliqué");
+				int choix = JOptionPane.showConfirmDialog(this,
+									"Retirer l'attribut " + this.lstAttributs.get(cpt).getText() + " ?",
+									"Confirmation", JOptionPane.YES_NO_OPTION);
+								
+				if (choix == JOptionPane.YES_OPTION)
+					this.ctrl.retirerAttribut(this.nameClasse, cpt);
+				return;
+
 			}
 		}
 
-		for (int cpt = 0; cpt < this.lstBtnRetirerMethode.size(); cpt++)
+		for ( int cpt = 0; cpt < this.lstBtnRetirerMethode.size(); cpt++)
 		{
 			if (e.getSource() == this.lstBtnRetirerMethode.get(cpt))
 			{
-				System.out.println("Bouton retirer méthode n°" + cpt + " cliqué");
+				int choix = JOptionPane.showConfirmDialog(this,
+									"Retirer la methode " + this.lstMethodes.get(cpt).getText() + " ?",
+									"Confirmation", JOptionPane.YES_NO_OPTION);
+
+				if (choix == JOptionPane.YES_OPTION)
+					this.ctrl.retirerMethode(this.nameClasse, cpt);
+				return;
 			}
+			
 		}
-
-
-		//majAttribut();
-		//majMethode();		
 
 	}
 

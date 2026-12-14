@@ -154,6 +154,13 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 
 			if (this.lstNomMethodes.size() < this.ctrl.getToutesLesMethodes(nomClasse).size())
 				this.lstNomMethodes.add("...");
+			
+					// compartiment vide : une ligne "invisible" pour qu'il reste visible
+			if (this.lstNomAttributs.isEmpty())
+				this.lstNomAttributs.add(" ");
+
+			if (this.lstNomMethodes.isEmpty())
+				this.lstNomMethodes.add(" ");
 	
 			// Largeur du texte le plus large (titre, attributs ou méthodes)
 			//int largeurTexteMax = metriquesTitre.stringWidth(nomClasse);
@@ -168,7 +175,7 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 			double yBoite = this.ctrl.getPosY(nomClasse);
 
 			double hauteurZoneAttributs = this.compterLignes(this.lstNomAttributs) * hauteurLigne;
-			double hauteurZoneMethodes  = this.compterLignes(this.lstNomMethodes) * hauteurLigne;
+			double hauteurZoneMethodes  = this.compterLignes(this.lstNomMethodes) * hauteurLigne  ;
 
 			double largeurBoite = largeurTexteMax + 2 * MARGE;
 			double hauteurBoite = hauteurTitre + hauteurZoneAttributs + hauteurZoneMethodes + 2 * MARGE;
@@ -213,6 +220,7 @@ public class PanelAffichage extends JPanel implements AdjustmentListener
 
 			// Méthodes
 			this.dessinerListe(g, metriquesNormales, this.lstNomMethodes, xBoite, ySeparateurMethodes);
+
 		}
 
 		this.majScrollBars();

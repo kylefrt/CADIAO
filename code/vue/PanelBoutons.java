@@ -27,7 +27,7 @@ public class PanelBoutons extends JPanel implements ActionListener
 		/*------------------------------------- */
 
 		
-		this.btnReinitialiser = new JButton("réinitialiser"       );
+		this.btnReinitialiser = new JButton("Réinitialiser"       );
 		this.btnAjouterClasse = new JButton("Ajouter une classe"  );
 		this.btnAjouterLien   = new JButton("Ajouter un lien"     );
 		this.btnSupprimer     = new JButton("Supprimer une classe");

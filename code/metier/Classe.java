@@ -115,6 +115,17 @@ public class Classe
         if ( methode != null )
 			this.lstMethode.add ( methode );
     }
+	public void retirerAttribut ( int indice )
+	{
+		if ( indice >= 0 && indice < this.lstAttribut.size() )
+			this.lstAttribut.remove ( indice );
+	}
+
+	public void retirerMethode ( int indice )
+	{
+		if ( indice >= 0 && indice < this.lstMethode.size() )
+			this.lstMethode.remove ( indice );
+	}
 
 	public void setLstAttributs ( List<Attribut> lst )
 	{
