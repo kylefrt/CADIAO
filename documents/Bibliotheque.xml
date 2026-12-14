@@ -59,7 +59,7 @@
 <attribut nom="nom"                type="String"           />
 <attribut nom="prenom"             type="String"           />
 <attribut nom="telephones"         type="String"          multiplicite="0..*"  />
-<attribut nom="email"              type="int"             visibilite="public"   static="true"   />
+<attribut nom="email"              type="String"          visibilite="public"    />
 
 <methode nom="getNom"                  retour="String"         />
 <methode nom="getNbAdherents"          retour="int"           static="true"  />

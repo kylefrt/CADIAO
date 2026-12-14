@@ -1,31 +1,43 @@
-/* SAE 3.01 - Développement d'une application
-* 
-* Diagramme
-*
-* Date     : 07/12/2026
-* @author  : BASSAM YOUSSIF Youssif , FOREST Kyle , NACEF Malek , RICHARD Jenny
-*/
 package code.metier;
 
 import java.util.*;
 
+/** SAE 3.01 - Développement d'une application
+* 
+* <p>
+* Diagramme UML contenant des classes et des relations entre ces classes
+*
+* Date     : 07/12/2026
+* @author  : BASSAM YOUSSIF Youssif , FOREST Kyle , NACEF Malek , RICHARD Jenny
+* @version 1.0
+*/
+
 public class Diagramme 
 {
-	/*----------------------------*/
+	/*- - - - - - - - - - - - - - */
 	/*  Attributs de la classe    */
-	/*----------------------------*/
+	/*- - - - - - - - - - - - - - */
 
-	//Attributs de classe
-
-	//Attributs d'instance
+	/** nom du diagramme */
 	private String         nom ;
+
+	/** Liste contenant toutes les classes du diagramme */
 	private List<Classe>   lstClasses;
+
+	/** Liste contenant toutes les relations entre les classes du diagramme */
 	private List<Relation> lstRelations;
 
 
-	/*----------------------------*/
-	/*  Constructeur de la classe */
-	/*----------------------------*/
+	/*- - - - - - - - - - - - - - -*/
+	/*  Constructeur de la classe  */
+	/*- - - - - - - - - - - - - - -*/
+
+	/**
+	 * Construit un diagramme UML vide.
+	 * Un diagramme ne contient aucune classe et aucune relation par défaut.
+	 * 
+	 * @param nom  nom associé au diagramme
+	 */
 	public Diagramme ( String nom )
 	{
 		this.nom          = nom ;
@@ -34,80 +46,108 @@ public class Diagramme
 	}
 
 
-	/*----------------------------*/
-	/*  Accesseur                 */
-	/*----------------------------*/
+	/*- - - - - - - - - - - - - - */
+	/*         Accesseur          */
+	/*- - - - - - - - - - - - - - */
+
+	/** @return le nom du diagramme */
 	public String getNom    ()            { return this.nom        ;}
 	
+	/**
+	 * Recherche une classe du diagramme à partir de son nom.
+	 * 
+	 * @param nom  nom de la classe recherchée
+	 * @return la classe portant ce nom, ou {@code null} si aucune classe ne correspond
+	 */
 	public Classe getClasse ( String nom )
 	{ 
 		for ( Classe c : this.lstClasses )
-			if ( c.getNom().equals(nom) ) { return c ; }
+			if ( c.getNom().equals(nom) )
+				return c ;
 
 		return null ;
 	}
 
-	public List<Classe> getAllClasse(){return this.lstClasses       ;}
-	public int getNbClasses         (){return this.lstClasses.size();}
+	/** @return la liste de toutes les classes du diagramme */
+	public List<Classe> getAllClasse()  { return this.lstClasses        ; }
 
-	public List<Relation> getAllRelations(){return this.lstRelations;}
+	/** @return le nombre de classes présentes dans le diagramme */
+	public int getNbClasses         ()  { return this.lstClasses.size() ; }
+
+	/** @return la liste de toutes les relations du diagramme */
+	public List<Relation> getAllRelations() {  return this.lstRelations ; }
 
 
+	/*- - - - - - - - - - - - - - */
+	/*        Modificateur        */
+	/*- - - - - - - - - - - - - - */
 
-	/*----------------------------*/
-	/*  Modificateur              */
-	/*----------------------------*/
-
+	/** défini le nom du diagramme avec celui mis en paramètre 
+	 * @param nom
+	*/
 	public void setNom ( String nom )  { this.nom = nom ; }	
-	/*----------------------------*/
-	/*  Méthodes                  */
-	/*----------------------------*/
 
-	public boolean ajouterClasse ( Classe c )
+
+	/*- - - - - - - - - - - - - - */
+	/*          Méthodes          */
+	/*- - - - - - - - - - - - - - */
+
+	/**
+	 * Ajoute une classe au diagramme.
+	 * La classe n'est pas ajoutée si elle est {@code null} ou si elle est déjà présente.
+	 * 
+	 * @param c  classe à ajouter au diagramme
+	 */
+	public void ajouterClasse ( Classe c )
 	{
 		if ( c != null && !this.lstClasses.contains(c) )
-		{
 			this.lstClasses.add(c);
-			return true ;
-		}
-		
-		return false ;
 	}
 
-	public boolean supprimerClasse ( Classe c )
+	/**
+	 * Supprime une classe du diagramme.
+	 * Rien n'est supprimé si la classe est {@code null} ou absente du diagramme.
+	 * 
+	 * @param c  classe à supprimer du diagramme
+	 */
+	public void supprimerClasse ( Classe c )
 	{
 		if ( c != null && this.lstClasses.contains(c))
-		{
 			this.lstClasses.remove(c);
-			return true ;
-		}
-		
-		return false ;
 	}
 
-	public boolean ajouterRelation ( Relation r )
+	/**
+	 * Ajoute une relation au diagramme.
+	 * La relation n'est pas ajoutée si elle est {@code null} ou si elle est déjà présente.
+	 * 
+	 * @param r  relation à ajouter au diagramme
+	 */
+	public void ajouterRelation ( Relation r )
 	{
 		if ( r != null && !this.lstRelations.contains(r) )
-		{
 			this.lstRelations.add(r);
-			return true ;
-		}
-		
-		return false ;
 	}
 
-	public boolean retirerRelation ( Relation r )
+	/**
+	 * Retire une relation du diagramme.
+	 * Rien n'est retiré si la relation est {@code null} ou absente du diagramme.
+	 * 
+	 * @param r  relation à retirer du diagramme
+	 */
+	public void retirerRelation ( Relation r )
 	{
 		if ( r != null && this.lstRelations.contains(r))
-		{
 			this.lstRelations.remove(r);
-			return true ;
-		}
-		
-		return false ;
 	}
 
 
+	/**
+	 * Permet de transformer le diagramme en langage UML suivant la DTD de cadiao.
+	 * Le document généré contient l'en-tête XML, la déclaration de la DTD,
+	 * puis toutes les classes suivies de toutes les relations.
+	 * 
+	 * @return le document UML complet du diagramme en correspondance avec la DTD cadiao
+	 */
 	public String toUml()
 	{
 
@@ -131,5 +171,4 @@ public class Diagramme
 
 		return sRet + "\n\n\n </diagramme>";
 	}
-
 }

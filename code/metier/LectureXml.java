@@ -6,20 +6,38 @@ import java.util.*;
 import org.jdom2.*;
 import org.jdom2.input.SAXBuilder;
 
-/* SAE 3.01 - Développement d'une application
+/** SAE 3.01 - Développement d'une application
 * 
-* LectureXml
+* <p>
+* Lecture d'un fichier XML (suivant la DTD de cadiao) pour reconstruire un diagramme UML
 *
 * Date     : 07/12/2026
 * @author  : BASSAM YOUSSIF Youssif , FOREST Kyle , NACEF Malek , RICHARD Jenny
+* @version 1.0
 */
-
-
 
 public class LectureXml
 {
+	/*- - - - - - - - - - - - - - */
+	/*  Attributs de la classe    */
+	/*- - - - - - - - - - - - - - */
+
+	/** Diagramme qui va être construit à partir du fichier XML */
 	private Diagramme diagramme;
 
+
+	/*- - - - - - - - - - - - - - */
+	/*          Méthodes          */
+	/*- - - - - - - - - - - - - - */
+
+	/**
+	 * Charge un diagramme à partir d'un fichier XML.
+	 * Les classes sont lues en premier, puis les relations, car une relation
+	 * fait référence à des classes déjà présentes dans le diagramme.
+	 * 
+	 * @param fichier  fichier XML à lire
+	 * @return le diagramme construit, ou {@code null} si la lecture du fichier a échoué
+	 */
 	public Diagramme charger ( File fichier )
 	{
 	
@@ -56,13 +74,20 @@ public class LectureXml
 		}
 		catch (Exception e)
 		{
+			e.printStackTrace();
 			return null;
 		}
 	}
 
-	/*----------------------------*/
-	/*  Méthodes                  */
-	/*----------------------------*/
+	/**
+	 * Lit une balise {@code <classe>} et construit la classe correspondante,
+	 * avec ses attributs et ses méthodes.
+	 * Par défaut, une classe est de stéréotype CLASS, publique, non abstraite,
+	 * non masquée et positionnée en (0, 0).
+	 * 
+	 * @param elt  élément XML représentant la classe
+	 * @return la classe construite
+	 */
 	private Classe lireClasse( Element elt )
 	{
 		String nom = elt.getAttributeValue("nom");
@@ -86,10 +111,10 @@ public class LectureXml
 			abstraite = Boolean.parseBoolean(elt.getAttributeValue("abstract"));
 
 		if ( elt.getAttribute("positionX") != null )
-			posX = Integer.parseInt(elt.getAttributeValue("positionX"));
+			posX = this.convertirEntier(elt.getAttributeValue("positionX"), 0);
 
 		if ( elt.getAttribute("positionY") != null )
-			posY = Integer.parseInt(elt.getAttributeValue("positionY"));
+			posY = this.convertirEntier(elt.getAttributeValue("positionY"), 0);
 
 		if ( elt.getAttribute("masquer") != null )
 			masquer = Boolean.parseBoolean(elt.getAttributeValue("masquer"));
@@ -127,6 +152,13 @@ public class LectureXml
 	}
 	
 
+	/**
+	 * Lit une balise {@code <attribut>} et construit l'attribut correspondant.
+	 * Par défaut, un attribut est privé, non statique, non constant, non masqué et n'a pas de multiplicité.
+	 * 
+	 * @param elt  élément XML représentant l'attribut
+	 * @return l'attribut construit
+	 */
 	private Attribut lireAttribut ( Element elt )
 	{
 		String nom = elt.getAttributeValue("nom");
@@ -153,7 +185,6 @@ public class LectureXml
 		if ( elt.getAttribute("masquer") != null )
 			estMasquer = Boolean.parseBoolean(elt.getAttributeValue("masquer"));
 
-		// À adapter selon votre classe Attribut
 		Attribut a = new Attribut( type, estConstante, nom, visibilite, estStatic, estMasquer );
 		
 		if ( !multiplicite.isEmpty() )
@@ -163,6 +194,13 @@ public class LectureXml
 	}
 
 
+	/**
+	 * Lit une balise {@code <methode>} et construit la méthode correspondante, avec ses paramètres.
+	 * Par défaut, une méthode retourne "void", est publique, non abstraite, non statique et non masquée.
+	 * 
+	 * @param elt  élément XML représentant la méthode
+	 * @return la méthode construite
+	 */
 	private Methode lireMethode( Element elt)
 	{
 		String nom = elt.getAttributeValue("nom");
@@ -175,7 +213,6 @@ public class LectureXml
 		if ( elt.getAttribute("visibilite") != null )
 			visibilite = this.convertirVisibilite(elt.getAttributeValue("visibilite"));
 		
-
 		boolean estAbstraite = false;
 		if ( elt.getAttribute("abstract") != null  )
 			estAbstraite = Boolean.parseBoolean(elt.getAttributeValue("abstract"));
@@ -188,7 +225,6 @@ public class LectureXml
 		if ( elt.getAttribute("masquer") != null )
 			estMasquer = Boolean.parseBoolean(elt.getAttributeValue("masquer"));
 
-		// À adapter selon votre classe Methode
 		Methode methode = new Methode( retour, estAbstraite, nom, visibilite, estStatic, estMasquer);
 		
 		for (Element eltParam : elt.getChildren("parametre"))
@@ -202,11 +238,19 @@ public class LectureXml
 		return methode;
 	}
 
+	/**
+	 * Lit une balise {@code <relation>} et construit la relation correspondante.
+	 * Les classes de départ, d'arrivée et d'association sont recherchées par leur nom
+	 * dans le diagramme.
+	 * Les rôles et la classe d'association sont facultatifs.
+	 * 
+	 * @param elt  élément XML représentant la relation
+	 * @return la relation construite
+	 */
 	private Relation lireRelation( Element elt )
 	{
 		String roleDepart  = "";
 		String roleArrive  = "";
-		String classeAssoc = "";
 		Classe clsAssoc = null;
 		
 		ETypeRelation type = this.convertirTypeRelation(elt.getAttributeValue("type")); 
@@ -226,6 +270,9 @@ public class LectureXml
 		if ( elt.getAttribute("classeAssoc") != null )
 			clsAssoc = this.diagramme.getClasse(elt.getAttributeValue("classeAssoc"));
 
+		if (depart == null || arrive == null)
+    		return null;
+
 		Relation relation = new Relation(type, depart, arrive, multDepart, multArrive);
 		
 		
@@ -241,8 +288,17 @@ public class LectureXml
 		return relation;
 	}
 
+	/**
+	 * Convertit un texte en stéréotype, sans tenir compte de la casse.
+	 * 
+	 * @param valeur valeur lu dans le fichier XML ( "interface", "enumeration", "class" )
+	 * @return le stéréotype correspondant, ou {@code CLASS} si le texte n'est pas reconnu
+	 */
 	private EStereotype convertirStereotype(String valeur)
 	{
+		if (valeur == null)
+    		return EStereotype.CLASS;
+		
 		switch (valeur.toLowerCase())
 		{
 			case "interface":
@@ -255,8 +311,17 @@ public class LectureXml
 		}
 	}
 
+	/**
+	 * Convertit un texte en visibilité, sans tenir compte de la casse.
+	 * 
+	 * @param valeur valeur lu dans le fichier XML ( "private", "protected", "package", "public" )
+	 * @return la visibilité correspondante, ou {@code PUBLIC} si le texte n'est pas reconnu
+	 */
 	private EVisibilite convertirVisibilite(String valeur)
 	{
+		if (valeur == null)
+    		return EVisibilite.PUBLIC;
+
 		switch (valeur.toLowerCase())
 		{
 			case "private":
@@ -270,8 +335,17 @@ public class LectureXml
 		}
 	}
 
+	/**
+	 * Convertit un texte en type de relation, sans tenir compte de la casse.
+	 * 
+	 * @param valeur valeur lu dans le fichier XML ( "association", "generalisation", "implementation" )
+	 * @return le type de relation correspondant, ou {@code IMPLEMENTATION} si le texte n'est pas reconnu
+	 */
 	private ETypeRelation convertirTypeRelation(String valeur)
 	{
+		if (valeur == null)
+			return ETypeRelation.IMPLEMENTATION;
+
 		switch (valeur.toLowerCase())
 		{
 			case "association":
@@ -280,6 +354,27 @@ public class LectureXml
 				return ETypeRelation.GENERALISATION;
 			default:
 				return ETypeRelation.IMPLEMENTATION;
+		}
+	}
+
+	/**
+	 * Convertit une valeur en int si c'est possible
+	 * 
+	 * @param valeur valeur lu dans le fichier XML 
+	 * @return la conversion du int en String si possible, sinon ca return {@code 0}
+	 */
+	private int convertirEntier(String valeur, int valeurDefaut)
+	{
+		if (valeur == null)
+			return valeurDefaut;
+
+		try
+		{
+			return Integer.parseInt(valeur);
+		}
+		catch (NumberFormatException e)
+		{
+			return valeurDefaut;
 		}
 	}
 }
