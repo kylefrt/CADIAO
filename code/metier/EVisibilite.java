@@ -1,22 +1,46 @@
-/* SAE 3.01 - Développement d'une application
+package code.metier;
+
+/** SAE 3.01 - Développement d'une application
 * 
-* Visibilite
+* <p>
+* Visibilité d'une classe ou d'un membre d'une classe ( public, private, package, protected )
 *
 * Date     : 07/12/2026
 * @author  : BASSAM YOUSSIF Youssif , FOREST Kyle , NACEF Malek , RICHARD Jenny
+* @version 1.0
 */
-package code.metier;
 
 public enum EVisibilite
 {
+	/** Visibilité publique, représentée par le symbole '+' */
 	PUBLIC    ('+', "PUBLIC"),
+
+	/** Visibilité privée, représentée par le symbole '-' */
 	PRIVATE   ('-', "PRIVATE"),
+
+	/** Visibilité de paquetage, représentée par le symbole '~' */
 	PACKAGE   ('~', "PACKAGE"),
+
+	/** Visibilité protégée, représentée par le symbole '#' */
 	PROTECTED ('#', "PROTECTED");
 	
+
+
+	/** symbole UML associé à la visibilité ( +, -, ~, # ) */
 	private char   symbole;
+
+	/** nom de la visibilité */
 	private String nom;
 
+	/**
+	 * Construit une visibilité à partir de son symbole et de son nom.
+	 * Le symbole doit être '+', '-', '#' ou '~'.
+	 * Le nom doit être "PUBLIC", "PRIVATE", "PROTECTED" ou "PACKAGE".
+	 * 
+	 * @param symbole  symbole UML associé à la visibilité
+	 * @param nom      nom associé à la visibilité
+	 * @throws IllegalArgumentException si le symbole ou le nom ne correspond à aucune valeur autorisée
+	 */
 	private EVisibilite ( char symbole, String nom )
 	{
 		if ( symbole != '+' && symbole != '-' && symbole != '#' && symbole != '~')
@@ -31,6 +55,14 @@ public enum EVisibilite
 		this.nom = nom;
 	}
 
+
+	/*- - - - - - - - - - - - - - */
+	/*         Accesseur          */
+	/*- - - - - - - - - - - - - - */
+
+	/** @return le symbole UML de la visibilité ( +, -, ~, # ) */
 	public char   getSymbole() { return this.symbole ; }
+
+	/** @return le nom de la visibilité ( PUBLIC, PRIVATE, PACKAGE, PROTECTED ) */
 	public String getNom    () { return this.nom     ; }
 }
