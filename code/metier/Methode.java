@@ -121,21 +121,24 @@ public class Methode extends Membre
                 break;
         }
 
-        sRet += this.getNom() + " ( ";
+        sRet += this.getNom() + " (";
+
+        if ( this.getParametres().size() != 0 )
+            sRet += " ";
+
 
         for ( int cpt = 0; cpt < this.getParametres().size(); cpt ++)
         {
             if ( cpt > 0 )
                 sRet += ", ";
 
-            sRet += this.getParametres().get(cpt).getNom() + " : " + this.getParametres().get(cpt).getType();
+            sRet += this.getParametres().get(cpt).getNom () + " : " + this.getParametres().get(cpt).getType();
         }
 
-
-        sRet += " ) : ";
-
         if ( ! this.retour.equals("void") )
-            sRet += this.retour;
+            sRet += " ) : " +  this.retour;
+        else
+            sRet+= ")";
         
         return sRet;
     }

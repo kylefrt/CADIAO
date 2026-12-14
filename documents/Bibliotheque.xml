@@ -90,14 +90,13 @@
 
 	</classe>
 
-	<relation type="generalisation" depart="Livre" arrive="Document" multDepart="1" multArrive="1"/>
+	<relation type="generalisation" depart="Livre" arrive="Document"    multDepart="1" multArrive="1"/>
 	<relation type="implementation" depart="Livre" arrive="Empruntable" multDepart="1" multArrive="1"/>
 
 	<relation type="association" depart="Adherent" arrive="Livre" multDepart="0..*" multArrive="0..*" 
 	          roleDepart="emprunteur" roleArrive="empruntes" classeAssoc="Emprunt"/>
 
-	<relation type="association" depart="Livre" arrive="Statut"
-	          multDepart="*" multArrive="1" roleArrive="statut"/>
+	<relation type="association" depart="Livre" arrive="Statut" multDepart="*" multArrive="1" roleArrive="statut"/>
 
 
 

@@ -166,7 +166,10 @@ public class LectureXml
 	private Methode lireMethode( Element elt)
 	{
 		String nom = elt.getAttributeValue("nom");
-		String retour = elt.getAttributeValue("retour");
+		String retour = "void"; 
+		
+		if ( elt.getAttribute("retour") != null )
+			retour = elt.getAttributeValue("retour");
 
 		EVisibilite visibilite = EVisibilite.PUBLIC; 
 		if ( elt.getAttribute("visibilite") != null )

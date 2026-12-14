@@ -87,17 +87,19 @@ public class Attribut extends Membre
     public String toString()
     {
         String sRet="";
+
         switch (this.getVisibilite()) 
         {
-            case PRIVATE : sRet += "-"  ;
+            case PRIVATE : sRet += "- "  ;
                 break;
-            case PROTECTED : sRet += "#";
+            case PROTECTED : sRet += "# ";
                 break;
-            case PUBLIC : sRet += "+"  ;
+            case PUBLIC : sRet += "+ "  ;
                 break;
-            default : sRet += "~";
+            default : sRet += "~ ";
         }
-        sRet += this.getNom() + " : " + this.getType() ;  
+        
+        sRet += this.getNom () + " : " + this.getType() ;  
 
         if(this.estConstante()) 
             sRet += " {gelé} ";
