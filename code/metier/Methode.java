@@ -74,11 +74,13 @@ public class Methode extends Membre
 
     public String toUml()
     {
-        String sRet = "<methode " + String.format("%-30s", "nom=\""    + this.getNom   () + "\" ")
-                                  + String.format("%-23s", "retour=\"" + this.getRetour() + "\" " );
+        String sRet = "<methode " + String.format("%-30s", "nom=\""    + this.getNom   () + "\" ");
+
+        if ( !this.getRetour().equals("void"))
+            sRet += String.format("%-23s", "retour=\"" + this.getRetour() + "\" " );
 
         if ( this.getVisibilite() != EVisibilite.PUBLIC )
-            sRet += String.format("%-21s", "visibilite=\"" + this.getVisibilite() + "\" ").toLowerCase();
+            sRet += String.format("%-21s", "visibilite=\"" + this.getVisibilite().getNom().toLowerCase() + "\" ");
 
         if ( this.abstraite )
             sRet += String.format("%-14s", "abstract=\"" + this.estAbstraite() + "\" ");
@@ -97,12 +99,12 @@ public class Methode extends Membre
         {
             for ( Parametre p : this.getParametres() )
             {
-                sRet += "\n<parametre " + String.format("%-23s", "type=\"" + p.getType() + "\" ") 
-                                        + String.format("%-23s", "nom=\""  + p.getNom () + "\" ")
-                                        + "/>\n"; 
+                sRet += ">\n\t<parametre " + String.format("%-23s", "type=\"" + p.getType() + "\" ") 
+                                           + String.format("%-23s", "nom=\""  + p.getNom () + "\" ")
+                                           + "/>\n\n"; 
             }
 
-            sRet += "</methode>";
+            sRet += "</methode>\n";
         }
 
         return sRet;

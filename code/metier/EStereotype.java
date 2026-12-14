@@ -9,7 +9,18 @@ package code.metier;
 
 public enum EStereotype
 {
-	CLASS      ,
-	INTERFACE  ,
-	ENUMERATION;
+	CLASS       ("CLASS"      ),
+	INTERFACE   ("INTERFACE"  ),
+	ENUMERATION ("ENUMERATION");
+
+	private String nom;
+
+	private EStereotype (String nom )
+	{
+		if ( !nom.equals("CLASS") && !nom.equals("INTERFACE") && !nom.equals("ENUMERATION"))
+			throw new IllegalArgumentException();
+		
+		this.nom = nom;
+	}
+	public String getNom    () { return this.nom     ; }
 }

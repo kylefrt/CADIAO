@@ -60,17 +60,18 @@ public class Attribut extends Membre
         String sRet = "<attribut ";
 
         if ( this.estConstante() )
-            sRet += String.format("%-25s", "nom=\"" + this.getNom() + "\" ").toUpperCase();
+            sRet += String.format("%-25s", "nom=\"" + this.getNom().toUpperCase() + "\" ");
         else
-            sRet += String.format("%-25s", "nom=\"" + this.getNom() + "\" ").toLowerCase();
+            sRet += String.format("%-25s", "nom=\"" + this.getNom() + "\" ");
 
-        sRet += String.format("%-23s", "type=\"" + this.getType() + "\" ");
+        if ( !this.getType().equals("void"))
+            sRet += String.format("%-23s", "type=\"" + this.getType() + "\" ");
 
         if ( this.getMultAttribut() != null )
             sRet += String.format("%-17s", "multiplicite=\"" + this.getMultAttribut() + "\" ");
         
-        if ( this.getVisibilite() != EVisibilite.PUBLIC )
-            sRet += String.format("%-22s", "visibilite=\"" + this.getVisibilite() + "\" " ).toLowerCase();
+        if ( this.getVisibilite() != EVisibilite.PRIVATE )
+            sRet += String.format("%-22s", "visibilite=\"" + this.getVisibilite().getNom().toLowerCase() + "\" " );
 
         if ( this.estStatique() )
             sRet += String.format("%-15s", "static=\"" + this.estStatique() + "\" ");
@@ -90,13 +91,13 @@ public class Attribut extends Membre
 
         switch (this.getVisibilite()) 
         {
-            case PRIVATE : sRet += "- "  ;
+            case PRIVATE : sRet += " - "  ;
                 break;
-            case PROTECTED : sRet += "# ";
+            case PROTECTED : sRet += " # ";
                 break;
-            case PUBLIC : sRet += "+ "  ;
+            case PUBLIC : sRet += " + "  ;
                 break;
-            default : sRet += "~ ";
+            default : sRet += " ~ ";
         }
         
         sRet += this.getNom () + " : " + this.getType() ;  
