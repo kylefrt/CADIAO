@@ -61,6 +61,8 @@ public class Methode extends Membre
     public void setRetour    ( String retour     ) { this.retour    = retour    ; }
     public void setAbstraite ( boolean abstraite ) { this.abstraite = abstraite ; }
 
+    public void setParam (List<Parametre> lstParam){this.lstParametres = lstParam;}
+
 	/*----------------------------*/
 	/*  Méthodes                  */
 	/*----------------------------*/
@@ -113,11 +115,11 @@ public class Methode extends Membre
 
         switch (this.getVisibilite()) 
         {
-            case PRIVATE   : sRet += "- "  ;
+            case PRIVATE   : sRet += " - "  ;
                 break;
-            case PUBLIC    : sRet += "+ "  ;
+            case PUBLIC    : sRet += " + "  ;
                 break;
-            default        : sRet += "# "  ;
+            default        : sRet += " # "  ;
                 break;
         }
 
