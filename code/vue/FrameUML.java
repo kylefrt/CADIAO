@@ -19,6 +19,12 @@ import java.nio.file.Files;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 
+/*Exporter en pdf grace a l'imprimante virtuelle du PC*/ 
+import java.awt.print.PageFormat;
+import java.awt.print.PrinterJob;
+import javax.print.StreamPrintService;
+import javax.print.StreamPrintServiceFactory;
+import java.io.FileOutputStream;
 
 public class FrameUML extends JFrame implements ActionListener
 {
@@ -37,6 +43,8 @@ public class FrameUML extends JFrame implements ActionListener
 	// menu Fichier
 	private JMenuItem menuiFichierOuvrir;
 	private JMenuItem menuiFichierQuitter;
+	private JMenuItem menuiFichierExporterPdf;
+
 	// menu Affichage
 	private JMenuItem menuiAffichagePleinEcran;
 	private JMenuItem menuiAffichageInverserCote;
@@ -74,7 +82,7 @@ public class FrameUML extends JFrame implements ActionListener
 		this.panelZoom      = new PanelZoom( this.panelAffichage );
 
 		this.panelArboXml   = new PanelArboXml( this.ctrl );
-		
+		this.panelAffichage.setPanelZoom( this.panelZoom );
 
 		//SlitPane
 		this.splitEdition = new JSplitPane( JSplitPane.HORIZONTAL_SPLIT , this.panelEdition, this.panelAffichage);
@@ -90,8 +98,9 @@ public class FrameUML extends JFrame implements ActionListener
 		JMenu    menuAffichage = new JMenu("Affichage");
 		JMenu    menuAide      = new JMenu("Aide");
 
-		this.menuiFichierOuvrir  = new JMenuItem("Ouvrir");
-		this.menuiFichierQuitter = new JMenuItem("Quitter");
+		this.menuiFichierOuvrir      = new JMenuItem("Ouvrir");
+		this.menuiFichierQuitter     = new JMenuItem("Quitter");
+		this.menuiFichierExporterPdf = new JMenuItem("Exporter en PDF") ; 
 
 		this.menuiAffichagePleinEcran   = new JMenuItem("Plein écran");
 		this.menuiAffichageInverserCote = new JMenuItem("Inverser côté");
@@ -118,6 +127,7 @@ public class FrameUML extends JFrame implements ActionListener
 		menuFichier.add(this.menuiFichierOuvrir);
 		menuFichier.addSeparator();
 		menuFichier.add(this.menuiFichierQuitter);
+		menuFichier.add(this.menuiFichierExporterPdf); 
  
 		menuAffichage.add(this.menuiAffichagePleinEcran);
 		menuAffichage.add(this.menuiAffichageInverserCote);
@@ -155,12 +165,14 @@ public class FrameUML extends JFrame implements ActionListener
 		/*------------------------------------- */
 		this.menuiFichierOuvrir                .addActionListener(this);
 		this.menuiFichierQuitter               .addActionListener(this);
+		this.menuiFichierExporterPdf           .addActionListener(this); 
 		this.menuiAffichagePleinEcran          .addActionListener(this);
 		this.menuiAffichageInverserCote        .addActionListener(this);
 		this.menuiAffichageArboXml             .addActionListener(this);
 		this.menuiAideAfficherDTD              .addActionListener(this);
 		this.menuiAideAfficheRaccourcis        .addActionListener(this);
 		this.menuiAideAfficherManuelUtilisateur.addActionListener(this);
+
 
 		this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		this.setVisible(true);
@@ -346,6 +358,10 @@ public class FrameUML extends JFrame implements ActionListener
 				"Ctrl + M : Afficher le manuel Utilisateur   \n",
 				"Raccourcis clavier", JOptionPane.INFORMATION_MESSAGE);
 		}
+		if(e.getSource() == this.menuiFichierExporterPdf)
+		{
+			this.exporterPDF();
+		}
 	}
 
 	
@@ -360,5 +376,58 @@ public class FrameUML extends JFrame implements ActionListener
 		if ( this.panelBtn.isVisible() && !this.panelEdition.isVisible() )
 			this.afficherPanel(this.splitEdition, this.panelEdition, true);
 
+	}
+
+	/* 1. Java "imprime" le diagramme dans un fichier PostScript (.ps)
+	2. la commande Linux ps2pdf transforme ce .ps en .pdf          */
+	private void exporterPDF()
+	{
+		// Choix du fichier PDF
+		JFileChooser chooser = new JFileChooser(new File("../documents/PDF"));
+		chooser.setFileFilter(new FileNameExtensionFilter("Fichier PDF (*.pdf)", "pdf"));
+
+		if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION)
+			return;
+
+		File fichierPdf = chooser.getSelectedFile();
+		if (!fichierPdf.getName().toLowerCase().endsWith(".pdf"))
+			fichierPdf = new File(fichierPdf.getAbsolutePath() + ".pdf");
+
+		File fichierPs = new File(fichierPdf.getAbsolutePath().replaceAll("\\.pdf$", ".ps"));
+
+		try
+		{
+			// Impression dans le fichier .ps (imprimante virtuelle PostScript de Java)
+			FileOutputStream sortie = new FileOutputStream(fichierPs);
+
+			StreamPrintServiceFactory[] fabriques = PrinterJob.lookupStreamPrintServices("application/postscript");
+			StreamPrintService          service   = fabriques[0].getPrintService(sortie);
+
+			PrinterJob job = PrinterJob.getPrinterJob();
+			job.setPrintService(service);
+
+			PageFormat format = job.defaultPage();
+			format.setOrientation(PageFormat.LANDSCAPE);
+
+			job.setPrintable(this.panelAffichage, format);
+			job.print();
+			sortie.close();
+
+			// Conversion avec la commande : ps2pdf fichier.ps fichier.pdf
+			Process commande = new ProcessBuilder("ps2pdf", fichierPs.getAbsolutePath(),
+															fichierPdf.getAbsolutePath()).start();
+
+			if (commande.waitFor() != 0)
+				throw new IOException("ps2pdf a échoué");
+
+			fichierPs.delete();   // on supprime le .ps intermédiaire
+
+			JOptionPane.showMessageDialog(this, "Diagramme exporté :\n" + fichierPdf.getName());
+		}
+		catch (Exception ex)
+		{
+			JOptionPane.showMessageDialog(this, "Erreur lors de l'export PDF :\n" + ex.getMessage(),
+										"Erreur", JOptionPane.ERROR_MESSAGE);
+		}
 	}
 }

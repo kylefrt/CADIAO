@@ -332,7 +332,7 @@ public class Controleur
 	{
 		Classe c = this.diag.getClasse(nom);
 		if (c != null)
-			c.deplacer(c.getX() + dx, c.getY() + dy);
+			c.deplacer(Math.max(0, c.getX() + dx), Math.max(0, c.getY() + dy));
 	}
 
 	public int getNbRelations()
