@@ -817,11 +817,6 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 		g2.drawString(mult, (float) xTexte, (float) yTexte);
 	}
 
-	public void setNomSelection(String nom)
-	{
-		this.nomSelection = nom;
-		this.repaint();
-	}
 
 	private class GererSouris extends MouseAdapter
 	{
