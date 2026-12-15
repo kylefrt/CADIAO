@@ -81,8 +81,8 @@ public class FrameUML extends JFrame implements ActionListener
 		/*------------------------------------- */
 
 		// les panels
-		this.panelBtn       = new PanelBoutons  ( this.ctrl );
 		this.panelEdition   = new PanelEdition  ( this.ctrl );
+		this.panelBtn       = new PanelBoutons  ( this.ctrl, this.panelEdition );	
 		this.panelAffichage = new PanelAffichage( this.ctrl );
 		this.panelZoom      = new PanelZoom( this.panelAffichage );
 
@@ -201,6 +201,7 @@ public class FrameUML extends JFrame implements ActionListener
 	{
 		this.panelAffichage.repaint();
 		this.panelEdition.majIhm();
+		this.panelArboXml.majIhm();
 	}
 
 	/* met le panel d'édition à gauche ou à droite */
@@ -394,6 +395,8 @@ public class FrameUML extends JFrame implements ActionListener
 	{
 		this.panelEdition.setNomClasseSelected(name);
 		this.panelEdition.majIhm();
+
+		this.panelBtn.setNomClasseSelected(name);
 
 		//jplitbar
 		if ( this.panelBtn.isVisible() && !this.panelEdition.isVisible() )

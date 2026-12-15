@@ -20,6 +20,9 @@ import java.awt.event.ActionListener;
 
 public class PanelEdition extends JPanel implements ActionListener
 {
+	private static final String[] TAB_VISIBILITE = { "PUBLIC", "PRIVATE", "PROTECTED", "PACKAGE" };
+	private static final String[] TAB_STEREOTYPE = { "CLASS", "INTERFACE", "ENUMERATION" };
+
 	private Controleur          ctrl;
 	
 	private JButton               btnAjouterAttribut   ;
@@ -35,6 +38,10 @@ public class PanelEdition extends JPanel implements ActionListener
 	private ArrayList<JButton>    lstBtnModifierMethodes  ;
 	private JCheckBox             cbAttributAll;
 	private JCheckBox             cbMethodeAll;
+
+	private JTextField          txtNom;
+	private JComboBox<String>   cbVisibilite;
+	private JComboBox<String>   cbStereotype;
 
 	private JFrame                frameSecondaire;
 	
@@ -69,6 +76,11 @@ public class PanelEdition extends JPanel implements ActionListener
 		this.cbAttributAll = new JCheckBox( "Afficher tout", true );
 		this.cbMethodeAll  = new JCheckBox( "Afficher tout", true );
 
+
+		this.txtNom       = new JTextField(20);
+		this.cbVisibilite = new JComboBox<String>(TAB_VISIBILITE);
+		this.cbStereotype = new JComboBox<String>(TAB_STEREOTYPE);
+
 		this.frameSecondaire = null;
 		/*------------------------------------- */
 		/*     Activation des composants        */
@@ -77,6 +89,8 @@ public class PanelEdition extends JPanel implements ActionListener
 		this.cbAttributAll.addActionListener(this) ; 
 		this.cbMethodeAll .addActionListener(this);
 
+		this.cbVisibilite.addActionListener(this);
+		this.cbStereotype.addActionListener(this);
 
 		this.majIhm(); 
 		
@@ -84,7 +98,29 @@ public class PanelEdition extends JPanel implements ActionListener
 
 
 	public void actionPerformed ( ActionEvent e )
-	{
+	{	
+		if ( e.getSource() ==  this.btnAppliquer  )
+		{
+			String nom = this.txtNom.getText().trim();
+
+			if ( !this.ctrl.modifierClasse(this.nameClasse, nom, (String) this.cbVisibilite.getSelectedItem(), (String) this.cbStereotype.getSelectedItem()) )
+			{
+				JOptionPane.showMessageDialog(this, "Le nom de la classe est vide ou déjà utilisé", "Erreur", JOptionPane.ERROR_MESSAGE);
+				return;
+			}
+
+			this.nameClasse = nom;   // la classe a peut-être changé de nom
+
+			for (int cpt = 0; cpt < this.lstCheckBoxAttribut.size(); cpt++)
+				this.ctrl.setAttributMasque(this.nameClasse, cpt, !this.lstCheckBoxAttribut.get(cpt).isSelected());
+
+			for (int cpt = 0; cpt < this.lstCheckBoxMethode.size(); cpt++)
+				this.ctrl.setMethodeMasquee(this.nameClasse, cpt, !this.lstCheckBoxMethode.get(cpt).isSelected());
+
+			this.ctrl.majIHM();
+			this.ctrl.fermerPanelEdition();
+		}
+
 		if (e.getSource() == this.cbAttributAll)
 		{
 			setToutesCheckBox(this.lstCheckBoxAttribut, this.cbAttributAll.isSelected());
@@ -237,7 +273,7 @@ public class PanelEdition extends JPanel implements ActionListener
 	}
 
 
-	public void majIhm() 
+		public void majIhm() 
 	{
 		this.removeAll();
 
@@ -250,10 +286,15 @@ public class PanelEdition extends JPanel implements ActionListener
 		this.lstBtnModifierAttributs.clear();
 		this.lstBtnModifierMethodes.clear();
 
+		String[] infosClasse = null;
+
+		if (this.nameClasse != null)
+			infosClasse = this.ctrl.getInfosClasse(this.nameClasse);
+
 		
 		// Aucune classe sélectionnée
 
-		if (this.nameClasse == null) 
+		if (infosClasse == null) 
 		{
 			JLabel lblVide = new JLabel("Aucune classe sélectionnée", SwingConstants.CENTER);
 			lblVide.setFont(lblVide.getFont().deriveFont(Font.ITALIC));
@@ -273,9 +314,19 @@ public class PanelEdition extends JPanel implements ActionListener
 			this.btnAjouterMethodes = new JButton("+ Ajouter une méthode");
 			this.btnAppliquer       = new JButton("Appliquer");
 
-			// Titre : nom de la classe en gras
-			JLabel lblTitre = new JLabel(this.nameClasse);
-			lblTitre.setFont(lblTitre.getFont().deriveFont(Font.BOLD, 16f));
+			// Haut : nom, visibilité et stéréotype de la classe
+			this.txtNom      .setText(infosClasse[0]);
+			this.cbVisibilite.setSelectedItem(infosClasse[1]);
+			this.cbStereotype.setSelectedItem(infosClasse[2]);
+
+			JPanel panelClasse = new JPanel(new GridLayout(3, 2, 5, 5));
+
+			panelClasse.add(new JLabel("Nom :"       ));
+			panelClasse.add(this.txtNom);
+			panelClasse.add(new JLabel("Visibilité :"));
+			panelClasse.add(this.cbVisibilite);
+			panelClasse.add(new JLabel("Stéréotype :"));
+			panelClasse.add(this.cbStereotype);
 
 			// Bloc des attributs
 			JPanel panelListeAttributs = new JPanel();
@@ -351,9 +402,9 @@ public class PanelEdition extends JPanel implements ActionListener
 			JPanel panelBas = new JPanel(new FlowLayout(FlowLayout.CENTER));
 			panelBas.add(this.btnAppliquer);
 
-			this.add(lblTitre , BorderLayout.NORTH );
-			this.add(scroll   , BorderLayout.CENTER);
-			this.add(panelBas , BorderLayout.SOUTH );
+			this.add(panelClasse, BorderLayout.NORTH );
+			this.add(scroll     , BorderLayout.CENTER);
+			this.add(panelBas   , BorderLayout.SOUTH );
 
 			/*------------------------------------- */
 			/*     Activation des composants        */

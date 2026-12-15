@@ -69,9 +69,6 @@ public class PanelModification extends JPanel implements ActionListener, Documen
 
 		this.rbPrivate.setSelected(true);
 		
-        JPanel panelCenter = new JPanel( new GridLayout(0, 1));
-        JPanel panelGrid = new JPanel ( new GridLayout(1, 2) );
-        JPanel panelInfo = new JPanel ( new GridLayout(0, 1));
         JPanel panelBtn  = new JPanel();
         JPanel panelRadioB = new JPanel(new FlowLayout());
         JPanel panelCheckBox = new JPanel();

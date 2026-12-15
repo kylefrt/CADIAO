@@ -14,26 +14,27 @@ public class PanelBoutons extends JPanel implements ActionListener
 	private JButton       btnAjouterClasse;
 	private JButton       btnAjouterLien;
 	private JButton       btnSupprimer;
-	private Controleur ctrl         ; 
+	private String        nomClasseSelectionnee;
+	private PanelEdition  panelEdition;
+	private Controleur    ctrl         ; 
 	
-	public PanelBoutons(Controleur ctrl)
+	public PanelBoutons(Controleur ctrl, PanelEdition edition)
 	{
 		this.setLayout(new BorderLayout());
 		this.ctrl = ctrl ; 
+		this.panelEdition = edition;
 		/*------------------------------------- */
 		/*      Création des composants         */
 		/*------------------------------------- */
+		
 
+		this.nomClasseSelectionnee = null;
 		
 		this.btnReinitialiser = new JButton("Réinitialiser"       );
 		this.btnAjouterClasse = new JButton("Ajouter une classe"  );
 		this.btnAjouterLien   = new JButton("Ajouter un lien"     );
 		this.btnSupprimer     = new JButton("Supprimer une classe");
 
-
-
-
-		ButtonGroup groupe = new ButtonGroup();
 
 		//Création de sous Panel
 		JPanel panelAction = new JPanel(); //btn annulé et réinitialiser
@@ -56,6 +57,7 @@ public class PanelBoutons extends JPanel implements ActionListener
 
 		
 		this.add(panelAction, BorderLayout.WEST);
+		
 		this.add(panelCreer );
 		this.add(panelMode, BorderLayout.EAST  );
 
@@ -74,7 +76,7 @@ public class PanelBoutons extends JPanel implements ActionListener
 
 		if(e.getSource() == this.btnAjouterClasse)
 		{
-			System.out.println("Ajouter Classe");
+			this.ctrl.ajouterClasse();
 		}
 
 		if(e.getSource() == this.btnAjouterLien)
@@ -90,7 +92,31 @@ public class PanelBoutons extends JPanel implements ActionListener
 
 		if(e.getSource() == this.btnSupprimer)
 		{
-			System.out.println("Supprimer");
+			if (e.getSource() == this.btnSupprimer)
+			{
+				if (this.nomClasseSelectionnee == null)
+				{
+					JOptionPane.showMessageDialog( this, "Veuillez sélectionner une classe à supprimer.", "Aucune classe sélectionnée", JOptionPane.WARNING_MESSAGE);
+					return;
+				}
+
+				int choix = JOptionPane.showConfirmDialog( this, "Voulez-vous supprimer la classe " + this.nomClasseSelectionnee + " ?", "Confirmation", JOptionPane.YES_NO_OPTION);
+
+				if (choix == JOptionPane.YES_OPTION)
+				{
+					this.ctrl.supprimerClasse(this.nomClasseSelectionnee);
+					this.ctrl.fermerPanelEdition();
+
+					this.nomClasseSelectionnee = null;
+				}
+
+				return;
+			}
 		}
+	}
+
+	public void setNomClasseSelected ( String name )
+	{
+		this.nomClasseSelectionnee = name;
 	}
 }
