@@ -95,7 +95,11 @@ public class Methode extends Membre
     /** remplace la liste des paramètres de la méthode par celle mise en paramètre 
      * @param lstParam
     */
-    public void setParam (List<Parametre> lstParam){this.lstParametres = lstParam;}
+    public void setParam (List<Parametre> lstParam)
+    {
+        if ( lstParam != null )
+            this.lstParametres = lstParam;
+    }
 
 	/*- - - - - - - - - - - - - - */
 	/*          Méthodes          */
@@ -108,7 +112,8 @@ public class Methode extends Membre
      */
     public void ajouterParametre ( Parametre p )
     {
-        this.lstParametres.add(p);
+        if(p != null)
+            this.lstParametres.add(p);
     }
 
 
@@ -125,8 +130,9 @@ public class Methode extends Membre
     {
         String sRet = "<methode " + String.format("%-30s", "nom=\""    + this.getNom   () + "\" ");
 
-        if ( !this.getRetour().equals("void"))
-            sRet += String.format("%-23s", "retour=\"" + this.getRetour() + "\" " );
+        if(this.getRetour() != null)
+            if ( !this.getRetour().equals("void"))
+                sRet += String.format("%-23s", "retour=\"" + this.getRetour() + "\" " );
 
         if ( this.getVisibilite() != EVisibilite.PUBLIC )
             sRet += String.format("%-21s", "visibilite=\"" + this.getVisibilite().getNom().toLowerCase() + "\" ");
@@ -146,9 +152,10 @@ public class Methode extends Membre
         }
         else
         {
+            sRet += ">";
             for ( Parametre p : this.getParametres() )
             {
-                sRet += ">\n\t<parametre " + String.format("%-23s", "type=\"" + p.getType() + "\" ") 
+                sRet += "\n\t<parametre " + String.format("%-23s", "type=\"" + p.getType() + "\" ") 
                                            + String.format("%-23s", "nom=\""  + p.getNom () + "\" ")
                                            + "/>\n\n"; 
             }
@@ -183,10 +190,13 @@ public class Methode extends Membre
             sRet += this.getParametres().get(cpt).getNom () + " : " + this.getParametres().get(cpt).getType();
         }
 
-        if ( ! this.retour.equals("void") )
-            sRet += " ) : " +  this.retour;
+        if(this.getRetour() == null)
+            sRet += ")";
         else
-            sRet+= ")";
+            if ( ! this.retour.equals("void") )
+                sRet += " ) : " +  this.retour;
+            else
+                sRet+= ")";
         
         return sRet;
     }

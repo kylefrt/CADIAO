@@ -5,6 +5,8 @@ import java.util.*;
 
 import org.jdom2.*;
 import org.jdom2.input.SAXBuilder;
+import org.jdom2.input.sax.XMLReaders;
+import org.jdom2.JDOMException;
 
 /** SAE 3.01 - Développement d'une application
 * 
@@ -43,8 +45,11 @@ public class LectureXml
 	
 		try
 		{
-			SAXBuilder builder = new SAXBuilder();
+			SAXBuilder builder = new SAXBuilder(XMLReaders.DTDVALIDATING); //permet de valider la dtd
 			Document document = builder.build(fichier);
+
+			if (document.getDocType() == null) //évite d'accepter les fichier sans déclaration de dtd avec doctype
+				throw new JDOMException("Le fichier XML ne contient pas de déclaration DOCTYPE.");
 
 			Element eltDiagramme = document.getRootElement();
 			String nomDiagramme = eltDiagramme.getAttributeValue("nom");
@@ -88,7 +93,7 @@ public class LectureXml
 	 * @param elt  élément XML représentant la classe
 	 * @return la classe construite
 	 */
-	private Classe lireClasse( Element elt )
+	private Classe lireClasse( Element elt ) throws JDOMException
 	{
 		String nom = elt.getAttributeValue("nom");
 		EStereotype stereotype = EStereotype.CLASS;
@@ -201,7 +206,7 @@ public class LectureXml
 	 * @param elt  élément XML représentant la méthode
 	 * @return la méthode construite
 	 */
-	private Methode lireMethode( Element elt)
+	private Methode lireMethode( Element elt) throws JDOMException
 	{
 		String nom = elt.getAttributeValue("nom");
 		String retour = "void"; 
@@ -232,6 +237,8 @@ public class LectureXml
 			String typeParam = eltParam.getAttributeValue("type");
 			String nomParam  = eltParam.getAttributeValue("nom");
 			
+			if(typeParam == null || typeParam.trim().isEmpty() || nomParam == null || nomParam.trim().isEmpty())
+				throw new JDOMException("Balise invalide : 'nom' et 'type' sont obligatoires.");
 			methode.ajouterParametre(new Parametre(typeParam, nomParam));
 		}
 
