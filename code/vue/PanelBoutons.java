@@ -107,6 +107,11 @@ public class PanelBoutons extends JPanel implements ActionListener
             this.ctrl.reinitialiser() ; 
         }
 
+		if(e.getSource() == btnOrganiser )
+		{
+			this.ctrl.organiserAutomatiquement();
+		}
+
 
 
 		if(e.getSource() == this.btnSupprimer)

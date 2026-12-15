@@ -213,6 +213,12 @@ public class PanelModification extends JPanel implements ActionListener, Documen
 			String v = "private";
 			String m = null;
 
+			if ( !this.ctrl.estIdentifiant(nom) )
+			{
+				JOptionPane.showMessageDialog(this, "Nom d'attribut invalide : lettres, chiffres et _ seulement, sans espace.", "Erreur", JOptionPane.ERROR_MESSAGE);
+				return;
+			}
+
 			if ( this.rbPublic.isSelected())
 				v = this.rbPublic.getText();
 			
@@ -228,8 +234,18 @@ public class PanelModification extends JPanel implements ActionListener, Documen
 			if ( !this.txtMultAttribut.getText().trim().isEmpty() )
 				m = this.txtMultAttribut.getText().trim();
 
-			if ( this.clsSelectionnee != null )
-				this.ctrl.changerAttribut( this.clsSelectionnee, this.indexBtn, nom, type, m, v, estStatic, estConst );
+
+			if ( m != null && !this.estMultValide(m) )
+			{
+				JOptionPane.showMessageDialog(this, "Multiplicité invalide.\nExemples : 1, *, 0..1, 1..*");
+				return;
+			}
+
+			if ( this.clsSelectionnee != null && !this.ctrl.changerAttribut( this.clsSelectionnee, this.indexBtn, nom, type, m, v, estStatic, estConst ) )
+			{
+				JOptionPane.showMessageDialog(this, "Un attribut nommé " + nom + " existe déjà dans cette classe");
+				return;
+			}
 		
 			this.ctrl.majIHM();
 
@@ -267,6 +283,32 @@ public class PanelModification extends JPanel implements ActionListener, Documen
 	{
 		boolean b = !this.txtNom.getText().trim().isEmpty() && !this.txtType.getText().trim().isEmpty();
 		this.btnConfirmer.setEnabled( b );
+	}
+
+	// Vrai si le texte n'est fait que de chiffres ( et n'est pas vide )
+	private boolean estNombre ( String s )
+	{
+		if ( s.isEmpty() ) return false;
+
+		for ( int i = 0; i < s.length(); i++ )
+			if ( !Character.isDigit(s.charAt(i)) ) return false;
+
+		return true;
+	}
+
+	// Multiplicité valide : 1   *   0..1   1..*
+	private boolean estMultValide ( String m )
+	{
+		if ( m.equals("*") ) return true;
+
+		int pos = m.indexOf("..");
+
+		if ( pos == -1 ) return this.estNombre(m);          // juste un nombre
+
+		String debut = m.substring(0, pos);                 // avant les ..
+		String fin   = m.substring(pos + 2);                // après les ..
+
+		return this.estNombre(debut) && ( fin.equals("*") || this.estNombre(fin) );
 	}
 
 

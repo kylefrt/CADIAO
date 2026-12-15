@@ -197,6 +197,9 @@ public class Methode extends Membre
                 sRet += " ) : " +  this.retour;
             else
                 sRet+= ")";
+
+        if(this.abstraite)
+            sRet += "{abstract}";
         
         return sRet;
     }

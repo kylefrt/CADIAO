@@ -280,6 +280,8 @@ public class FrameUML extends JFrame implements ActionListener
 	public void fermerPanelEdition()
 	{
 		this.afficherPanel(this.splitEdition, this.panelEdition, false);
+		this.panelBtn.setNomClasseSelected(null);      // plus de classe à supprimer
+		this.panelAffichage.setNomSelection(null);     // plus de classe en bleu
 	}
 
 	/*------------------------------------- */
@@ -291,7 +293,7 @@ public class FrameUML extends JFrame implements ActionListener
 		/* ---------- MENU FICHIER ---------- */
 		if (e.getSource() == this.menuiFichierOuvrir)
 		{
-			JFileChooser chooser = new JFileChooser( new File("documents"));
+			JFileChooser chooser = new JFileChooser( new File("../documents"));
 			FileNameExtensionFilter filtre = new FileNameExtensionFilter("Fichier XML (*.xml)", "xml");
 
 			chooser.setFileFilter(filtre);
@@ -445,7 +447,8 @@ public class FrameUML extends JFrame implements ActionListener
 		if (!fichierPdf.getName().toLowerCase().endsWith(".pdf"))
 			fichierPdf = new File(fichierPdf.getAbsolutePath() + ".pdf");
 
-		File fichierPs = new File(fichierPdf.getAbsolutePath().replaceAll("\\.pdf$", ".ps"));
+		String chemin   = fichierPdf.getAbsolutePath();
+		File fichierPs = new File(chemin.substring(0, chemin.length() - 4) + ".ps");
 
 		try
 		{
@@ -490,6 +493,12 @@ public class FrameUML extends JFrame implements ActionListener
 
 		public void enregistrer()
 		{
+			if ( this.ctrl.getNbClasses() == 0 )
+			{
+				JOptionPane.showMessageDialog(this, "Le diagramme doit contenir au moins une classe");
+				return;
+			}
+
 			if ( this.ctrl.getFile() == null )
 			{
 				this.enregistrerSous();
@@ -507,6 +516,10 @@ public class FrameUML extends JFrame implements ActionListener
 				}
 
 				Files.writeString(this.ctrl.getFile().toPath(), s, StandardCharsets.UTF_8);
+				File dtd = new File(this.ctrl.getFile().getParentFile(), "cadiao.dtd");
+				
+				if ( !dtd.exists() )
+					Files.copy(new File("documents/cadiao.dtd").toPath(), dtd.toPath());
 			}
 			catch ( IOException e )
 			{

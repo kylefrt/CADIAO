@@ -6,7 +6,7 @@ import java.util.*;
 import org.jdom2.*;
 import org.jdom2.input.SAXBuilder;
 import org.jdom2.input.sax.XMLReaders;
-import org.jdom2.JDOMException;
+
 
 /** SAE 3.01 - Développement d'une application
 * 

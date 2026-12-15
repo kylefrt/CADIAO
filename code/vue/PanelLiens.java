@@ -24,7 +24,6 @@ public class PanelLiens extends JPanel implements ActionListener
 {
 	private static final String[] TAB_TYPE        = { "ASSOCIATION", "GENERALISATION", "IMPLEMENTATION" };
 	private static final String   AUCUNE          = "(aucune)";
-	private static final String   REGEX_MULT      = "\\*|\\d+|\\d+\\.\\.(\\d+|\\*)";   // 1, *, 0..1, 1..*
 
 	private Controleur                    ctrl;
 
@@ -183,7 +182,7 @@ public class PanelLiens extends JPanel implements ActionListener
 		this.ctrl.selectionnerClasseLiens(this.nomClasse);
 
 
-		
+
 		// Remplissage de la liste des classes sans déclencher actionPerformed
 		this.cbClasse.removeActionListener(this);
 		this.cbClasse.removeAllItems();
@@ -500,6 +499,27 @@ public class PanelLiens extends JPanel implements ActionListener
 		if ( depart == null || arrive == null )
 			return "Choisissez une classe de départ et une classe d'arrivée.";
 
+		// Doublon avec une autre carte du panel
+		for ( int autre = 0; autre < cpt; autre++ )
+		{
+			if ( this.ctrl.estMemeLien(type, depart, arrive,
+			                           (String) this.lstCbType  .get(autre).getSelectedItem(),
+			                           (String) this.lstCbDepart.get(autre).getSelectedItem(),
+			                           (String) this.lstCbArrive.get(autre).getSelectedItem()) )
+				return "Ce lien est en double avec le lien " + (autre + 1) + ".";
+		}
+
+		// Doublon avec un lien du diagramme qui n'est pas affiché ici
+		// ( on ignore les liens des cartes, déjà comparés, et ceux qui vont être retirés )
+		List<Integer> lstIgnores = new ArrayList<Integer>(this.lstIndexARetirer);
+		
+		for ( Integer index : this.lstIndex )
+			if ( index != null )
+				lstIgnores.add(index);
+
+		if ( this.ctrl.existeRelation(type, depart, arrive, lstIgnores) )
+			return "Ce lien existe déjà dans le diagramme.";
+
 		if ( !type.equals("ASSOCIATION") )
 		{
 			if ( depart.equals(arrive) )
@@ -514,8 +534,15 @@ public class PanelLiens extends JPanel implements ActionListener
 		String multDepart = this.lstTxtMultDepart.get(cpt).getText().trim();
 		String multArrive = this.lstTxtMultArrive.get(cpt).getText().trim();
 
-		if ( !multDepart.matches(REGEX_MULT) || !multArrive.matches(REGEX_MULT) )
+		if ( !this.estMultipliciteValide(multDepart) || !this.estMultipliciteValide(multArrive) )
 			return "Multiplicité invalide ( exemples : 1, *, 0..1, 1..* ).";
+
+		String roleDepart = this.lstTxtRoleDepart.get(cpt).getText().trim();
+		String roleArrive = this.lstTxtRoleArrive.get(cpt).getText().trim();
+
+		if ( ( !roleDepart.isEmpty() && !this.ctrl.estIdentifiant(roleDepart) ) ||
+		     ( !roleArrive.isEmpty() && !this.ctrl.estIdentifiant(roleArrive) ) )
+			return "Rôle invalide : lettres, chiffres et _ seulement, sans espace.";
 
 		if ( !AUCUNE.equals(assoc) && ( assoc.equals(depart) || assoc.equals(arrive) ) )
 			return "La classe d'association doit être différente des deux classes reliées.";
@@ -527,6 +554,46 @@ public class PanelLiens extends JPanel implements ActionListener
 	/*------------------------------------- */
 	/*        Petites méthodes utiles       */
 	/*------------------------------------- */
+
+		/* Multiplicité valide : *, n ( n > 0 ), n..m ( n <= m, m > 0 ) ou n..* */
+	private boolean estMultipliciteValide ( String mult )
+	{
+		if ( mult.equals("*") )
+			return true;
+
+		int pos = mult.indexOf("..");
+
+		// Une seule valeur : 1, 5, ...
+		if ( pos == -1 )
+			return this.estEntier(mult) && Integer.parseInt(mult) > 0;
+
+		String min = mult.substring(0, pos);
+		String max = mult.substring(pos + 2);
+
+		if ( !this.estEntier(min) )
+			return false;
+
+		if ( max.equals("*") )
+			return true;
+
+		if ( !this.estEntier(max) )
+			return false;
+
+		return Integer.parseInt(max) > 0 && Integer.parseInt(min) <= Integer.parseInt(max);
+	}
+
+	/* true si le texte n'a que des chiffres de 0 à 9 ( 9 au plus, pour tenir dans un int ) */
+	private boolean estEntier ( String texte )
+	{
+		if ( texte.isEmpty() || texte.length() > 9 )
+			return false;
+
+		for ( int cpt = 0; cpt < texte.length(); cpt++ )
+			if ( texte.charAt(cpt) < '0' || texte.charAt(cpt) > '9' )
+				return false;
+
+		return true;
+	}
 
 	/* Texte court d'une carte, ex : Livre -> Document */
 	private String getTexteLien ( int cpt )

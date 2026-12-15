@@ -239,7 +239,7 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
 			String     nom          = this.txtNom.getText().trim();
 			String     retour       = "void";
 			
-			if (!this.txtTypedeRetour.getText().isEmpty())
+			if (!this.txtTypedeRetour.getText().trim().isEmpty())
 				retour = this.txtTypedeRetour.getText().trim();
 
 			String     v            = "private";
@@ -264,9 +264,26 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
 				for ( int col = 0; col < 2; col ++ )
 					tab[lig][col] = this.tableParametres.getValueAt(lig, col).toString();
 
+			if ( !this.ctrl.estIdentifiant(nom) )
+			{
+				JOptionPane.showMessageDialog(this, "Nom de méthode invalide.", "Erreur", JOptionPane.ERROR_MESSAGE);
+				return;
+			}
 
-			if ( this.clsSelectionnee != null )
-				this.ctrl.changerMethode(this.clsSelectionnee, this.index, nom, retour, v, estStatique, estAbstract, tab);
+			for ( int lig = 0; lig < nbLignes; lig++ )
+			{
+				if ( !this.ctrl.estIdentifiant(tab[lig][0].trim()) )
+				{
+					JOptionPane.showMessageDialog(this, "Nom de paramètre invalide : " + tab[lig][0], "Erreur", JOptionPane.ERROR_MESSAGE);
+					return;
+				}
+			}
+
+			if ( this.clsSelectionnee != null && !this.ctrl.changerMethode(this.clsSelectionnee, this.index, nom, retour, v, estStatique, estAbstract, tab) )
+			{
+				JOptionPane.showMessageDialog(this, "Refusé : une méthode " + nom + " avec les mêmes types de paramètres existe déjà,\nou deux paramètres ont le même nom");
+				return;
+			}
 
 			this.ctrl.majIHM();
 
@@ -327,6 +344,7 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
 				String valeur = this.tableParametres.getValueAt(lig, col).toString();
 				if (lig == this.tableParametres.getEditingRow() && col == this.tableParametres.getEditingColumn())
     				valeur = this.txtCellule.getText();   // cellule en cours de saisie
+				
 				if (valeur.toString().trim().isEmpty())
 					valide = false;
 			}

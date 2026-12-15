@@ -13,11 +13,8 @@ import code.metier.ETypeRelation;
 import code.metier.Relation;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
 
 import javax.swing.JOptionPane;
 
@@ -28,13 +25,8 @@ public class Controleur
 	private Diagramme  diag   ;
 	private File       file   ;
 
-	private List<Classe>    lstClasse ;
-
-
 	public Controleur()
-	{
-
-		this.lstClasse = new ArrayList<Classe>(); 
+	{ 
 		
 		this.file      = null;
 		this.diag      = null;
@@ -66,7 +58,9 @@ public class Controleur
 	{ 
 		List<String> lstNom = new ArrayList<String>();
 
-		for( Classe classe : this.lstClasse )
+		if ( this.diag == null ) { return lstNom ;}
+
+		for( Classe classe : this.diag.getAllClasse() )
 		{
 			lstNom.add(classe.getNom());
 		}
@@ -78,7 +72,7 @@ public class Controleur
 	{ 
 		String titre = "";
 
-		for(Classe classe : this.lstClasse)
+		for(Classe classe : this.diag.getAllClasse())
 		{
 			if(classe.getNom().equals(nomClasse))
 			{
@@ -106,7 +100,7 @@ public class Controleur
 	{ 
 		List<String> lstAttributs = new ArrayList<String>();
 
-		for(Classe classe : this.lstClasse)
+		for(Classe classe : this.diag.getAllClasse())
 		{
 			if(classe.getNom().equals(nomClasse))
 			{
@@ -124,7 +118,7 @@ public class Controleur
 	{ 
 		List<String> lstMethodes = new ArrayList<String>();
 
-		for( Classe classe : lstClasse )
+		for( Classe classe : this.diag.getAllClasse() )
 		{
 			if( classe.getNom().equals(nomClasse) )
 			{
@@ -140,7 +134,7 @@ public class Controleur
 
 	public String[] getInfosAttribut ( String nomClasse, int index)
 	{
-		for ( Classe classe : this.lstClasse )
+		for ( Classe classe : this.diag.getAllClasse() )
 		{
 			if ( classe.getNom().equals(nomClasse))
 			{
@@ -162,7 +156,7 @@ public class Controleur
 
 	public String[] getInfosMethodes ( String nomClasse, int index)
 	{
-		for ( Classe classe : this.lstClasse )
+		for ( Classe classe : this.diag.getAllClasse() )
 		{
 			if ( classe.getNom().equals(nomClasse))
 			{
@@ -201,7 +195,7 @@ public class Controleur
 		Classe classe = this.diag.getClasse(nomClasse);
 		Classe autre  = this.diag.getClasse(nom);
 
-		if ( classe == null || nom.isEmpty() || ( autre != null && autre != classe ) ) { return false ;}
+		if ( classe == null || !this.estIdentifiant(nom) || ( autre != null && autre != classe ) ) { return false ;}
 
 		classe.setNom(nom);
 		classe.setVisibilite(this.convertirVisibilite(visibilite));
@@ -265,7 +259,7 @@ public class Controleur
 
 	public String[][] getParametreMethode(String nomClasse, int indexMethode)
 	{
-		for (Classe classe : this.lstClasse)
+		for (Classe classe : this.diag.getAllClasse())
 		{
 			if (classe.getNom().equals(nomClasse))
 			{
@@ -296,8 +290,13 @@ public class Controleur
 
 
 
-	public void changerAttribut ( String nomClasse, Integer index, String nom, String type, String multiplicite, String v, Boolean statique, Boolean constante )
+	public boolean changerAttribut ( String nomClasse, Integer index, String nom, String type, String multiplicite, String v, Boolean statique, Boolean constante )
 	{
+		// Refuse si un autre attribut de la classe porte déjà ce nom
+		List<Attribut> lstAttributs = this.diag.getClasse(nomClasse).getAttributs();
+		for ( int cpt = 0; cpt < lstAttributs.size(); cpt++ )
+			if ( (index == null || cpt != index) && lstAttributs.get(cpt).getNom().equals(nom) )
+				return false;
 		List<Attribut> temp = new ArrayList<Attribut>();
 			
 		for ( Classe c : this.diag.getAllClasse() )
@@ -310,6 +309,8 @@ public class Controleur
 
 				if ( multiplicite != null )
 					a.setMultiplicite(multiplicite);
+
+				if ( index != null ) { a.setMasquer(lstActuelle.get(index).estMasquer()); }
 
 				if ( index != null )
 				{
@@ -326,19 +327,46 @@ public class Controleur
 					for ( int cpt = 0; cpt < lstActuelle.size(); cpt ++)
 							temp.add( lstActuelle.get(cpt));	
 
-					temp.add(a);
+					temp.add(a); 
 				}
 						
 
 				this.diag.getClasse(nomClasse).setLstAttributs( temp );		
 			}
 		}
+		return true;
 
 	}
 
 
-	public void changerMethode ( String nomClasse, Integer index, String nom, String retour, String v, Boolean statique, Boolean abstraite, String[][] tabParam )
+	public boolean changerMethode ( String nomClasse, Integer index, String nom, String retour, String v, Boolean statique, Boolean abstraite, String[][] tabParam )
 	{
+		if ( tabParam == null ) { tabParam = new String[0][2]; }
+
+		// Refuse deux paramètres du même nom
+		for ( int i = 0; i < tabParam.length; i++ )
+			for ( int j = i + 1; j < tabParam.length; j++ )
+				if ( tabParam[i][0].equals(tabParam[j][0]) )
+					return false;
+
+		// Refuse si une autre méthode a la même signature ( même nom + mêmes types de paramètres )
+		List<Methode> lstMethodes = this.diag.getClasse(nomClasse).getMethodes();
+		for ( int cpt = 0; cpt < lstMethodes.size(); cpt++ )
+		{
+			List<Parametre> lstParamAutre = lstMethodes.get(cpt).getParametres();
+
+			if ( (index == null || cpt != index) && lstMethodes.get(cpt).getNom().equals(nom) && lstParamAutre.size() == tabParam.length )
+			{
+				boolean memesTypes = true;
+				for ( int p = 0; p < tabParam.length; p++ )
+					if ( !lstParamAutre.get(p).getType().equals(tabParam[p][1]) )
+						memesTypes = false;
+
+				if ( memesTypes )
+					return false;
+			}
+		}
+		
 		List<Methode> temp = new ArrayList<Methode>();
 			
 		for ( Classe c : this.diag.getAllClasse() )
@@ -358,7 +386,8 @@ public class Controleur
 				
 				
 				if ( lstParam != null ) { m.setParam(lstParam);}
-					
+				
+				if ( index != null ) { m.setMasquer(lstActuelle.get(index).estMasquer()); }
 
 				if ( index != null )
 				{
@@ -381,7 +410,10 @@ public class Controleur
 
 				this.diag.getClasse(nomClasse).setMethodes(temp);
 			}
+		
 		}
+		
+		return true;
 
 	}
 
@@ -390,7 +422,7 @@ public class Controleur
 	{ 
 		double posX = 0;
 
-		for(Classe classe : lstClasse)
+		for(Classe classe : this.diag.getAllClasse())
 		{
 			if(classe.getNom().equals(nomClasse))
 			{
@@ -405,7 +437,7 @@ public class Controleur
 	{ 
 		double posY = 0;
 
-		for(Classe classe : lstClasse)
+		for(Classe classe : this.diag.getAllClasse())
 		{
 			if(classe.getNom().equals(nomClasse))
 			{
@@ -585,6 +617,39 @@ public class Controleur
 		return true;
 	}
  
+	public boolean estMemeLien ( String type1, String depart1, String arrive1, String type2, String depart2, String arrive2 )
+	{
+		if ( !type1.equals(type2) )
+			return false;
+
+		if ( depart1.equals(depart2) && arrive1.equals(arrive2) )
+			return true;
+
+		return type1.equals("ASSOCIATION") && depart1.equals(arrive2) && arrive1.equals(depart2);
+	}
+
+	public boolean existeRelation ( String type, String depart, String arrive, List<Integer> lstIgnores )
+	{
+		if ( this.diag == null )
+			return false;
+
+		List<Relation> lstRelations = this.diag.getAllRelations();
+
+		for ( int cpt = 0; cpt < lstRelations.size(); cpt++ )
+		{
+			if ( lstIgnores.contains(cpt) )
+				continue;
+
+			Relation r = lstRelations.get(cpt);
+
+			if ( this.estMemeLien(type, depart, arrive, r.getType().name(), r.getDepart().getNom(), r.getArrive().getNom()) )
+				return true;
+		}
+
+		return false;
+	}
+
+
 	//Retire la relation n°index du diagramme
 	public void retirerRelation ( int index )
 	{
@@ -631,7 +696,6 @@ public class Controleur
 
 			this.file      = new File(url);   // seulement si le chargement a marché
 			this.diag      = d;
-			this.lstClasse = this.diag.getAllClasse();
 			this.ihm.majIHM();
 		}
 		catch (Exception e)
@@ -657,7 +721,7 @@ public class Controleur
 	{
 		List<String> lstAttributs = new ArrayList<String>();
 
-		for (Classe classe : this.lstClasse)
+		for (Classe classe : this.diag.getAllClasse())
 			if (classe.getNom().equals(nomClasse))
 				for (Attribut attribut : classe.getAttributs())
 					lstAttributs.add(attribut.toString());
@@ -670,7 +734,7 @@ public class Controleur
 	{
 		List<String> lstMethodes = new ArrayList<String>();
 
-		for (Classe classe : this.lstClasse)
+		for (Classe classe : this.diag.getAllClasse())
 			if (classe.getNom().equals(nomClasse))
 				for (Methode methode : classe.getMethodes())
 					lstMethodes.add(methode.toString());
@@ -717,6 +781,19 @@ public class Controleur
 	{
 		this.diag.getClasse(nomClasse).retirerMethode(cpt);
 		this.majIHM();
+	}
+
+	//true si le texte est un identifiant Java ( lettre ou _ puis lettres, chiffres, _ )
+	public boolean estIdentifiant ( String texte )
+	{
+		if ( texte == null || texte.isEmpty() || !Character.isJavaIdentifierStart(texte.charAt(0)) )
+			return false;
+
+		for ( int cpt = 1; cpt < texte.length(); cpt++ )
+			if ( !Character.isJavaIdentifierPart(texte.charAt(cpt)) )
+				return false;
+
+		return true;
 	}
 
 	private EVisibilite convertirVisibilite(String valeur)
