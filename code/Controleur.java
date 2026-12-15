@@ -357,7 +357,7 @@ public class Controleur
 				if ( tabParam != null )
 				{
 					for (int lig = 0; lig < tabParam.length; lig++)
-						lstParam.add(new Parametre(tabParam[lig][0], tabParam[lig][1]));
+						lstParam.add(new Parametre(tabParam[lig][1], tabParam[lig][0]));   // Parametre(type, nom)
 				}
 				
 				
@@ -491,27 +491,27 @@ public class Controleur
 	}
 
 	// Charge un diagramme depuis un fichier
+	// Charge un diagramme depuis un fichier
 	public void ouvrirFile(String url)
 	{
-		this.file = new File(url);
-
 		try
 		{
-			Diagramme d = new LectureXml().charger(this.file);
+			Diagramme d = new LectureXml().charger(new File(url));
 
 			if (d == null)
 			{
-				JOptionPane.showMessageDialog(this.ihm,	"Le fichier doit être un .xml", "Erreur de chargement", JOptionPane.ERROR_MESSAGE);
+				JOptionPane.showMessageDialog(this.ihm, "Impossible de lire le fichier :\nXML mal écrit ou cadiao.dtd absente du dossier", "Erreur de chargement", JOptionPane.ERROR_MESSAGE);
 				return;
 			}
 
-			this.diag = d;
+			this.file      = new File(url);   // seulement si le chargement a marché
+			this.diag      = d;
 			this.lstClasse = this.diag.getAllClasse();
 			this.ihm.majIHM();
 		}
 		catch (Exception e)
 		{
-			JOptionPane.showMessageDialog( this.ihm, "Erreur lors du chargement du fichier", "Erreur", JOptionPane.ERROR_MESSAGE );
+			JOptionPane.showMessageDialog(this.ihm, "Erreur lors du chargement du fichier", "Erreur", JOptionPane.ERROR_MESSAGE);
 		}
 	}
 

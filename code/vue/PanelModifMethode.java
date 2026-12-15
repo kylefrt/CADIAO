@@ -38,6 +38,7 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
 
 	private JTable            tableParametres;
 	private DefaultTableModel modeleParametre;
+	private JTextField        txtCellule;
 	private JButton           btnAjouterParam;
 	private JButton           btnSupprimerParam;
 
@@ -91,6 +92,8 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
 		this.modeleParametre = new DefaultTableModel(colonnes, 0);
 		this.tableParametres = new JTable( this.modeleParametre);
 		this.tableParametres.getTableHeader().setReorderingAllowed(false); //Ne pas pouvoir deplacer methodes
+		this.txtCellule = new JTextField();
+		this.tableParametres.setDefaultEditor(Object.class, new DefaultCellEditor(this.txtCellule));
 
 		this.btnAjouterParam   = new JButton("Ajouter");
 		this.btnSupprimerParam = new JButton("Supprimer");
@@ -175,7 +178,7 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
 
 		this.txtNom         .getDocument().addDocumentListener(this);
 		this.txtTypedeRetour.getDocument().addDocumentListener(this);
-
+		this.txtCellule.getDocument().addDocumentListener(this);   // vérifie à chaque touche
 
 		if ( s != null )
 		{
@@ -220,6 +223,9 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
 
 			this.cbStatic.setSelected   (false);
 			this.cbAbstract.setSelected(false);
+			// Supprime toutes les lignes du tableau des paramètres
+			while (this.modeleParametre.getRowCount() > 0)
+    			this.modeleParametre.removeRow(0);
 		}
 		
 		if ( e.getSource() == this.btnAnnuler )
@@ -319,7 +325,8 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
 			for (int col = 0; col < this.tableParametres.getColumnCount(); col++)
 			{
 				String valeur = this.tableParametres.getValueAt(lig, col).toString();
-
+				if (lig == this.tableParametres.getEditingRow() && col == this.tableParametres.getEditingColumn())
+    				valeur = this.txtCellule.getText();   // cellule en cours de saisie
 				if (valeur.toString().trim().isEmpty())
 					valide = false;
 			}

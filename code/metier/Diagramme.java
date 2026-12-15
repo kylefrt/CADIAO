@@ -121,6 +121,8 @@ public class Diagramme
 				
 				if ( r.getDepart() == c || r.getArrive() == c )
 					itRelation.remove();
+				else if ( r.getClassAssoc() == c )
+					r.setClassAssoc(null);   // la relation reste, sans classe-association
 			}
 
 			this.lstClasses.remove(c);
