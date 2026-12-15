@@ -82,7 +82,7 @@ public class FrameUML extends JFrame implements ActionListener
 
 		// les panels
 		this.panelEdition   = new PanelEdition  ( this.ctrl );
-		this.panelBtn       = new PanelBoutons  ( this.ctrl, this.panelEdition );	
+		this.panelBtn       = new PanelBoutons  ( this.ctrl );	
 		this.panelAffichage = new PanelAffichage( this.ctrl );
 		this.panelZoom      = new PanelZoom     ( this.panelAffichage );
 

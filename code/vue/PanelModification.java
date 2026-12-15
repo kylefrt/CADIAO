@@ -2,7 +2,6 @@ package code.vue;
 
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
-import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Window;
 import java.awt.event.ActionListener;
@@ -42,8 +41,7 @@ public class PanelModification extends JPanel implements ActionListener, Documen
     public PanelModification ( Controleur ctrl, String[] s)
 	{
         this.setLayout(new BorderLayout());
-        this.setSize( new Dimension( 700, 700));
-        this.setLocation( 300, 300 );
+        //this.setSize( new Dimension( 700, 700));
         
 		/*------------------------------------- */
 		/*      Création des composants         */
@@ -68,11 +66,7 @@ public class PanelModification extends JPanel implements ActionListener, Documen
 		btg.add(this.rbPackage);
 
 		this.rbPrivate.setSelected(true);
-		
-        JPanel panelBtn  = new JPanel();
-        JPanel panelRadioB = new JPanel(new FlowLayout());
-        JPanel panelCheckBox = new JPanel();
-        
+		        
 
 		this.cbConstante     = new JCheckBox("constante");
 		this.cbStatic        = new JCheckBox("static");
@@ -104,7 +98,7 @@ public class PanelModification extends JPanel implements ActionListener, Documen
         /*-------------------------------------*/
 		/*   Positionnement des composants    */
 		/*-------------------------------------*/
-		panelRadioB = new JPanel(new GridLayout(1,2));
+		JPanel panelRadioB = new JPanel(new GridLayout(1,2));
 
 		panelRadioB.add(new JLabel("Visibilité :"));
 		panelRadioB.add(this.rbPrivate);
@@ -136,14 +130,14 @@ public class PanelModification extends JPanel implements ActionListener, Documen
 
 
 		// Partie inférieure : cases à cocher
-		 panelCheckBox = new JPanel(new FlowLayout());
+		JPanel panelCheckBox = new JPanel(new FlowLayout());
 
 		panelCheckBox.add(this.cbStatic);
 		panelCheckBox.add(this.cbConstante);
 
 
 		// Boutons
-		 panelBtn = new JPanel(new FlowLayout());
+		JPanel panelBtn = new JPanel(new FlowLayout());
 
 		panelBtn.add(this.btnAnnuler);
 		panelBtn.add(this.btnEffacerTout);
@@ -177,9 +171,6 @@ public class PanelModification extends JPanel implements ActionListener, Documen
 
 		this.txtNom .getDocument().addDocumentListener(this);
 		this.txtType.getDocument().addDocumentListener(this);
-
-
-        this.setVisible(true);
 	}
 
 	public void actionPerformed ( ActionEvent e )

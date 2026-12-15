@@ -39,20 +39,11 @@ public enum EVisibilite
 	 * 
 	 * @param symbole  symbole UML associé à la visibilité
 	 * @param nom      nom associé à la visibilité
-	 * @throws IllegalArgumentException si le symbole ou le nom ne correspond à aucune valeur autorisée
 	 */
 	private EVisibilite ( char symbole, String nom )
 	{
-		if ( symbole != '+' && symbole != '-' && symbole != '#' && symbole != '~')
-			throw new IllegalArgumentException();
-
-		this.symbole = symbole;
-		
-
-		if ( !nom.equals("PUBLIC") && !nom.equals("PRIVATE") && !nom.equals("PROTECTED") && !nom.equals("PACKAGE"))
-			throw new IllegalArgumentException();
-		
-		this.nom = nom;
+		this.symbole = symbole;		
+		this.nom     = nom    ;
 	}
 
 

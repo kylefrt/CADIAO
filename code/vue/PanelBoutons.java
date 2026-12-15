@@ -15,14 +15,13 @@ public class PanelBoutons extends JPanel implements ActionListener
     private JButton       btnAjouterLien;
     private JButton       btnSupprimer;
     private String        nomClasseSelectionnee;
-    private PanelEdition  panelEdition;
+   
     private Controleur    ctrl         ; 
     
-    public PanelBoutons(Controleur ctrl, PanelEdition edition)
+    public PanelBoutons(Controleur ctrl)
     {
         this.setLayout(new BorderLayout());
-        this.ctrl = ctrl ; 
-        this.panelEdition = edition;
+        this.ctrl = ctrl ;
         /*------------------------------------- */
         /*      Création des composants         */
         /*------------------------------------- */
@@ -113,30 +112,27 @@ public class PanelBoutons extends JPanel implements ActionListener
 		}
 
 
+        if (e.getSource() == this.btnSupprimer)
+        {
+            if (this.nomClasseSelectionnee == null)
+            {
+                JOptionPane.showMessageDialog( this, "Veuillez sélectionner une classe à supprimer.", "Aucune classe sélectionnée", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
 
-		if(e.getSource() == this.btnSupprimer)
-		{
-			if (e.getSource() == this.btnSupprimer)
-			{
-				if (this.nomClasseSelectionnee == null)
-				{
-					JOptionPane.showMessageDialog( this, "Veuillez sélectionner une classe à supprimer.", "Aucune classe sélectionnée", JOptionPane.WARNING_MESSAGE);
-					return;
-				}
- 
-				int choix = JOptionPane.showConfirmDialog( this, "Voulez-vous supprimer la classe " + this.nomClasseSelectionnee + " ?", "Confirmation", JOptionPane.YES_NO_OPTION);
- 
-				if (choix == JOptionPane.YES_OPTION)
-				{
-					this.ctrl.supprimerClasse(this.nomClasseSelectionnee);
-					this.ctrl.fermerPanelEdition();
- 
-					this.nomClasseSelectionnee = null;
-				}
- 
-				return;
-			}
-		}
+            int choix = JOptionPane.showConfirmDialog( this, "Voulez-vous supprimer la classe " + this.nomClasseSelectionnee + " ?", "Confirmation", JOptionPane.YES_NO_OPTION);
+
+            if (choix == JOptionPane.YES_OPTION)
+            {
+                this.ctrl.supprimerClasse(this.nomClasseSelectionnee);
+                this.ctrl.fermerPanelEdition();
+
+                this.nomClasseSelectionnee = null;
+            }
+
+            return;
+        }
+
 	}
 
 

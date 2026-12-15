@@ -45,8 +45,7 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
     public PanelModifMethode ( Controleur ctrl, String[] s, String[][] tabParam)
 	{
         this.setLayout(new BorderLayout(15,20));
-        this.setSize( new Dimension( 700, 700));
-        this.setLocation( 300, 300 );
+        //this.setSize( new Dimension( 700, 700));
         
 		/*------------------------------------- */
 		/*      Création des composants         */

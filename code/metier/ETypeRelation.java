@@ -30,13 +30,9 @@ public enum ETypeRelation
 	 * Le nom doit être "ASSOCIATION", "GENERALISATION" ou "IMPLEMENTATION".
 	 * 
 	 * @param nom  nom associé au type de relation
-	 * @throws IllegalArgumentException si le nom ne correspond à aucun type de relation autorisé
 	 */
 	private ETypeRelation (String nom )
 	{
-		if ( !nom.equals("ASSOCIATION") && !nom.equals("GENERALISATION") && !nom.equals("IMPLEMENTATION"))
-			throw new IllegalArgumentException();
-		
 		this.nom = nom;
 	}
 

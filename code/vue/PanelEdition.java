@@ -47,8 +47,6 @@ public class PanelEdition extends JPanel implements ActionListener
 	
 	private String                nameClasse           ;
 
-	private PanelModification     panelModif;
-
 	private PanelLiens            panelLiens;
 	private boolean               modeLiens ;
 
@@ -96,10 +94,7 @@ public class PanelEdition extends JPanel implements ActionListener
 		/*------------------------------------- */
 
 		this.cbAttributAll.addActionListener(this) ; 
-		this.cbMethodeAll .addActionListener(this);
-
-		this.cbVisibilite.addActionListener(this);
-		this.cbStereotype.addActionListener(this);
+		this.cbMethodeAll .addActionListener(this) ;
 
 		this.majIhm(); 
 		
@@ -108,28 +103,6 @@ public class PanelEdition extends JPanel implements ActionListener
 
 	public void actionPerformed ( ActionEvent e )
 	{	
-		if ( e.getSource() ==  this.btnAppliquer  )
-		{
-			String nom = this.txtNom.getText().trim();
-
-			if ( !this.ctrl.modifierClasse(this.nameClasse, nom, (String) this.cbVisibilite.getSelectedItem(), (String) this.cbStereotype.getSelectedItem()) )
-			{
-				JOptionPane.showMessageDialog(this, "Le nom de la classe est vide ou déjà utilisé", "Erreur", JOptionPane.ERROR_MESSAGE);
-				return;
-			}
-
-			this.nameClasse = nom;   // la classe a peut-être changé de nom
-
-			for (int cpt = 0; cpt < this.lstCheckBoxAttribut.size(); cpt++)
-				this.ctrl.setAttributMasque(this.nameClasse, cpt, !this.lstCheckBoxAttribut.get(cpt).isSelected());
-
-			for (int cpt = 0; cpt < this.lstCheckBoxMethode.size(); cpt++)
-				this.ctrl.setMethodeMasquee(this.nameClasse, cpt, !this.lstCheckBoxMethode.get(cpt).isSelected());
-
-			this.ctrl.majIHM();
-			this.ctrl.fermerPanelEdition();
-		}
-
 		if (e.getSource() == this.cbAttributAll)
 		{
 			setToutesCheckBox(this.lstCheckBoxAttribut, this.cbAttributAll.isSelected());
@@ -200,9 +173,18 @@ public class PanelEdition extends JPanel implements ActionListener
 			this.ouvrirFenetre("Modifier méthode", panelModifMethode);
 		}
 
-		
 		if ( e.getSource() ==  this.btnAppliquer  )
 		{
+			String nom = this.txtNom.getText().trim();
+
+			if ( !this.ctrl.modifierClasse(this.nameClasse, nom, (String) this.cbVisibilite.getSelectedItem(), (String) this.cbStereotype.getSelectedItem()) )
+			{
+				JOptionPane.showMessageDialog(this, "Le nom de la classe est vide ou déjà utilisé", "Erreur", JOptionPane.ERROR_MESSAGE);
+				return;
+			}
+
+			this.nameClasse = nom;
+
 			for (int cpt = 0; cpt < this.lstCheckBoxAttribut.size(); cpt++)
 				this.ctrl.setAttributMasque(this.nameClasse, cpt, !this.lstCheckBoxAttribut.get(cpt).isSelected());
 

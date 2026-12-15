@@ -96,11 +96,7 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 
 	public void adjustmentValueChanged(AdjustmentEvent e) 
 	{
-		if (e.getSource() == this.sbHorizontale) 
-		{
-			this.repaint();
-		}
-		if (e.getSource() == this.sbVerticale) 
+		if (e.getSource() == this.sbHorizontale || e.getSource() == this.sbVerticale) 
 		{
 			this.repaint();
 		}
@@ -667,11 +663,7 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 
 	private void dessinerEmbout(Graphics2D g2, double xOrigine, double yOrigine, double xPointe, double yPointe, String type)
 	{
-		boolean estTriangle = this.typeContient(type, "HERITAGE", "GENERALISATION", "IMPLEMENTATION", "REALISATION");
-		boolean estFleche   = this.typeContient(type, "UNIDIRECTIONNEL", "DEPENDANCE", "NAVIGABLE");
-		
-		if (!estTriangle && !estFleche) 
-			return;
+		boolean estTriangle = this.typeContient(type, "HERITAGE", "GENERALISATION", "IMPLEMENTATION");
 
 		double angle  = Math.atan2(yPointe - yOrigine, xPointe - xOrigine);
 		double taille = 12;
@@ -769,10 +761,6 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 		this.dessinerLien(g2);
 
 		return Printable.PAGE_EXISTS;
-	}
-	public String getNomClasseClique()
-	{
-		return this.nomSelection;
 	}
 
 	/* Sélectionne une classe ( contour bleu ) sans passer par un clic */

@@ -35,13 +35,9 @@ public enum EStereotype
 	 * Le nom doit être "CLASS", "INTERFACE" ou "ENUMERATION".
 	 * 
 	 * @param nom  nom associé au stéréotype
-	 * @throws IllegalArgumentException si le nom ne correspond à aucun stéréotype autorisé
 	 */
-	private EStereotype (String nom )
+	private EStereotype ( String nom )
 	{
-		if ( !nom.equals("CLASS") && !nom.equals("INTERFACE") && !nom.equals("ENUMERATION"))
-			throw new IllegalArgumentException();
-		
 		this.nom = nom;
 	}
 

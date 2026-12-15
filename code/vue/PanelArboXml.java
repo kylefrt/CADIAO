@@ -59,7 +59,7 @@ public class PanelArboXml extends JPanel implements ActionListener
 		
 
 		
-		this.btnArbre = new JButton("Arborescence") ; ; 
+		this.btnArbre = new JButton("Arborescence") ;
 		this.btnXML   = new JButton("XML");
 		this.panelBtn = new JPanel(new GridLayout(1,2 , 10 , 25  )) ;
 
@@ -75,9 +75,6 @@ public class PanelArboXml extends JPanel implements ActionListener
 		this.scrollXml = new JScrollPane(this.txtXml);
 		this.scrollXml.setBorder(null);
 
-
-		
-		this.btnArbre.setEnabled(true);
 		this.btnArbre.setEnabled(false);
 
 		/*------------------------------------- */

@@ -151,7 +151,8 @@ public class Relation
 	 */
 	public void ajouterClasseAssoc( Classe c )
 	{
-		if ( this.classAssoc == null ) { this.classAssoc = c ;}
+		if ( this.classAssoc == null ) 
+			this.classAssoc = c ;
 	}
 
 
@@ -173,10 +174,6 @@ public class Relation
 		sRet += String.format("%-20s", "arrive=\"" + this.arrive.getNom() + "\" ");
 		sRet += String.format("%-20s", "multDepart=\"" + this.multiDepart + "\" ");
 		sRet += String.format("%-20s", "multArrive=\"" + this.multiArrive + "\" ");
- 
-
-		//sRet += String.format("%-20s", "multDepart=\"" + (this.multiDepart == null ? "" : this.multiDepart) + "\" ");
-		//sRet += String.format("%-20s", "multArrive=\"" + (this.multiArrive == null ? "" : this.multiArrive) + "\" ");
 
 		if ( this.roleDepart != null )
 			sRet += String.format("%-28s", "roleDepart=\"" + this.roleDepart + "\" ");
