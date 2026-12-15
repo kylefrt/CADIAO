@@ -1,4 +1,4 @@
-package code.vue;
+package code.metier;
 
 import java.util.ArrayList;
 import java.util.Collections;

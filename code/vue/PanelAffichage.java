@@ -128,81 +128,31 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 	}
 
 	/* ------------------------------------------------------------ */
-	/*                 DISPOSITION AUTOMATIQUE                      */
+	/*            TAILLES DES BOITES (disposition auto)             */
 	/* ------------------------------------------------------------ */
 
 	/**
-	 * Replace toutes les classes pour limiter les croisements de liens.
-	 * À appeler depuis un bouton (via le contrôleur).
+	 * Taille réelle de chaque boîte, dans le même ordre que ctrl.getNomClasse().
+	 * Seule la vue connaît ces tailles (elles dépendent de la police).
+	 * @return tableau [index de la classe][0 = largeur, 1 = hauteur]
 	 */
-	public void organiserAutomatiquement()
+	public double[][] getTaillesClasses()
 	{
 		List<String> lstNoms = this.ctrl.getNomClasse();
-		int          nb      = lstNoms.size();
-
-		if (nb == 0) 
-			return;
+		double[][]   tailles = new double[lstNoms.size()][2];
 
 		FontMetrics metriquesNormales = this.getFontMetrics(POLICE_NORMALE);
 		FontMetrics metriquesTitre    = this.getFontMetrics(POLICE_TITRE);
 
-		// 1) Taille réelle de chaque boîte (la même que celle utilisée pour le dessin)
-		double[] largeurs = new double[nb];
-		double[] hauteurs = new double[nb];
-
-		for (int i = 0; i < nb; i++)
+		for (int i = 0; i < lstNoms.size(); i++)
 		{
 			MesuresBoite mesures = this.mesurerBoite(lstNoms.get(i), metriquesTitre, metriquesNormales);
 
-			largeurs[i] = mesures.largeur;
-			hauteurs[i] = mesures.hauteur;
+			tailles[i][0] = mesures.largeur;
+			tailles[i][1] = mesures.hauteur;
 		}
 
-		// 2) Les liens : l'héritage impose une hiérarchie, les autres relations servent à ordonner
-		DispositionAuto disposition = new DispositionAuto(largeurs, hauteurs);
-
-		for (int i = 0; i < this.ctrl.getNbRelations(); i++)
-		{
-			int indexDepart  = lstNoms.indexOf(this.ctrl.getRelationDepart (i));
-			int indexArrivee = lstNoms.indexOf(this.ctrl.getRelationArrivee(i));
-
-			if (indexDepart == -1 || indexArrivee == -1 || indexDepart == indexArrivee) 
-				continue;
-
-			// Le triangle est dessiné côté arrivée : l'arrivée est donc le parent
-			if (this.typeContient(this.ctrl.getRelationType(i), "HERITAGE", "GENERALISATION", "IMPLEMENTATION", "REALISATION"))
-				disposition.ajouterHeritage(indexDepart, indexArrivee);
-			else
-				disposition.ajouterAssociation(indexDepart, indexArrivee);
-
-			// Une classe-association se place près des deux classes qu'elle relie
-			String nomAssociation = this.ctrl.getRelationClassAssoc(i);
-			if (nomAssociation != null)
-			{
-				int indexAssociation = lstNoms.indexOf(nomAssociation);
-
-				if (indexAssociation != -1)
-				{
-					disposition.ajouterAssociation(indexAssociation, indexDepart );
-					disposition.ajouterAssociation(indexAssociation, indexArrivee);
-				}
-			}
-		}
-
-		// 3) Calcul puis déplacement de chaque classe (le contrôleur ne sait déplacer que de façon relative)
-		double[][] positions = disposition.calculer();
-
-		for (int i = 0; i < nb; i++)
-		{
-			String nomClasse = lstNoms.get(i);
-
-			this.ctrl.deplacerClasse(nomClasse, positions[i][0] - this.ctrl.getPosX(nomClasse),
-			                                    positions[i][1] - this.ctrl.getPosY(nomClasse));
-		}
-
-		this.sbHorizontale.setValue(0);
-		this.sbVerticale  .setValue(0);
-		this.repaint();
+		return tailles;
 	}
 
 	/* ------------------------------------------------------------ */

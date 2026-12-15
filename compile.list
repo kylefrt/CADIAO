@@ -10,10 +10,10 @@
 ./code/metier/Relation.java
 ./code/metier/Diagramme.java
 ./code/metier/LectureXml.java
+./code/metier/DispositionAuto.java
 
 
 ./code/vue/PanelAffichage.java
-./code/vue/DispositionAuto.java
 ./code/vue/PanelBoutons.java
 ./code/vue/PanelEdition.java 
 ./code/vue/PanelModification.java

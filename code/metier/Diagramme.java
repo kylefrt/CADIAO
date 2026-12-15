@@ -182,4 +182,80 @@ public class Diagramme
 
 		return sRet + "\n\n\n </diagramme>";
 	}
+
+	/**
+	 * Replace toutes les classes pour limiter les croisements de liens.
+	 * @param tailles [i][0] = largeur, [i][1] = hauteur de la i-ème classe de getAllClasse()
+	 */
+	public void organiser(double[][] tailles)
+	{
+		List<Classe> lstClasses = this.getAllClasse();
+		int          nb         = lstClasses.size();
+
+		if ( nb == 0 || tailles.length != nb )
+			return;
+
+		double[] largeurs = new double[nb];
+		double[] hauteurs = new double[nb];
+
+		for ( int i = 0; i < nb; i++ )
+		{
+			largeurs[i] = tailles[i][0];
+			hauteurs[i] = tailles[i][1];
+		}
+
+		DispositionAuto disposition = new DispositionAuto(largeurs, hauteurs);
+
+		for ( Relation rel : this.getAllRelations() )
+		{
+			int indexDepart  = this.indexDe(rel.getDepart().getNom());
+			int indexArrivee = this.indexDe(rel.getArrive().getNom());
+
+			if ( indexDepart == -1 || indexArrivee == -1 || indexDepart == indexArrivee )
+				continue;
+
+			// Le triangle est dessiné côté arrivée : l'arrivée est donc le parent
+			if ( this.estHierarchie(rel.getType().name()) )
+				disposition.ajouterHeritage(indexDepart, indexArrivee);
+			else
+				disposition.ajouterAssociation(indexDepart, indexArrivee);
+
+			// Une classe-association se place près des deux classes qu'elle relie
+			if ( rel.getClassAssoc() != null )
+			{
+				int indexAssoc = this.indexDe(rel.getClassAssoc().getNom());
+
+				if ( indexAssoc != -1 )
+				{
+					disposition.ajouterAssociation(indexAssoc, indexDepart );
+					disposition.ajouterAssociation(indexAssoc, indexArrivee);
+				}
+			}
+		}
+
+		double[][] positions = disposition.calculer();
+
+		for ( int i = 0; i < nb; i++ )
+			lstClasses.get(i).deplacer(positions[i][0], positions[i][1]);
+	}
+
+	//Index d'une classe dans getAllClasse(), -1 si elle n'existe pas
+	private int indexDe(String nomClasse)
+	{
+		List<Classe> lstClasses = this.getAllClasse();
+
+		for ( int i = 0; i < lstClasses.size(); i++ )
+			if ( lstClasses.get(i).getNom().equals(nomClasse) )
+				return i;
+
+		return -1;
+	}
+
+	//Vrai si la relation impose un parent au-dessus de l'enfant
+	private boolean estHierarchie(String type)
+	{
+		String t = type.toUpperCase();
+
+		return t.contains("HERITAGE") || t.contains("GENERALISATION") || t.contains("IMPLEMENTATION") || t.contains("REALISATION");
+	}
 }
