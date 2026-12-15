@@ -93,16 +93,9 @@ public class Controleur
 	public String getTexteXml()
 	{
 		if ( this.file == null || this.diag == null )
-			return "Aucun fichier ouvert";
+				return "Aucun fichier ouvert";
 
-		try
-		{
-			return Files.readString(this.file.toPath());
-		}
-		catch ( IOException e )
-		{
-			return "Impossible de lire le fichier";
-		}
+		return this.getUml();
 	}
 
 	//Retourne la liste de tout les attributs d'une classe
@@ -454,8 +447,6 @@ public class Controleur
 		if (this.diag.getAllRelations().get(index).getClassAssoc() == null)
 			return null;
 
-		if ( this.diag.getAllRelations().get(index).getClassAssoc() == null )
-			return null;
 
 		return this.diag.getAllRelations().get(index).getClassAssoc().getNom();
 	}
@@ -616,7 +607,7 @@ public class Controleur
 			return;   // aucun fichier ouvert
 
 		this.ouvrirFile( this.file.getAbsolutePath());   // relit le fichier depuis le disque
-		this.ihm.setNomClasseSelected( null );         // vide le panel d'édition
+		this.ihm.reinitialiser();         // vide le panel d'édition
 
 	}
 

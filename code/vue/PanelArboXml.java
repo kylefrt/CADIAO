@@ -41,7 +41,7 @@ public class PanelArboXml extends JPanel implements ActionListener
 
 		this.setLayout ( new BorderLayout());
 		this.setPreferredSize( new Dimension( 280, 0 ));
-		this.setBorder( BorderFactory.createTitledBorder("Afiicher ( Arborescence / XML )"));
+		this.setBorder( BorderFactory.createTitledBorder("Afficher ( Arborescence / XML )"));
 
 		/*------------------------------------- */
 		/*      Création des composants         */
@@ -59,7 +59,7 @@ public class PanelArboXml extends JPanel implements ActionListener
 		
 
 		
-		this.btnArbre = new JButton("Arboresence") ; 
+		this.btnArbre = new JButton("Arborescence") ; ; 
 		this.btnXML   = new JButton("XML");
 		this.panelBtn = new JPanel(new GridLayout(1,2 , 10 , 25  )) ;
 
