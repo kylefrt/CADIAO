@@ -419,6 +419,16 @@ public class Controleur
 		}	
 		return posY;
 	}
+
+	//Replace automatiquement toutes les classes pour limiter les croisements de liens
+	public void organiserAutomatiquement()
+	{
+		if ( this.diag == null || this.lstClasse.isEmpty() )
+			return;
+
+		this.ihm.organiserAutomatiquement();
+	}
+
 	//Méthode pour deplacer les classe a la souris 
 	public void deplacerClasse(String nom, double dx, double dy)
 	{

@@ -13,6 +13,7 @@
 
 
 ./code/vue/PanelAffichage.java
+./code/vue/DispositionAuto.java
 ./code/vue/PanelBoutons.java
 ./code/vue/PanelEdition.java 
 ./code/vue/PanelModification.java
