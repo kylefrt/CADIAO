@@ -713,6 +713,13 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 		return this.nomSelection;
 	}
 
+	/* Sélectionne une classe ( contour bleu ) sans passer par un clic */
+	public void setNomSelection(String nom)
+	{
+		this.nomSelection = nom;
+		this.repaint();
+	}
+
 	private void dessinerMultiplicite(Graphics2D g2, double xAncre, double yAncre, double xVers, double yVers, String mult)
 	{
 		if (mult == null || mult.trim().isEmpty()) return;

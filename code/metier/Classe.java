@@ -108,7 +108,7 @@ public class Classe
 	public boolean estMasquer()          { return this.masquer     ; }
 
 	/** @return {@code true} si la classe est en vue incomplète (retourne toujours {@code true} pour le moment) */
-	public boolean estVueIncomplete()    { return true             ; }
+	//public boolean estVueIncomplete()    { return true             ; }
 
 
 	/*- - - - - - - - - - - - - - */

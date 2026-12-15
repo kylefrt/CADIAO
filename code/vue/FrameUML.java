@@ -84,7 +84,7 @@ public class FrameUML extends JFrame implements ActionListener
 		this.panelEdition   = new PanelEdition  ( this.ctrl );
 		this.panelBtn       = new PanelBoutons  ( this.ctrl, this.panelEdition );	
 		this.panelAffichage = new PanelAffichage( this.ctrl );
-		this.panelZoom      = new PanelZoom( this.panelAffichage );
+		this.panelZoom      = new PanelZoom     ( this.panelAffichage );
 
 		this.panelArboXml   = new PanelArboXml( this.ctrl );
 		this.panelAffichage.setPanelZoom( this.panelZoom );
@@ -212,8 +212,7 @@ public class FrameUML extends JFrame implements ActionListener
 	{
 		int largeurEdition = this.panelEdition.getWidth();
 
-		if ( largeurEdition == 0 )
-			largeurEdition = this.panelEdition.getPreferredSize().width;
+		if ( largeurEdition == 0 ) { largeurEdition = this.panelEdition.getPreferredSize().width ;}
 
 		this.splitEdition.setLeftComponent (null);
 		this.splitEdition.setRightComponent(null);
@@ -405,6 +404,22 @@ public class FrameUML extends JFrame implements ActionListener
 		if ( this.panelBtn.isVisible() && !this.panelEdition.isVisible() )
 			this.afficherPanel(this.splitEdition, this.panelEdition, true);
 
+	}
+
+	/* sélectionne une classe depuis le mode « liens » sans quitter ce mode */
+	public void selectionnerClasseLiens( String name )
+	{
+		this.panelAffichage.setNomSelection(name);
+		this.panelBtn.setNomClasseSelected(name);
+	}
+
+	/* vide le panel d'édition et l'ouvre en mode « liens » */
+	public void afficherEditionLiens()
+	{
+		this.panelEdition.afficherLiens();
+ 
+		if ( this.panelBtn.isVisible() && !this.panelEdition.isVisible() )
+			this.afficherPanel(this.splitEdition, this.panelEdition, true);
 	}
 
 	/* 1. Java "imprime" le diagramme dans un fichier PostScript (.ps)

@@ -76,12 +76,24 @@ public class PanelBoutons extends JPanel implements ActionListener
 
 		if(e.getSource() == this.btnAjouterClasse)
 		{
+			if ( !this.ctrl.estDiagrammeOuvert() )
+			{
+				JOptionPane.showMessageDialog( this, "Veuillez ouvrir un fichier avant d'ajouter une classe.", "Aucun diagramme ouvert", JOptionPane.WARNING_MESSAGE);
+				return;
+			}
+
 			this.ctrl.ajouterClasse();
 		}
 
 		if(e.getSource() == this.btnAjouterLien)
 		{
-			System.out.println("Ajouter Lien");
+			if ( !this.ctrl.estDiagrammeOuvert() )
+			{
+				JOptionPane.showMessageDialog( this, "Veuillez ouvrir un fichier avant d'ajouter une classe.", "Aucun diagramme ouvert", JOptionPane.WARNING_MESSAGE);
+				return;
+			}
+			
+			this.ctrl.afficherEditionLiens();
 		}
 
 
@@ -89,6 +101,7 @@ public class PanelBoutons extends JPanel implements ActionListener
 		{
 			this.ctrl.reinitialiser() ; 
 		}
+
 
 		if(e.getSource() == this.btnSupprimer)
 		{
@@ -99,17 +112,17 @@ public class PanelBoutons extends JPanel implements ActionListener
 					JOptionPane.showMessageDialog( this, "Veuillez sélectionner une classe à supprimer.", "Aucune classe sélectionnée", JOptionPane.WARNING_MESSAGE);
 					return;
 				}
-
+ 
 				int choix = JOptionPane.showConfirmDialog( this, "Voulez-vous supprimer la classe " + this.nomClasseSelectionnee + " ?", "Confirmation", JOptionPane.YES_NO_OPTION);
-
+ 
 				if (choix == JOptionPane.YES_OPTION)
 				{
 					this.ctrl.supprimerClasse(this.nomClasseSelectionnee);
 					this.ctrl.fermerPanelEdition();
-
+ 
 					this.nomClasseSelectionnee = null;
 				}
-
+ 
 				return;
 			}
 		}

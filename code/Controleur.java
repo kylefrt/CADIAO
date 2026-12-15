@@ -9,6 +9,8 @@ import code.metier.Classe;
 import code.metier.LectureXml;
 import code.metier.Parametre;
 import code.metier.EStereotype;
+import code.metier.ETypeRelation;
+import code.metier.Relation;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -25,6 +27,7 @@ public class Controleur
 	private FrameUML   ihm    ;
 	private Diagramme  diag   ;
 	private File       file   ;
+
 	private List<Classe>    lstClasse ;
 
 
@@ -63,7 +66,7 @@ public class Controleur
 	{ 
 		List<String> lstNom = new ArrayList<String>();
 
-		for(Classe classe : this.lstClasse)
+		for( Classe classe : this.lstClasse )
 		{
 			lstNom.add(classe.getNom());
 		}
@@ -115,8 +118,7 @@ public class Controleur
 			if(classe.getNom().equals(nomClasse))
 			{
 				for(Attribut attribut : classe.getAttributs())
-					if (!attribut.estMasquer())
-						lstAttributs.add(attribut.toString());
+					if ( !attribut.estMasquer() ) { lstAttributs.add(attribut.toString()) ;}
 			}
 				
 		}
@@ -129,13 +131,12 @@ public class Controleur
 	{ 
 		List<String> lstMethodes = new ArrayList<String>();
 
-		for(Classe classe : lstClasse)
+		for( Classe classe : lstClasse )
 		{
-			if(classe.getNom().equals(nomClasse))
+			if( classe.getNom().equals(nomClasse) )
 			{
-				for(Methode methode : classe.getMethodes())
-					if (!methode.estMasquer())
-						lstMethodes.add(methode.toString());
+				for( Methode methode : classe.getMethodes() )
+					if (!methode.estMasquer()) { lstMethodes.add(methode.toString()) ;}
 			}
 				
 		}
@@ -207,8 +208,7 @@ public class Controleur
 		Classe classe = this.diag.getClasse(nomClasse);
 		Classe autre  = this.diag.getClasse(nom);
 
-		if ( classe == null || nom.isEmpty() || ( autre != null && autre != classe ) )
-			return false;
+		if ( classe == null || nom.isEmpty() || ( autre != null && autre != classe ) ) { return false ;}
 
 		classe.setNom(nom);
 		classe.setVisibilite(this.convertirVisibilite(visibilite));
@@ -220,11 +220,7 @@ public class Controleur
 	//Crée une nouvelle classe et l'ouvre dans le panel d'édition
 	public void ajouterClasse()
 	{
-		if ( this.diag == null )
-		{
-			this.diag      = new Diagramme("Nouveau diagramme");
-			this.lstClasse = this.diag.getAllClasse();
-		}
+		if ( this.diag == null ) { return;} 
 
 		String nom = "NouvelleClasse";
 		int    cpt = 2;
@@ -360,8 +356,7 @@ public class Controleur
 				}
 				
 				
-				if ( lstParam != null )
-					m.setParam(lstParam);
+				if ( lstParam != null ) { m.setParam(lstParam);}
 					
 
 				if ( index != null )
@@ -423,20 +418,20 @@ public class Controleur
 	public void deplacerClasse(String nom, double dx, double dy)
 	{
 		Classe c = this.diag.getClasse(nom);
-		if (c != null)
-			c.deplacer(Math.max(0, c.getX() + dx), Math.max(0, c.getY() + dy));
+
+		if (c != null) { c.deplacer(Math.max(0, c.getX() + dx), Math.max(0, c.getY() + dy));}
 	}
 
 	public int getNbRelations()
 	{
-		if ( this.diag == null ) return 0;
+		if ( this.diag == null ) { return 0 ;}
+
 		return this.diag.getAllRelations().size();
 	}
 
 	public String getRelationDepart(int index)
 	{
-		if ( this.diag == null )
-			return "";
+		if ( this.diag == null ) { return "";}
 
 		return this.diag.getAllRelations().get(index).getDepart().getNom();
 	}
@@ -483,6 +478,136 @@ public class Controleur
 		
 		return this.diag.getAllRelations().get(index).getMultArrive();
 	}
+
+	/*------------------------------------- */
+	/*        Édition des liens             */
+	/*------------------------------------- */
+ 
+	//Retourne les index ( dans le diagramme ) des relations où la classe est au départ ou à l'arrivée
+	public List<Integer> getIndexRelations ( String nomClasse )
+	{
+		List<Integer> lstIndex = new ArrayList<Integer>();
+ 
+		if ( this.diag == null )
+			return lstIndex;
+ 
+		List<Relation> lstRelations = this.diag.getAllRelations();
+ 
+		for ( int cpt = 0; cpt < lstRelations.size(); cpt++ )
+		{
+			Relation r = lstRelations.get(cpt);
+ 
+			if ( r.getDepart().getNom().equals(nomClasse) || r.getArrive().getNom().equals(nomClasse) )
+				lstIndex.add(cpt);
+		}
+ 
+		return lstIndex;
+	}
+ 
+	//Retourne { type, départ, arrivée, multDépart, multArrivée, rôleDépart, rôleArrivée, classeAssoc }
+	//Les rôles et la classe d'association valent null s'ils n'existent pas
+	public String[] getInfosRelation ( int index )
+	{
+		if ( this.diag == null || index < 0 || index >= this.diag.getAllRelations().size() )
+			return null;
+ 
+		Relation r = this.diag.getAllRelations().get(index);
+ 
+		return new String[] {	r.getType().name(),
+								r.getDepart().getNom(),
+								r.getArrive().getNom(),
+								r.getMultDepart(),
+								r.getMultArrive(),
+								r.getRoleDepart(),
+								r.getRoleArrive(),
+								r.getClassAssoc() == null ? null : r.getClassAssoc().getNom()
+							};
+	}
+ 
+	//Crée une relation ( index == null ) ou modifie la relation n°index
+	//Retourne false si les classes n'existent pas ou si les multiplicités sont vides
+	public boolean changerRelation ( Integer index, String type, String depart, String arrive, String multDepart, String multArrive,
+	                                 String roleDepart, String roleArrive, String classeAssoc )
+	{
+		if ( this.diag == null )
+			return false;
+ 
+		Classe        clsDepart = this.diag.getClasse(depart);
+		Classe        clsArrive = this.diag.getClasse(arrive);
+		Classe        clsAssoc  = null;
+		ETypeRelation typeRel   = ETypeRelation.valueOf(type);
+ 
+		if ( clsDepart == null || clsArrive == null )
+			return false;
+ 
+		// Seule une association a des multiplicités, des rôles et une classe d'association
+		if ( typeRel != ETypeRelation.ASSOCIATION )
+		{
+			multDepart  = "1";
+			multArrive  = "1";
+			roleDepart  = null;
+			roleArrive  = null;
+			classeAssoc = null;
+		}
+ 
+		if ( multDepart == null || multDepart.isEmpty() || multArrive == null || multArrive.isEmpty() )
+			return false;
+ 
+		if ( classeAssoc != null )
+		{
+			clsAssoc = this.diag.getClasse(classeAssoc);
+ 
+			if ( clsAssoc == null || clsAssoc == clsDepart || clsAssoc == clsArrive )
+				return false;
+		}
+ 
+		Relation r;
+ 
+		if ( index == null )
+		{
+			r = new Relation(typeRel, clsDepart, clsArrive, multDepart, multArrive);
+			this.diag.ajouterRelation(r);
+		}
+		else
+		{
+			r = this.diag.getAllRelations().get(index);
+			r.setType       (typeRel   );
+			r.setDepart     (clsDepart );
+			r.setArrive     (clsArrive );
+			r.setMultiDepart(multDepart);
+			r.setMultiArrive(multArrive);
+		}
+ 
+		r.setRoleDepart(roleDepart);
+		r.setRoleArrive(roleArrive);
+		r.setClassAssoc(clsAssoc  );
+ 
+		return true;
+	}
+ 
+	//Retire la relation n°index du diagramme
+	public void retirerRelation ( int index )
+	{
+		if ( this.diag == null || index < 0 || index >= this.diag.getAllRelations().size() )
+			return;
+ 
+		this.diag.retirerRelation(this.diag.getAllRelations().get(index));
+	}
+ 
+	//Ouvre le panel d'édition en mode « liens »
+	public void afficherEditionLiens ()
+	{
+		this.ihm.afficherEditionLiens();
+	}
+
+	//Sélectionne une classe dans le diagramme sans quitter le mode « liens »
+	public void selectionnerClasseLiens ( String nomClasse )
+	{
+		this.ihm.selectionnerClasseLiens(nomClasse);
+	}
+
+	public boolean estDiagrammeOuvert() { return this.diag != null; }
+
 
 	// Mémorise simplement le fichier
 	public void definirFile(String url)
@@ -593,6 +718,7 @@ public class Controleur
 		this.diag.getClasse(nomClasse).retirerMethode(cpt);
 		this.majIHM();
 	}
+
 	private EVisibilite convertirVisibilite(String valeur)
 	{
 		switch (valeur.toLowerCase())

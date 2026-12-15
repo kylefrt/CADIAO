@@ -39,15 +39,18 @@ public class PanelEdition extends JPanel implements ActionListener
 	private JCheckBox             cbAttributAll;
 	private JCheckBox             cbMethodeAll;
 
-	private JTextField          txtNom;
-	private JComboBox<String>   cbVisibilite;
-	private JComboBox<String>   cbStereotype;
+	private JTextField            txtNom;
+	private JComboBox<String>     cbVisibilite;
+	private JComboBox<String>     cbStereotype;
 
 	private JFrame                frameSecondaire;
 	
 	private String                nameClasse           ;
 
 	private PanelModification     panelModif;
+
+	private PanelLiens            panelLiens;
+	private boolean               modeLiens ;
 
 
 	public PanelEdition( Controleur ctrl)
@@ -64,17 +67,20 @@ public class PanelEdition extends JPanel implements ActionListener
 		/*      Création des composants         */
 		/*------------------------------------- */
 
-		this.lstBtnRetirerAttribut = new ArrayList<JButton>()  ;
-		this.lstBtnRetirerMethode = new ArrayList<JButton>()   ;
-		this.lstAttributs = new ArrayList<JLabel>()            ;
-		this.lstMethodes = new ArrayList<JLabel>()             ;
-		this.lstCheckBoxAttribut = new ArrayList<JCheckBox>() ;
-		this.lstCheckBoxMethode = new ArrayList<JCheckBox>()   ; 
-		this.lstBtnModifierAttributs = new ArrayList<JButton>();
-		this.lstBtnModifierMethodes = new ArrayList<JButton>();
+		this.lstBtnRetirerAttribut = new ArrayList<JButton>() ;
+		this.lstBtnRetirerMethode  = new ArrayList<JButton>() ;
 
-		this.cbAttributAll = new JCheckBox( "Afficher tout", true );
-		this.cbMethodeAll  = new JCheckBox( "Afficher tout", true );
+		this.lstAttributs = new ArrayList<JLabel>() ;
+		this.lstMethodes  = new ArrayList<JLabel>() ;
+
+		this.lstCheckBoxAttribut = new ArrayList<JCheckBox>() ;
+		this.lstCheckBoxMethode  = new ArrayList<JCheckBox>() ; 
+
+		this.lstBtnModifierAttributs = new ArrayList<JButton>() ;
+		this.lstBtnModifierMethodes  = new ArrayList<JButton>() ;
+
+		this.cbAttributAll = new JCheckBox( "Afficher tout", true ) ;
+		this.cbMethodeAll  = new JCheckBox( "Afficher tout", true ) ;
 
 
 		this.txtNom       = new JTextField(20);
@@ -82,6 +88,9 @@ public class PanelEdition extends JPanel implements ActionListener
 		this.cbStereotype = new JComboBox<String>(TAB_STEREOTYPE);
 
 		this.frameSecondaire = null;
+
+		this.panelLiens = new PanelLiens(this.ctrl);
+		this.modeLiens  = false;
 		/*------------------------------------- */
 		/*     Activation des composants        */
 		/*------------------------------------- */
@@ -269,22 +278,47 @@ public class PanelEdition extends JPanel implements ActionListener
 	public void setNomClasseSelected ( String name )
 	{
 		this.nameClasse = name;
+		this.modeLiens  = false;
 		this.majIhm();
 	}
 
 
-		public void majIhm() 
+	/* Vide le panel et affiche l'édition des liens ( sur la classe sélectionnée s'il y en a une ) */
+	public void afficherLiens()
+	{
+		this.modeLiens = true;
+		this.panelLiens.setNomClasse(this.nameClasse);
+		this.majIhm();
+	}
+
+	public void majIhm() 
 	{
 		this.removeAll();
 
+
 		this.lstBtnRetirerAttribut.clear();
-		this.lstBtnRetirerMethode.clear();
+		this.lstBtnRetirerMethode .clear();
+
 		this.lstAttributs.clear();
-		this.lstMethodes.clear();
+		this.lstMethodes .clear();
+
 		this.lstCheckBoxAttribut.clear();
-		this.lstCheckBoxMethode.clear();
+		this.lstCheckBoxMethode .clear();
+
 		this.lstBtnModifierAttributs.clear();
-		this.lstBtnModifierMethodes.clear();
+		this.lstBtnModifierMethodes .clear();
+
+
+		if ( this.modeLiens )
+		{
+			this.panelLiens.majIhm();
+			this.add(this.panelLiens, BorderLayout.CENTER);
+ 
+			this.revalidate();
+			this.repaint();
+			return;
+		}
+
 
 		String[] infosClasse = null;
 
@@ -420,7 +454,7 @@ public class PanelEdition extends JPanel implements ActionListener
 	}
 
 
-	private void ouvrirFenetre(String titre, JPanel contenu)
+	private void ouvrirFenetre( String titre , JPanel contenu)
 	{
 		if (this.frameSecondaire == null)
 		{
