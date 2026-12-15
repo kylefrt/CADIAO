@@ -104,10 +104,10 @@ public class FrameUML extends JFrame implements ActionListener
 		JMenu    menuAide      = new JMenu("Aide");
 
 		this.menuiFichierOuvrir      = new JMenuItem("Ouvrir");
-    this.menuiFichierEnregistrer     = new JMenuItem("Enregistrer");
+    	this.menuiFichierEnregistrer     = new JMenuItem("Enregistrer");
 		this.menuiFichierEnregistrerSous = new JMenuItem("Enregistrer Sous");
-		this.menuiFichierQuitter     = new JMenuItem("Quitter");
 		this.menuiFichierExporterPdf = new JMenuItem("Exporter en PDF") ; 
+		this.menuiFichierQuitter     = new JMenuItem("Quitter");
 		this.menuiAffichagePleinEcran   = new JMenuItem("Plein écran");
 		this.menuiAffichageInverserCote = new JMenuItem("Inverser côté");
 		this.menuiAffichageArboXml      = new JMenuItem("Arbo / Xml");
@@ -135,8 +135,10 @@ public class FrameUML extends JFrame implements ActionListener
 		menuFichier.add(this.menuiFichierEnregistrer);
 		menuFichier.add(this.menuiFichierEnregistrerSous);
 		menuFichier.addSeparator();
-		menuFichier.add(this.menuiFichierQuitter);
 		menuFichier.add(this.menuiFichierExporterPdf); 
+		menuFichier.addSeparator();
+		menuFichier.add(this.menuiFichierQuitter);
+
  
 		menuAffichage.add(this.menuiAffichagePleinEcran);
 		menuAffichage.add(this.menuiAffichageInverserCote);
@@ -160,6 +162,7 @@ public class FrameUML extends JFrame implements ActionListener
 		this.menuiFichierOuvrir                .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK                             ));
 		this.menuiFichierEnregistrer           .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK                             ));
 		this.menuiFichierEnregistrerSous       .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK));
+		this.menuiFichierExporterPdf	       .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_X, InputEvent.CTRL_DOWN_MASK 							));
 		this.menuiFichierQuitter               .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK                             ));
 		this.menuiAffichagePleinEcran          .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_P, InputEvent.CTRL_DOWN_MASK                             ));
 		this.menuiAffichageInverserCote        .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_I, InputEvent.CTRL_DOWN_MASK                             ));
