@@ -258,6 +258,14 @@ public class Controleur
 		}
 	}
 
+	public void organiserAutomatiquement()
+	{
+		if ( this.diag == null )
+			return;
+
+		this.diag.organiser(this.ihm.getTaillesClasses());
+		this.majIHM();
+	}
 
 	public String[][] getParametreMethode(String nomClasse, int indexMethode)
 	{
@@ -412,6 +420,7 @@ public class Controleur
 		}	
 		return posY;
 	}
+
 	//Méthode pour deplacer les classe a la souris 
 	public void deplacerClasse(String nom, double dx, double dy)
 	{

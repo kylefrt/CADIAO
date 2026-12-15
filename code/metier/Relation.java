@@ -54,6 +54,7 @@ public class Relation
 	 * @param multDepart    Multiplicité du côté de la classe de départ
 	 * @param multArrive    Multiplicité du côté de la classe d'arrivée
 	 */
+	
 	public Relation ( ETypeRelation type, Classe classeDepart, Classe classeArrive, String multDepart, String multArrive )
 	{
 		this.type        = type;

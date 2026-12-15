@@ -127,66 +127,121 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 		g2d.dispose();
 	}
 
+	/* ------------------------------------------------------------ */
+	/*            TAILLES DES BOITES (disposition auto)             */
+	/* ------------------------------------------------------------ */
+
+	/**
+	 * Taille réelle de chaque boîte, dans le même ordre que ctrl.getNomClasse().
+	 * Seule la vue connaît ces tailles (elles dépendent de la police).
+	 * @return tableau [index de la classe][0 = largeur, 1 = hauteur]
+	 */
+	public double[][] getTaillesClasses()
+	{
+		List<String> lstNoms = this.ctrl.getNomClasse();
+		double[][]   tailles = new double[lstNoms.size()][2];
+
+		FontMetrics metriquesNormales = this.getFontMetrics(POLICE_NORMALE);
+		FontMetrics metriquesTitre    = this.getFontMetrics(POLICE_TITRE);
+
+		for (int i = 0; i < lstNoms.size(); i++)
+		{
+			MesuresBoite mesures = this.mesurerBoite(lstNoms.get(i), metriquesTitre, metriquesNormales);
+
+			tailles[i][0] = mesures.largeur;
+			tailles[i][1] = mesures.hauteur;
+		}
+
+		return tailles;
+	}
+
+	/* ------------------------------------------------------------ */
+	/*                     DESSIN DES CLASSES                       */
+	/* ------------------------------------------------------------ */
+
+	/** Tout ce qui est nécessaire pour dessiner une boîte, calculé au même endroit pour le dessin et pour la disposition. */
+	private static class MesuresBoite
+	{
+		String[]     lignesTitre      ;
+		List<String> attributs        ;
+		List<String> methodes         ;
+		double       hauteurTitre     ;
+		double       hauteurAttributs ;
+		double       hauteurMethodes  ;
+		double       largeur          ;
+		double       hauteur          ;
+	}
+
+	private MesuresBoite mesurerBoite(String nomClasse, FontMetrics metriquesTitre, FontMetrics metriquesNormales)
+	{
+		MesuresBoite mesures = new MesuresBoite();
+
+		String titre = this.ctrl.getTitreClasse(nomClasse);
+		mesures.lignesTitre  = titre.split("\n", -1);
+		mesures.hauteurTitre = mesures.lignesTitre.length * metriquesTitre.getHeight();
+
+		// Copies : on ne modifie pas les listes du contrôleur en ajoutant "..." ou " "
+		mesures.attributs = new ArrayList<String>(this.ctrl.getNomAttribut(nomClasse));
+		mesures.methodes  = new ArrayList<String>(this.ctrl.getNomMethode (nomClasse));
+
+		// Trois petits points si un membre n'est pas affiché
+		if (mesures.attributs.size() < this.ctrl.getTousLesAttributs(nomClasse).size())
+			mesures.attributs.add("...");
+
+		if (mesures.methodes.size() < this.ctrl.getToutesLesMethodes(nomClasse).size())
+			mesures.methodes.add("...");
+
+		// Compartiment vide : une ligne "invisible" pour qu'il reste visible
+		if (mesures.attributs.isEmpty())
+			mesures.attributs.add(" ");
+
+		if (mesures.methodes.isEmpty())
+			mesures.methodes.add(" ");
+
+		// Largeur du texte le plus large (titre, attributs ou méthodes)
+		int largeurTexteMax = this.largeurMaxLigne(metriquesTitre, titre);
+
+		for (String attribut : mesures.attributs)
+			largeurTexteMax = Math.max(largeurTexteMax, this.largeurMaxLigne(metriquesNormales, attribut));
+
+		for (String methode : mesures.methodes)
+			largeurTexteMax = Math.max(largeurTexteMax, this.largeurMaxLigne(metriquesNormales, methode));
+
+		int hauteurLigne = metriquesNormales.getHeight();
+
+		mesures.hauteurAttributs = this.compterLignes(mesures.attributs) * hauteurLigne;
+		mesures.hauteurMethodes  = this.compterLignes(mesures.methodes ) * hauteurLigne;
+
+		mesures.largeur = largeurTexteMax + 2 * MARGE;
+		mesures.hauteur = mesures.hauteurTitre + mesures.hauteurAttributs + mesures.hauteurMethodes + 2 * MARGE;
+
+		return mesures;
+	}
+
 	public void dessinerRectangle(Graphics2D g)
 	{
 		this.lstBoites.clear();
 
 		FontMetrics metriquesNormales = g.getFontMetrics(POLICE_NORMALE);
 		FontMetrics metriquesTitre    = g.getFontMetrics(POLICE_TITRE);
-		int hauteurLigne = metriquesNormales.getHeight();
 
 		this.lstNomClasse = this.ctrl.getNomClasse();
 
 		for (String nomClasse : this.lstNomClasse)
 		{
-			String titre = this.ctrl.getTitreClasse(nomClasse);
-			String[] lignesTitre = titre.split("\n", -1);
-			int hauteurTitre = lignesTitre.length * metriquesTitre.getHeight();
+			MesuresBoite mesures = this.mesurerBoite(nomClasse, metriquesTitre, metriquesNormales);
 
-			this.lstNomAttributs = this.ctrl.getNomAttribut(nomClasse);
-			this.lstNomMethodes  = this.ctrl.getNomMethode (nomClasse);
-
-
-			// Largeur maximale d'une ligne du titre, des attributs ou des méthodes
-			int largeurTexteMax = largeurMaxLigne(metriquesTitre, titre);
-      
-			//Trois petit points ... si un membre n'est pas afficher 
-			if (this.lstNomAttributs.size() < this.ctrl.getTousLesAttributs(nomClasse).size())
-				this.lstNomAttributs.add("...");
-
-			if (this.lstNomMethodes.size() < this.ctrl.getToutesLesMethodes(nomClasse).size())
-				this.lstNomMethodes.add("...");
-			
-					// compartiment vide : une ligne "invisible" pour qu'il reste visible
-			if (this.lstNomAttributs.isEmpty())
-				this.lstNomAttributs.add(" ");
-
-			if (this.lstNomMethodes.isEmpty())
-				this.lstNomMethodes.add(" ");
-	
-			// Largeur du texte le plus large (titre, attributs ou méthodes)
-			//int largeurTexteMax = metriquesTitre.stringWidth(nomClasse);
-			
-			for (String attribut : this.lstNomAttributs)
-				largeurTexteMax = Math.max(largeurTexteMax, largeurMaxLigne(metriquesNormales, attribut));
-
-			for (String methode : this.lstNomMethodes)
-				largeurTexteMax = Math.max(largeurTexteMax, largeurMaxLigne(metriquesNormales, methode));
+			this.lstNomAttributs = mesures.attributs;
+			this.lstNomMethodes  = mesures.methodes ;
 
 			double xBoite = this.ctrl.getPosX(nomClasse);
 			double yBoite = this.ctrl.getPosY(nomClasse);
-
-			double hauteurZoneAttributs = this.compterLignes(this.lstNomAttributs) * hauteurLigne;
-			double hauteurZoneMethodes  = this.compterLignes(this.lstNomMethodes) * hauteurLigne  ;
-
-			double largeurBoite = largeurTexteMax + 2 * MARGE;
-			double hauteurBoite = hauteurTitre + hauteurZoneAttributs + hauteurZoneMethodes + 2 * MARGE;
 
 			// Sélection
 			this.estSelectionne = nomClasse.equals(this.nomSelection);
 
 			// Cadre
-			Rectangle2D.Double boite = new Rectangle2D.Double(xBoite, yBoite, largeurBoite, hauteurBoite);
+			Rectangle2D.Double boite = new Rectangle2D.Double(xBoite, yBoite, mesures.largeur, mesures.hauteur);
 			g.setColor(this.estSelectionne ? Color.BLUE : Color.BLACK);
 			g.setStroke(new BasicStroke(2.5f));
 			g.draw(boite);
@@ -200,25 +255,25 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 
 			double yTitre = yBoite + metriquesTitre.getAscent();
 
-			for (String ligne : lignesTitre)
+			for (String ligne : mesures.lignesTitre)
 			{
-				double xTitre = xBoite + (largeurBoite - metriquesTitre.stringWidth(ligne)) / 2.0;
+				double xTitre = xBoite + (mesures.largeur - metriquesTitre.stringWidth(ligne)) / 2.0;
 
 				g.drawString(ligne, (float) xTitre, (float) yTitre);
 				yTitre += metriquesTitre.getHeight();
 			}
 
 			// Séparateur titre / attributs
-			double ySeparateurTitre = yBoite + hauteurTitre;
-			g.draw(new Line2D.Double(xBoite, ySeparateurTitre, xBoite + largeurBoite, ySeparateurTitre));
+			double ySeparateurTitre = yBoite + mesures.hauteurTitre;
+			g.draw(new Line2D.Double(xBoite, ySeparateurTitre, xBoite + mesures.largeur, ySeparateurTitre));
 
 			// Attributs
 			g.setFont(POLICE_NORMALE);
 			this.dessinerListe(g, metriquesNormales, this.lstNomAttributs, xBoite, ySeparateurTitre);
 
 			// Séparateur attributs / méthodes
-			double ySeparateurMethodes = ySeparateurTitre + hauteurZoneAttributs;
-			g.draw(new Line2D.Double(xBoite, ySeparateurMethodes, xBoite + largeurBoite, ySeparateurMethodes));
+			double ySeparateurMethodes = ySeparateurTitre + mesures.hauteurAttributs;
+			g.draw(new Line2D.Double(xBoite, ySeparateurMethodes, xBoite + mesures.largeur, ySeparateurMethodes));
 
 			// Méthodes
 			this.dessinerListe(g, metriquesNormales, this.lstNomMethodes, xBoite, ySeparateurMethodes);

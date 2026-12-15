@@ -249,6 +249,11 @@ public class FrameUML extends JFrame implements ActionListener
 		split.setBorder(null);
 	}
 
+	public double[][] getTaillesClasses()
+	{
+		return this.panelAffichage.getTaillesClasses();
+	}
+
 	/* affiche ou cache un panel d'un JSplitPane, la barre disparaît avec lui */
 	private void afficherPanel(JSplitPane split, JComponent panel, boolean visible)
 	{
