@@ -326,9 +326,13 @@ public class PanelEdition extends JPanel implements ActionListener
 			infosClasse = this.ctrl.getInfosClasse(this.nameClasse);
 
 		
+		// la fenêtre Ajouter / Modifier ne doit pas rester ouverte sur un état périmé
+		if (this.frameSecondaire != null)
+			this.frameSecondaire.dispose();
 		// Aucune classe sélectionnée
 
-		if (infosClasse == null) 
+		//if (infosClasse == null) 
+		if (this.nameClasse == null) 
 		{
 			JLabel lblVide = new JLabel("Aucune classe sélectionnée", SwingConstants.CENTER);
 			lblVide.setFont(lblVide.getFont().deriveFont(Font.ITALIC));

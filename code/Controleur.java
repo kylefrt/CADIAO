@@ -96,16 +96,9 @@ public class Controleur
 	public String getTexteXml()
 	{
 		if ( this.file == null || this.diag == null )
-			return "Aucun fichier ouvert";
+				return "Aucun fichier ouvert";
 
-		try
-		{
-			return Files.readString(this.file.toPath());
-		}
-		catch ( IOException e )
-		{
-			return "Impossible de lire le fichier";
-		}
+		return this.getUml();
 	}
 
 	//Retourne la liste de tout les attributs d'une classe
@@ -261,6 +254,14 @@ public class Controleur
 		}
 	}
 
+	public void organiserAutomatiquement()
+	{
+		if ( this.diag == null )
+			return;
+
+		this.diag.organiser(this.ihm.getTaillesClasses());
+		this.majIHM();
+	}
 
 	public String[][] getParametreMethode(String nomClasse, int indexMethode)
 	{
@@ -352,7 +353,7 @@ public class Controleur
 				if ( tabParam != null )
 				{
 					for (int lig = 0; lig < tabParam.length; lig++)
-						lstParam.add(new Parametre(tabParam[lig][0], tabParam[lig][1]));
+						lstParam.add(new Parametre(tabParam[lig][1], tabParam[lig][0]));   // Parametre(type, nom)
 				}
 				
 				
@@ -414,6 +415,7 @@ public class Controleur
 		}	
 		return posY;
 	}
+
 	//Méthode pour deplacer les classe a la souris 
 	public void deplacerClasse(String nom, double dx, double dy)
 	{
@@ -449,8 +451,6 @@ public class Controleur
 		if (this.diag.getAllRelations().get(index).getClassAssoc() == null)
 			return null;
 
-		if ( this.diag.getAllRelations().get(index).getClassAssoc() == null )
-			return null;
 
 		return this.diag.getAllRelations().get(index).getClassAssoc().getNom();
 	}
@@ -616,27 +616,27 @@ public class Controleur
 	}
 
 	// Charge un diagramme depuis un fichier
+	// Charge un diagramme depuis un fichier
 	public void ouvrirFile(String url)
 	{
-		this.file = new File(url);
-
 		try
 		{
-			Diagramme d = new LectureXml().charger(this.file);
+			Diagramme d = new LectureXml().charger(new File(url));
 
 			if (d == null)
 			{
-				JOptionPane.showMessageDialog(this.ihm,	"Le fichier doit être un .xml", "Erreur de chargement", JOptionPane.ERROR_MESSAGE);
+				JOptionPane.showMessageDialog(this.ihm, "Impossible de lire le fichier :\nXML mal écrit ou cadiao.dtd absente du dossier", "Erreur de chargement", JOptionPane.ERROR_MESSAGE);
 				return;
 			}
 
-			this.diag = d;
+			this.file      = new File(url);   // seulement si le chargement a marché
+			this.diag      = d;
 			this.lstClasse = this.diag.getAllClasse();
 			this.ihm.majIHM();
 		}
 		catch (Exception e)
 		{
-			JOptionPane.showMessageDialog( this.ihm, "Erreur lors du chargement du fichier", "Erreur", JOptionPane.ERROR_MESSAGE );
+			JOptionPane.showMessageDialog(this.ihm, "Erreur lors du chargement du fichier", "Erreur", JOptionPane.ERROR_MESSAGE);
 		}
 	}
 
@@ -742,7 +742,7 @@ public class Controleur
 			return;   // aucun fichier ouvert
 
 		this.ouvrirFile( this.file.getAbsolutePath());   // relit le fichier depuis le disque
-		this.ihm.setNomClasseSelected( null );         // vide le panel d'édition
+		this.ihm.reinitialiser();         // vide le panel d'édition
 
 	}
 

@@ -10,6 +10,7 @@
 ./code/metier/Relation.java
 ./code/metier/Diagramme.java
 ./code/metier/LectureXml.java
+./code/metier/DispositionAuto.java
 
 
 ./code/vue/PanelAffichage.java

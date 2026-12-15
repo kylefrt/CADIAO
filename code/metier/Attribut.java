@@ -103,10 +103,11 @@ public class Attribut extends Membre
         else
             sRet += String.format("%-25s", "nom=\"" + this.getNom() + "\" ");
 
-        if ( !this.getType().equals("void"))
-            sRet += String.format("%-23s", "type=\"" + this.getType() + "\" ");
+        if(this.getType() != null)
+            if ( !this.getType().equals("void"))
+                sRet += String.format("%-23s", "type=\"" + this.getType() + "\" ");
 
-        if ( this.getMultAttribut() != null )
+        if ( this.getMultAttribut() != null && !this.getMultAttribut().trim().equals(""))
             sRet += String.format("%-17s", "multiplicite=\"" + this.getMultAttribut() + "\" ");
         
         if ( this.getVisibilite() != EVisibilite.PRIVATE )
@@ -140,6 +141,9 @@ public class Attribut extends Membre
         if(this.estConstante()) 
             sRet += " {gelé} ";
 
+        if(this.multAttribut != null && !this.multAttribut.trim().equals(""))
+            sRet += " [" + this.multAttribut + "] ";
+
         if(this.estStatique())
         {
             StringBuilder sb = new StringBuilder();
@@ -149,9 +153,6 @@ public class Attribut extends Membre
             }
             return sb.toString();
         }
-
-        if(this.multAttribut != null)
-            sRet += " [" + this.multAttribut + "] ";
         
 
         return sRet;

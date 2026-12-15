@@ -225,7 +225,7 @@ public class PanelModification extends JPanel implements ActionListener, Documen
 			Boolean estStatic = this.cbStatic   .isSelected();
 			Boolean estConst  = this.cbConstante.isSelected();
 
-			if ( !this.txtMultAttribut.getText().isEmpty() )
+			if ( !this.txtMultAttribut.getText().trim().isEmpty() )
 				m = this.txtMultAttribut.getText().trim();
 
 			if ( this.clsSelectionnee != null )

@@ -121,6 +121,8 @@ public class Diagramme
 				
 				if ( r.getDepart() == c || r.getArrive() == c )
 					itRelation.remove();
+				else if ( r.getClassAssoc() == c )
+					r.setClassAssoc(null);   // la relation reste, sans classe-association
 			}
 
 			this.lstClasses.remove(c);
@@ -181,5 +183,90 @@ public class Diagramme
 		}
 
 		return sRet + "\n\n\n </diagramme>";
+	}
+
+	
+	/**
+	 * Replace toutes les classes pour limiter les croisements de liens.
+	 * 
+	 * @param tailles [lig][0] = largeur, [lig][1] = hauteur de la n-ème classe de getAllClasse()
+	 */
+	public void organiser(double[][] tailles)
+	{
+		List<Classe> lstClasses = this.getAllClasse();
+		int          nb         = lstClasses.size();
+
+		if ( nb == 0 || tailles.length != nb )
+			return;
+
+		double[] largeurs = new double[nb];
+		double[] hauteurs = new double[nb];
+
+		for ( int lig = 0; lig < nb; lig++ )
+		{
+			largeurs[lig] = tailles[lig][0];
+			hauteurs[lig] = tailles[lig][1];
+		}
+
+		DispositionAuto disposition = new DispositionAuto(largeurs, hauteurs);
+
+		for ( Relation r : this.getAllRelations() )
+		{
+			int indexDepart  = this.indexDe(r.getDepart().getNom());
+			int indexArrivee = this.indexDe(r.getArrive().getNom());
+
+			if ( indexDepart == -1 || indexArrivee == -1 || indexDepart == indexArrivee )
+				continue;
+
+			// Le triangle est dessiné côté arrivée : l'arrivée est donc le parent
+			if ( this.estHierarchie(r.getType().name()) )
+				disposition.ajouterHeritage(indexDepart, indexArrivee);
+			else
+				disposition.ajouterAssociation(indexDepart, indexArrivee);
+
+			// Une classe-association se place près des deux classes qu'elle relie
+			if ( r.getClassAssoc() != null )
+			{
+				int indexAssoc = this.indexDe(r.getClassAssoc().getNom());
+
+				if ( indexAssoc != -1 )
+				{
+					disposition.ajouterAssociation(indexAssoc, indexDepart );
+					disposition.ajouterAssociation(indexAssoc, indexArrivee);
+				}
+			}
+		}
+
+		double[][] positions = disposition.calculer();
+
+		for ( int cpt = 0; cpt < nb; cpt++ )
+			lstClasses.get(cpt).deplacer(positions[cpt][0], positions[cpt][1]);
+	}
+
+	/**
+	 * Renvoie l'index d'une classe dans getAllClasse(),
+	 * @return {@code -1} si elle n'existe pas
+	 * 
+	 * @param nomClasse le nom de la classe dont on veut l'index 
+	*/
+	private int indexDe(String nomClasse)
+	{
+		List<Classe> lstClasses = this.getAllClasse();
+
+		for ( int i = 0; i < lstClasses.size(); i++ )
+			if ( lstClasses.get(i).getNom().equals(nomClasse) )
+				return i;
+
+		return -1;
+	}
+
+	/**
+	 * @return {@code true} si la relation possède un parent au-dessus de l'enfant
+	*/
+	private boolean estHierarchie(String type)
+	{
+		String t = type.toUpperCase();
+
+		return t.contains("HERITAGE") || t.contains("GENERALISATION") || t.contains("IMPLEMENTATION");
 	}
 }
