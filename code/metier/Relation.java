@@ -99,17 +99,17 @@ public class Relation
 	/** défini le type de la relation avec celui mis en paramètre 
 	 * @param type
 	*/
-	public void setType        ( ETypeRelation type ) { this.type        = type        ;}
+	public void setType   ( ETypeRelation type ) { if ( type   != null ) this.type   = type   ;}
 
 	/** défini la classe de départ de la relation avec celle mise en paramètre 
 	 * @param depart
 	*/
-	public void setDepart      ( Classe depart      ) { this.depart      = depart      ;}
+	public void setDepart ( Classe depart      ) { if ( depart != null ) this.depart = depart ;}
 
 	/** défini la classe d'arrivée de la relation avec celle mise en paramètre 
 	 * @param arrive
 	*/
-	public void setArrive      ( Classe arrive      ) { this.arrive      = arrive      ;}
+	public void setArrive ( Classe arrive      ) { if ( arrive != null ) this.arrive = arrive ;}
 
 	/** défini la multiplicité du côté de la classe de départ avec celle mise en paramètre 
 	 * @param multiDepart
@@ -131,7 +131,11 @@ public class Relation
 	*/
 	public void setRoleArrive  ( String roleArrive  ) { this.roleArrive  = roleArrive  ;}
 	
-	
+	/** défini la classe d'association ( null pour la retirer )
+	 * @param c
+	*/
+	public void setClassAssoc  ( Classe c ) { this.classAssoc = c ;}
+		
 	/*- - - - - - - - - - - - - - */
 	/*          Méthodes          */
 	/*- - - - - - - - - - - - - - */
@@ -158,13 +162,15 @@ public class Relation
 	 */
 	public String toUml()
 	{
+		if ( this.type == null || this.depart == null || this.arrive == null )
+    		return "";
 		String sRet = "<relation ";
 
 		sRet += String.format("%-23s", "type=\"" + this.type.getNom().toLowerCase() + "\" ");
 		sRet += String.format("%-20s", "depart=\"" + this.depart.getNom() + "\" ");
 		sRet += String.format("%-20s", "arrive=\"" + this.arrive.getNom() + "\" ");
-		sRet += String.format("%-20s", "multDepart=\"" + this.multiDepart + "\" ");
-		sRet += String.format("%-20s", "multArrive=\"" + this.multiArrive + "\" ");
+		sRet += String.format("%-20s", "multDepart=\"" + (this.multiDepart == null ? "" : this.multiDepart) + "\" ");
+		sRet += String.format("%-20s", "multArrive=\"" + (this.multiArrive == null ? "" : this.multiArrive) + "\" ");
 
 		if ( this.roleDepart != null )
 			sRet += String.format("%-28s", "roleDepart=\"" + this.roleDepart + "\" ");
@@ -173,7 +179,7 @@ public class Relation
 			sRet += String.format("%-28s", "roleArrive=\"" + this.roleArrive + "\" ");
 
 		if ( this.classAssoc != null )
-			sRet += String.format("%-28s", "classeAssoc=\"" + this.classAssoc + "\" ");
+			sRet += String.format("%-28s", "classeAssoc=\"" + this.classAssoc.getNom() + "\" ");
 
 		sRet += "/>\n";
 

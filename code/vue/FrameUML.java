@@ -204,6 +204,7 @@ public class FrameUML extends JFrame implements ActionListener
 	{
 		this.panelAffichage.repaint();
 		this.panelEdition.majIhm();
+		this.panelArboXml.majIhm(); 
 	}
 
 	/* met le panel d'édition à gauche ou à droite */
@@ -285,7 +286,7 @@ public class FrameUML extends JFrame implements ActionListener
 		/* ---------- MENU FICHIER ---------- */
 		if (e.getSource() == this.menuiFichierOuvrir)
 		{
-			JFileChooser chooser = new JFileChooser( new File(".."));
+			JFileChooser chooser = new JFileChooser( new File("documents"));
 			FileNameExtensionFilter filtre = new FileNameExtensionFilter("Fichier XML (*.xml)", "xml");
 
 			chooser.setFileFilter(filtre);
@@ -373,15 +374,16 @@ public class FrameUML extends JFrame implements ActionListener
 				"                                 \n" +
 				"Mnemonic ( sous-éléments )       \n" +
 				
-				"Ctrl + O : Ouvrir                           \n" +
-				"Ctrl + Z : Annuler                          \n" +
-				"Suppr    : Supprimer la sélection           \n" + 
-				"Ctrl + P : voir le diagramme en plein écran \n" +
-				"Ctrl + T : Afficher arborescence / XML      \n" + 
-				"Ctrl + I : Inverser les cotés               \n" + 
-				"Ctrl + D : Afficher la DTD                  \n" + 
-				"Ctrl + R : Afficher les raccourcis          \n" +
-				"Ctrl + M : Afficher le manuel Utilisateur   \n",
+				"Ctrl + O       : Ouvrir                           \n" +
+				"Ctrl + S       : Enregistrer                      \n" +
+				"Ctrl + Maj + S : Enregistrer sous                 \n" +
+				"Ctrl + Q       : Quitter                          \n" +
+				"Ctrl + P       : voir le diagramme en plein écran \n" +
+				"Ctrl + T       : Afficher arborescence / XML      \n" +
+				"Ctrl + I       : Inverser les cotés               \n" +
+				"Ctrl + D       : Afficher la DTD                  \n" +
+				"Ctrl + R       : Afficher les raccourcis          \n" +
+				"Ctrl + M       : Afficher le manuel Utilisateur   \n",
 				"Raccourcis clavier", JOptionPane.INFORMATION_MESSAGE);
 		}
 		if(e.getSource() == this.menuiFichierExporterPdf)
@@ -397,6 +399,7 @@ public class FrameUML extends JFrame implements ActionListener
 	{
 		this.panelEdition.setNomClasseSelected(name);
 		this.panelEdition.majIhm();
+		this.panelAffichage.setNomSelection(name);
 
 		//jplitbar
 		if ( this.panelBtn.isVisible() && !this.panelEdition.isVisible() )
@@ -409,7 +412,7 @@ public class FrameUML extends JFrame implements ActionListener
 	private void exporterPDF()
 	{
 		// Choix du fichier PDF
-		JFileChooser chooser = new JFileChooser(new File("../documents/PDF"));
+		JFileChooser chooser = new JFileChooser(new File("documents/PDF"));
 		chooser.setFileFilter(new FileNameExtensionFilter("Fichier PDF (*.pdf)", "pdf"));
 
 		if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION)
@@ -447,6 +450,9 @@ public class FrameUML extends JFrame implements ActionListener
 				throw new IOException("ps2pdf a échoué");
 
 			fichierPs.delete();   // on supprime le .ps intermédiaire
+
+			if (fabriques.length == 0)
+    			throw new IOException("Aucune imprimante PostScript disponible");
 
 			JOptionPane.showMessageDialog(this, "Diagramme exporté :\n" + fichierPdf.getName());
 		}
@@ -514,5 +520,12 @@ public class FrameUML extends JFrame implements ActionListener
 
 				this.enregistrer();
 			}
+		}
+
+		public void reinitialiser()
+		{
+			this.panelAffichage.setNomSelection(null);
+			this.panelEdition.setNomClasseSelected(null);
+			this.panelArboXml.majIhm();
 		}
 }
