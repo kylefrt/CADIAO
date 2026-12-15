@@ -8,8 +8,10 @@ import code.metier.Attribut;
 import code.metier.Classe;
 import code.metier.LectureXml;
 import code.metier.Parametre;
+import code.metier.EStereotype;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.io.File;
 import java.io.IOException;
@@ -91,16 +93,9 @@ public class Controleur
 	public String getTexteXml()
 	{
 		if ( this.file == null || this.diag == null )
-			return "Aucun fichier ouvert";
+				return "Aucun fichier ouvert";
 
-		try
-		{
-			return Files.readString(this.file.toPath());
-		}
-		catch ( IOException e )
-		{
-			return "Impossible de lire le fichier";
-		}
+		return this.getUml();
 	}
 
 	//Retourne la liste de tout les attributs d'une classe
@@ -183,6 +178,84 @@ public class Controleur
 		}
 
 		return null;
+	}
+
+	public String[] getInfosClasse ( String nomClasse )
+	{
+		if ( this.diag == null || this.diag.getClasse(nomClasse) == null )
+			return null;
+
+		Classe classe = this.diag.getClasse(nomClasse);
+
+		return new String[] {	classe.getNom(),
+								classe.getVisibilite().getNom(),
+								classe.getStereotype().getNom()
+							};
+	}
+
+	//Modifie le nom, la visibilité et le stéréotype d'une classe
+	//Retourne false si le nom est vide ou déjà pris par une autre classe
+	public boolean modifierClasse ( String nomClasse, String nom, String visibilite, String stereotype )
+	{
+		Classe classe = this.diag.getClasse(nomClasse);
+		Classe autre  = this.diag.getClasse(nom);
+
+		if ( classe == null || nom.isEmpty() || ( autre != null && autre != classe ) )
+			return false;
+
+		classe.setNom(nom);
+		classe.setVisibilite(this.convertirVisibilite(visibilite));
+		classe.setStereotype(EStereotype.valueOf(stereotype));
+
+		return true;
+	}
+
+	//Crée une nouvelle classe et l'ouvre dans le panel d'édition
+	public void ajouterClasse()
+	{
+		if ( this.diag == null )
+		{
+			this.diag      = new Diagramme("Nouveau diagramme");
+			this.lstClasse = this.diag.getAllClasse();
+		}
+
+		String nom = "NouvelleClasse";
+		int    cpt = 2;
+
+		while ( this.diag.getClasse(nom) != null )
+		{
+			nom = "NouvelleClasse" + cpt;
+			cpt++;
+		}
+
+		// Décalée à chaque ajout pour ne pas empiler les classes au même endroit
+		int pos = 20 + 30 * this.diag.getNbClasses();
+
+		this.diag.ajouterClasse(new Classe(nom, pos, pos));
+
+		this.ihm.setNomClasseSelected(nom);
+		this.majIHM();
+	}
+
+
+	public void supprimerClasse( String name )
+	{
+		Classe classeASupprimer = null;
+		
+		for ( Classe c : this.diag.getAllClasse())
+		{
+			if ( c.getNom().equals( name ))
+			{
+				classeASupprimer = c;
+				break;
+			}
+		}
+
+		if ( classeASupprimer != null )
+		{
+			this.diag.supprimerClasse(classeASupprimer);
+			this.majIHM();
+		}
 	}
 
 
@@ -374,8 +447,6 @@ public class Controleur
 		if (this.diag.getAllRelations().get(index).getClassAssoc() == null)
 			return null;
 
-		if ( this.diag.getAllRelations().get(index).getClassAssoc() == null )
-			return null;
 
 		return this.diag.getAllRelations().get(index).getClassAssoc().getNom();
 	}
@@ -536,7 +607,7 @@ public class Controleur
 			return;   // aucun fichier ouvert
 
 		this.ouvrirFile( this.file.getAbsolutePath());   // relit le fichier depuis le disque
-		this.ihm.setNomClasseSelected( null );         // vide le panel d'édition
+		this.ihm.reinitialiser();         // vide le panel d'édition
 
 	}
 

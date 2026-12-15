@@ -81,8 +81,8 @@ public class FrameUML extends JFrame implements ActionListener
 		/*------------------------------------- */
 
 		// les panels
-		this.panelBtn       = new PanelBoutons  ( this.ctrl );
 		this.panelEdition   = new PanelEdition  ( this.ctrl );
+		this.panelBtn       = new PanelBoutons  ( this.ctrl, this.panelEdition );	
 		this.panelAffichage = new PanelAffichage( this.ctrl );
 		this.panelZoom      = new PanelZoom( this.panelAffichage );
 
@@ -104,10 +104,10 @@ public class FrameUML extends JFrame implements ActionListener
 		JMenu    menuAide      = new JMenu("Aide");
 
 		this.menuiFichierOuvrir      = new JMenuItem("Ouvrir");
-    this.menuiFichierEnregistrer     = new JMenuItem("Enregistrer");
+    	this.menuiFichierEnregistrer     = new JMenuItem("Enregistrer");
 		this.menuiFichierEnregistrerSous = new JMenuItem("Enregistrer Sous");
-		this.menuiFichierQuitter     = new JMenuItem("Quitter");
 		this.menuiFichierExporterPdf = new JMenuItem("Exporter en PDF") ; 
+		this.menuiFichierQuitter     = new JMenuItem("Quitter");
 		this.menuiAffichagePleinEcran   = new JMenuItem("Plein écran");
 		this.menuiAffichageInverserCote = new JMenuItem("Inverser côté");
 		this.menuiAffichageArboXml      = new JMenuItem("Arbo / Xml");
@@ -135,8 +135,10 @@ public class FrameUML extends JFrame implements ActionListener
 		menuFichier.add(this.menuiFichierEnregistrer);
 		menuFichier.add(this.menuiFichierEnregistrerSous);
 		menuFichier.addSeparator();
-		menuFichier.add(this.menuiFichierQuitter);
 		menuFichier.add(this.menuiFichierExporterPdf); 
+		menuFichier.addSeparator();
+		menuFichier.add(this.menuiFichierQuitter);
+
  
 		menuAffichage.add(this.menuiAffichagePleinEcran);
 		menuAffichage.add(this.menuiAffichageInverserCote);
@@ -160,6 +162,7 @@ public class FrameUML extends JFrame implements ActionListener
 		this.menuiFichierOuvrir                .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK                             ));
 		this.menuiFichierEnregistrer           .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK                             ));
 		this.menuiFichierEnregistrerSous       .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK));
+		this.menuiFichierExporterPdf	       .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_X, InputEvent.CTRL_DOWN_MASK 							));
 		this.menuiFichierQuitter               .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK                             ));
 		this.menuiAffichagePleinEcran          .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_P, InputEvent.CTRL_DOWN_MASK                             ));
 		this.menuiAffichageInverserCote        .setAccelerator( KeyStroke.getKeyStroke(KeyEvent.VK_I, InputEvent.CTRL_DOWN_MASK                             ));
@@ -201,6 +204,8 @@ public class FrameUML extends JFrame implements ActionListener
 	{
 		this.panelAffichage.repaint();
 		this.panelEdition.majIhm();
+		this.panelArboXml.majIhm();
+
 	}
 
 	/* met le panel d'édition à gauche ou à droite */
@@ -282,7 +287,7 @@ public class FrameUML extends JFrame implements ActionListener
 		/* ---------- MENU FICHIER ---------- */
 		if (e.getSource() == this.menuiFichierOuvrir)
 		{
-			JFileChooser chooser = new JFileChooser( new File(".."));
+			JFileChooser chooser = new JFileChooser( new File("documents"));
 			FileNameExtensionFilter filtre = new FileNameExtensionFilter("Fichier XML (*.xml)", "xml");
 
 			chooser.setFileFilter(filtre);
@@ -370,15 +375,16 @@ public class FrameUML extends JFrame implements ActionListener
 				"                                 \n" +
 				"Mnemonic ( sous-éléments )       \n" +
 				
-				"Ctrl + O : Ouvrir                           \n" +
-				"Ctrl + Z : Annuler                          \n" +
-				"Suppr    : Supprimer la sélection           \n" + 
-				"Ctrl + P : voir le diagramme en plein écran \n" +
-				"Ctrl + T : Afficher arborescence / XML      \n" + 
-				"Ctrl + I : Inverser les cotés               \n" + 
-				"Ctrl + D : Afficher la DTD                  \n" + 
-				"Ctrl + R : Afficher les raccourcis          \n" +
-				"Ctrl + M : Afficher le manuel Utilisateur   \n",
+				"Ctrl + O       : Ouvrir                           \n" +
+				"Ctrl + S       : Enregistrer                      \n" +
+				"Ctrl + Maj + S : Enregistrer sous                 \n" +
+				"Ctrl + Q       : Quitter                          \n" +
+				"Ctrl + P       : voir le diagramme en plein écran \n" +
+				"Ctrl + T       : Afficher arborescence / XML      \n" +
+				"Ctrl + I       : Inverser les cotés               \n" +
+				"Ctrl + D       : Afficher la DTD                  \n" +
+				"Ctrl + R       : Afficher les raccourcis          \n" +
+				"Ctrl + M       : Afficher le manuel Utilisateur   \n",
 				"Raccourcis clavier", JOptionPane.INFORMATION_MESSAGE);
 		}
 		if(e.getSource() == this.menuiFichierExporterPdf)
@@ -394,6 +400,9 @@ public class FrameUML extends JFrame implements ActionListener
 	{
 		this.panelEdition.setNomClasseSelected(name);
 		this.panelEdition.majIhm();
+		this.panelAffichage.setNomSelection(name);
+
+		this.panelBtn.setNomClasseSelected(name);
 
 		//jplitbar
 		if ( this.panelBtn.isVisible() && !this.panelEdition.isVisible() )
@@ -406,7 +415,7 @@ public class FrameUML extends JFrame implements ActionListener
 	private void exporterPDF()
 	{
 		// Choix du fichier PDF
-		JFileChooser chooser = new JFileChooser(new File("../documents/PDF"));
+		JFileChooser chooser = new JFileChooser(new File("documents/PDF"));
 		chooser.setFileFilter(new FileNameExtensionFilter("Fichier PDF (*.pdf)", "pdf"));
 
 		if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION)
@@ -444,6 +453,9 @@ public class FrameUML extends JFrame implements ActionListener
 				throw new IOException("ps2pdf a échoué");
 
 			fichierPs.delete();   // on supprime le .ps intermédiaire
+
+			if (fabriques.length == 0)
+    			throw new IOException("Aucune imprimante PostScript disponible");
 
 			JOptionPane.showMessageDialog(this, "Diagramme exporté :\n" + fichierPdf.getName());
 		}
@@ -511,5 +523,12 @@ public class FrameUML extends JFrame implements ActionListener
 
 				this.enregistrer();
 			}
+		}
+
+		public void reinitialiser()
+		{
+			this.panelAffichage.setNomSelection(null);
+			this.panelEdition.setNomClasseSelected(null);
+			this.panelArboXml.majIhm();
 		}
 }

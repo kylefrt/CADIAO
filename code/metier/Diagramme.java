@@ -113,7 +113,18 @@ public class Diagramme
 	public void supprimerClasse ( Classe c )
 	{
 		if ( c != null && this.lstClasses.contains(c))
+		{
+			Iterator<Relation> itRelation = this.lstRelations.iterator();
+			while ( itRelation.hasNext() )
+			{
+				Relation r = itRelation.next();
+				
+				if ( r.getDepart() == c || r.getArrive() == c )
+					itRelation.remove();
+			}
+
 			this.lstClasses.remove(c);
+		}
 	}
 
 	/**

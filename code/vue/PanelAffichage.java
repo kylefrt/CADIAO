@@ -382,6 +382,13 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 		double xBoucle = xDepart  + margeBoucle;
 		double yBoucle = yArrivee - margeBoucle;
 
+		if (yBoucle < 0)
+		{
+			yDepart  = Math.max(boite.y + MARGE_COIN, boite.y + boite.height - (15 + rangDroite * 12));
+			yArrivee = boite.y + boite.height;
+			yBoucle  = yArrivee + margeBoucle;
+		}
+
 		return Arrays.asList(new Point2D.Double(xDepart , yDepart), new Point2D.Double(xBoucle , yDepart), new Point2D.Double(xBoucle , yBoucle), 
 		                     new Point2D.Double(xArrivee, yBoucle), new Point2D.Double(xArrivee, yArrivee));
 	}
@@ -748,6 +755,12 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 		g2.drawString(mult, (float) xTexte, (float) yTexte);
 	}
 
+	public void setNomSelection(String nom)
+	{
+		this.nomSelection = nom;
+		this.repaint();
+	}
+
 	private class GererSouris extends MouseAdapter
 	{
 		double posX, posY;
@@ -765,8 +778,8 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 			{
 				if (PanelAffichage.this.lstBoites.get(cpt).contains(xReel, yReel))
 				{
-					PanelAffichage.this.nomSelection = PanelAffichage.this.lstNomClasse.get(cpt);
-					PanelAffichage.this.ctrl.setNomClasseSelected(PanelAffichage.this.nomSelection);
+					PanelAffichage.this.ctrl.setNomClasseSelected(PanelAffichage.this.lstNomClasse.get(cpt));
+					break;
 				}
 			}
 
