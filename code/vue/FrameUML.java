@@ -532,6 +532,8 @@ public class FrameUML extends JFrame implements ActionListener
 		}
 	}
 
+	public void majArboXml() { this.panelArboXml.majIhm(); }
+
 
 	public void enregistrerSous()
 	{

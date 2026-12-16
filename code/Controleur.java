@@ -654,6 +654,7 @@ public class Controleur
 		this.ihm.setNomClasseSelected( name );
 	}
 
+	public void majArboXml() { this.ihm.majArboXml(); }
 
 	//Actualisation de l'affichage
 	public void majIHM()

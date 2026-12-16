@@ -833,12 +833,15 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 	private class GererSouris extends MouseAdapter
 	{
 		double posX, posY;
+		boolean aDeplace;
 
 		public void mousePressed(MouseEvent e)
 		{
 			// Conversion des coordonnées écran vers les coordonnées du diagramme
 			double xReel = (e.getX() + PanelAffichage.this.sbHorizontale.getValue()) / PanelAffichage.this.zoom;
 			double yReel = (e.getY() + PanelAffichage.this.sbVerticale  .getValue()) / PanelAffichage.this.zoom;
+
+			this.aDeplace = false;
 
 			PanelAffichage.this.nomSelection = null;
 
@@ -862,7 +865,7 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 
 		public void mouseDragged(MouseEvent e)
 		{
-
+			this.aDeplace = true;
 			if (PanelAffichage.this.nomSelection != null)
 			{
 				double xReel = (e.getX() + PanelAffichage.this.sbHorizontale.getValue()) / PanelAffichage.this.zoom;
@@ -876,6 +879,13 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 
 				PanelAffichage.this.repaint();
 			}
+		}
+
+		public void mouseReleased(MouseEvent e)
+		{
+			if (this.aDeplace) { PanelAffichage.this.ctrl.majArboXml();}
+			
+			this.aDeplace = false;
 		}
 
 		public void mouseWheelMoved(MouseWheelEvent e)
