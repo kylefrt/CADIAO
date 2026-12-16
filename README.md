@@ -1,12 +1,12 @@
 # CADIAO
 
-Application Java organisée en **MVC** : un 'Controleur', une partie 'metier' (logique de l'application ) ainsi qu'une partie 'vue' ( l'interface graphique).
+Application Java organisée en **MVC** : un `Controleur`, une partie `metier` (logique de l'application ) ainsi qu'une partie `vue` ( l'interface graphique).
 
-CADIAO est une application permettant de visualiser un diagramme UML à partir d'un ficher XML respectant à la lettre notre 'dtd' **Cadiao.dtd**.
+CADIAO est une application permettant de visualiser un diagramme UML à partir d'un ficher XML respectant à la lettre notre `dtd` **Cadiao.dtd**.
 
 ## Arborescance du projet
 
-'''
+```
 CADIAO
 │   .gitignore                           # Fichier pour ignorer les .class
 │   compile.list                         # Liste des fichiers .java à compiler
@@ -54,17 +54,17 @@ CADIAO
     └───PDF
         test.ps
         test2.pdf
-'''
+```
 
 ## Récupérer le projet sur GitHub
 
-'''bash
+```bash
 # Cloner le dépôt ( branche main )
 git clone https://github.com/kylefrt/CADIAO.git
 
 # Se placer dans le projet
 cd CADIAO
-'''
+```
 
 ## Compiler et exécuter
 
