@@ -92,7 +92,7 @@ public class PanelBoutons extends JPanel implements ActionListener
 		{
 			if ( !this.ctrl.estDiagrammeOuvert() )
 			{
-				JOptionPane.showMessageDialog( this, "Veuillez ouvrir un fichier avant d'ajouter une classe.", "Aucun diagramme ouvert", JOptionPane.WARNING_MESSAGE);
+				JOptionPane.showMessageDialog( this, "Veuillez ouvrir un fichier avant d'ajouter un lien.", "Aucun diagramme ouvert", JOptionPane.WARNING_MESSAGE);
 				return;
 			}
 			

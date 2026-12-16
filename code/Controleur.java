@@ -125,6 +125,9 @@ public class Controleur
 
 	public String[] getInfosAttribut ( String nomClasse, int index)
 	{
+		if (this.diag == null || index < 0 || index > this.diag.getAllClasse().size() )
+			return null;
+
 		for ( Classe classe : this.diag.getAllClasse() )
 		{
 			if ( classe.getNom().equals(nomClasse))
@@ -147,6 +150,9 @@ public class Controleur
 
 	public String[] getInfosMethodes ( String nomClasse, int index)
 	{
+		if (this.diag == null || index < 0 || index > this.diag.getAllClasse().size() )
+			return null;
+
 		for ( Classe classe : this.diag.getAllClasse() )
 		{
 			if ( classe.getNom().equals(nomClasse))
@@ -179,9 +185,22 @@ public class Controleur
 							};
 	}
 
+	//Noms des classes à dessiner ( les classes masquées sont exclues )
+	public List<String> getNomClasseVisibles()
+	{
+		List<String> lstNom = new ArrayList<String>();
+
+		if ( this.diag == null ) return lstNom;
+
+		for ( Classe classe : this.diag.getAllClasse() )
+			if ( !classe.estMasquer() ) lstNom.add(classe.getNom());
+
+		return lstNom;
+	}
+
 	//Modifie le nom, la visibilité et le stéréotype d'une classe
 	//Retourne false si le nom est vide ou déjà pris par une autre classe
-	public boolean modifierClasse ( String nomClasse, String nom, String visibilite, String stereotype )
+	public boolean modifierClasse ( String nomClasse, String nom, String visibilite, String stereotype, boolean abstraite )
 	{
 		Classe classe = this.diag.getClasse(nomClasse);
 		Classe autre  = this.diag.getClasse(nom);
@@ -191,8 +210,24 @@ public class Controleur
 		classe.setNom(nom);
 		classe.setVisibilite(this.convertirVisibilite(visibilite));
 		classe.setStereotype(EStereotype.valueOf(stereotype));
+		classe.setAbstraite(abstraite);
 
 		return true;
+	}
+
+	//Vrai si le nouveau stéréotype casse un lien qui arrive sur la classe :
+	//une généralisation vers une interface, ou une implémentation vers autre chose qu'une interface
+	public boolean stereotypeIncompatible ( String nomClasse, String stereotype )
+	{
+		for ( Relation r : this.diag.getAllRelations() )
+		{
+			if ( !r.getArrive().getNom().equals(nomClasse) ) continue;
+
+			if ( r.getType() == ETypeRelation.GENERALISATION && stereotype.equals("INTERFACE") )  return true;
+			if ( r.getType() == ETypeRelation.IMPLEMENTATION && !stereotype.equals("INTERFACE") ) return true;
+		}
+
+		return false;
 	}
 
 	//Crée une nouvelle classe et l'ouvre dans le panel d'édition
@@ -381,6 +416,9 @@ public class Controleur
 
 	public String getRelationClassAssoc(int index)
 	{
+		if ( this.diag == null )
+			return null;
+		
 		if (this.diag.getAllRelations().get(index).getClassAssoc() == null)
 			return null;
 
@@ -430,7 +468,8 @@ public class Controleur
 		{
 			Relation r = lstRelations.get(cpt);
  
-			if ( r.getDepart().getNom().equals(nomClasse) || r.getArrive().getNom().equals(nomClasse) )
+			if ( r.getDepart().getNom().equals(nomClasse) || r.getArrive().getNom().equals(nomClasse)
+     		|| ( r.getClassAssoc() != null && r.getClassAssoc().getNom().equals(nomClasse) ) )
 				lstIndex.add(cpt);
 		}
  
@@ -600,7 +639,7 @@ public class Controleur
 		}
 		catch (Exception e)
 		{
-			JOptionPane.showMessageDialog(this.ihm, "Erreur lors du chargement du fichier", "Erreur", JOptionPane.ERROR_MESSAGE);
+			JOptionPane.showMessageDialog(this.ihm, e.getMessage(), "Erreur", JOptionPane.ERROR_MESSAGE);
 		}
 	}
 
@@ -721,6 +760,14 @@ public class Controleur
 		this.ouvrirFile( this.file.getAbsolutePath());   // relit le fichier depuis le disque
 		this.ihm.reinitialiser();         // vide le panel d'édition
 
+	}
+
+	//Vrai si la classe peut avoir une méthode abstract : classe abstract ou interface
+	public boolean peutAvoirMethodeAbstraite ( String nomClasse )
+	{
+		Classe c = this.diag.getClasse(nomClasse);
+
+		return c != null && ( c.estAbstraite() || c.getStereotype() == EStereotype.INTERFACE );
 	}
 
 	public void fermerPanelEdition ()

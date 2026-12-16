@@ -24,24 +24,24 @@ public class Classe
 	private String       nom;
 
 	/** position horizontale du coin en haut à gauche de la classe sur l'affichage du diagramme */
-    private double         x;
+	private double         x;
 
 	/** position verticale du coin en haut à gauche de la classe sur l'affichage du diagramme */
-    private double         y;
+	private double         y;
 
 	/** stéréotype de la classe ( Interface, énumération, Class) */
 	private EStereotype   stereotype;
 
 	/** visibilité de la classe ( public, private, protected ) */
-    private EVisibilite   visibilite;
+	private EVisibilite   visibilite;
 
 	/** Indique si la classe est abstraite ou non */
-    private boolean      abstraite;
+	private boolean      abstraite;
 
 	/** Indique si la classe est masquer ou non sur l'affiche du diagramme UML */
-    private boolean      masquer;
+	private boolean      masquer;
 
-    /** Liste contenant tous les attributs de la classe */
+	/** Liste contenant tous les attributs de la classe */
 	private List<Attribut> lstAttribut;
 
 	/** Liste contenant toutes les methodes de la classe */
@@ -53,28 +53,28 @@ public class Classe
 	/*- - - - - - - - - - - - - - -*/
 
 	/**
-     * Construit une classe qui appartient à un diagramme.
-     * Une classe est par défaut public, non abstraite, et affiché sur l'affichage diagramme .
-     * 
-     * @param nom       nom associé à la classe
-     * @param x         Indique la position horizontale du coin en haut à gauche de la classe sur l'affichage du diagramme UML
-     * @param y         Indique la position verticale du coin en haut à gauche de la classe sur l'affichage du diagramme UML
-     */
+	 * Construit une classe qui appartient à un diagramme.
+	 * Une classe est par défaut public, non abstraite, et affiché sur l'affichage diagramme .
+	 * 
+	 * @param nom       nom associé à la classe
+	 * @param x         Indique la position horizontale du coin en haut à gauche de la classe sur l'affichage du diagramme UML
+	 * @param y         Indique la position verticale du coin en haut à gauche de la classe sur l'affichage du diagramme UML
+	 */
 	public Classe ( String nom , double x , double y )
-    {
-        this.nom        = nom ;
+	{
+		this.nom        = nom ;
 		this.x          = x ;
-        this.y          = y ;
+		this.y          = y ;
 
-        this.stereotype = EStereotype.CLASS  ;
-        this.visibilite = EVisibilite.PUBLIC ;
+		this.stereotype = EStereotype.CLASS  ;
+		this.visibilite = EVisibilite.PUBLIC ;
 
-        this.abstraite  = false ;
-        this.masquer    = false ;
+		this.abstraite  = false ;
+		this.masquer    = false ;
 
 		this.lstAttribut = new ArrayList<>() ; 
 		this.lstMethode  = new ArrayList<>() ; 
-    }
+	}
 
 	/*- - - - - - - - - - - - - - */
 	/*         Accesseur          */
@@ -96,14 +96,30 @@ public class Classe
 	public EVisibilite  getVisibilite()  { return this.visibilite  ; }
 
 	/** @return la liste de tous les attributs de la classe */
-	public List<Attribut> getAttributs() { return this.lstAttribut ; }
+	public List<Attribut> getAttributs() 
+	{
+		List<Attribut> lstTemp = new ArrayList<Attribut>();
+
+		for ( Attribut a : this.lstAttribut )
+			lstTemp.add(a);
+
+		return lstTemp;
+	}
 
 	/** @return la liste de toutes les méthodes de la classe */
-	public List<Methode>  getMethodes()  { return this.lstMethode  ; }
+	public List<Methode>  getMethodes()  
+	{ 
+		List<Methode> lstTemp = new ArrayList<Methode>();
+
+		for ( Methode m : this.lstMethode )
+			lstTemp.add(m);
+
+		return lstTemp;
+	}
 
 	/** @return {@code true} si la classe est abstract */
 	public boolean estAbstraite()        { return this.abstraite   ; }
-	
+
 	/** @return {@code true} si la classe est masqué dns l'affichage du diagramme UML */
 	public boolean estMasquer()          { return this.masquer     ; }
 
@@ -112,51 +128,51 @@ public class Classe
 	/*- - - - - - - - - - - - - - */
 
 	/** défini le nom de la classe avec celui mis en paramètre 
-     * @param nom
-    */
+	 * @param nom
+	*/
 	public void setNom        ( String     nom         ) { this.nom        = nom        ;}
 
 	/** défini la position horizontale de la classe avec celle mise en paramètre 
-     * @param x
-    */
+	 * @param x
+	*/
 	public void setX          ( double        x           ) { this.x          = x          ;}
 
 	/** défini la position verticale de la classe avec celle mise en paramètre 
-     * @param y
-    */
+	 * @param y
+	*/
 	public void setY          ( double        y           ) { this.y          = y          ;}
 
 	/** défini le stéréotype de la classe avec celui mis en paramètre 
-     * @param stereotype
-    */
+	 * @param stereotype
+	*/
 	public void setStereotype ( EStereotype stereotype ) { this.stereotype = stereotype ;}
 
 	/** défini la visibilité de la classe avec celle mise en paramètre 
-     * @param visibilite
-    */
+	 * @param visibilite
+	*/
 	public void setVisibilite ( EVisibilite visibilite ) { this.visibilite = visibilite ;}
 
 	/** défini si la classe est abstraite 
-     * @param abstraite
-    */
+	 * @param abstraite
+	*/
 	public void setAbstraite  ( boolean    abstraite   ) { this.abstraite  = abstraite  ;}
 
 	/** défini si la classe est masquée dans l'affichage du diagramme UML 
-     * @param masquer
-    */
+	 * @param masquer
+	*/
 	public void setMasquer    ( boolean    masquer     ) { this.masquer    = masquer    ;}
 
 	/** remplace la liste des méthodes de la classe par celle mise en paramètre 
-     * @param lstMethodes
-    */
+	 * @param lstMethodes
+	*/
 	public void setMethodes   (List<Methode> lstMethodes){ this.lstMethode = lstMethodes;} 
 
 	/** remplace la liste des attributs de la classe par celle mise en paramètre 
-     * @param lst
-    */
+	 * @param lst
+	*/
 	public void setLstAttributs ( List<Attribut> lst )   { this.lstAttribut = lst;	     }
-	
-	
+
+
 	/*- - - - - - - - - - - - - - */
 	/*          Méthodes          */
 	/*- - - - - - - - - - - - - - */
@@ -168,11 +184,11 @@ public class Classe
 	 * @param y  nouvelle position verticale du coin en haut à gauche de la classe
 	 */
 	public void deplacer ( double x , double y )
-    {
-        this.x = x;
-        this.y = y;
-    }
-	
+	{
+		this.x = x;
+		this.y = y;
+	}
+
 	/**
 	 * Ajoute un attribut à la classe.
 	 * Si l'attribut est {@code null}, il n'est pas ajouté.
@@ -180,11 +196,11 @@ public class Classe
 	 * @param attribut  attribut à ajouter à la classe
 	 */
 	public void ajouterAttribut ( Attribut attribut )
-    {
-        if ( attribut != null )
+	{
+		if ( attribut != null )
 			this.lstAttribut.add ( attribut ) ;
-    }
-	
+	}
+
 	/**
 	 * Ajoute une méthode à la classe.
 	 * Si la méthode est {@code null}, elle n'est pas ajoutée.
@@ -192,11 +208,11 @@ public class Classe
 	 * @param methode  méthode à ajouter à la classe
 	 */
 	public void ajouterMethode ( Methode methode )
-    {
-        if ( methode != null )
+	{
+		if ( methode != null )
 			this.lstMethode.add ( methode );
-    }
-	
+	}
+
 	/**
 	 * Retire un attribut de la classe à partir de son indice.
 	 * Si l'indice n'est pas valide, rien n'est retiré.
@@ -223,13 +239,13 @@ public class Classe
 
 
 	/**
-     * Permet de transformer la classe en langage UML suivant la DTD de cadiao.
-     * Les propriétés ayant leur valeur par défaut ne sont pas affichées
-     * (stéréotype "class", visibilité "public", classe non abstraite, non masquée, position à 0).
-     * Les attributs sont écrits en premier, suivis des méthodes.
-     * 
-     * @return la balise UML de la classe, avec ses attributs et ses méthodes, en correspondance avec la DTD cadiao
-     */
+	 * Permet de transformer la classe en langage UML suivant la DTD de cadiao.
+	 * Les propriétés ayant leur valeur par défaut ne sont pas affichées
+	 * (stéréotype "class", visibilité "public", classe non abstraite, non masquée, position à 0).
+	 * Les attributs sont écrits en premier, suivis des méthodes.
+	 * 
+	 * @return la balise UML de la classe, avec ses attributs et ses méthodes, en correspondance avec la DTD cadiao
+	 */
 	public String toUml()
 	{
 		String sRet = "<classe ";
@@ -270,12 +286,12 @@ public class Classe
 	}
 
 	/**
-     * Retourne la représentation textuelle de la classe.
-     * Si la classe est une interface ou une énumération, le stéréotype
-     * est ajouté sur une seconde ligne.
-     * 
-     * @return chaine de la forme [nom] <<stéréotype>>
-     */
+	 * Retourne la représentation textuelle de la classe.
+	 * Si la classe est une interface ou une énumération, le stéréotype
+	 * est ajouté sur une seconde ligne.
+	 * 
+	 * @return chaine de la forme [nom] <<stéréotype>>
+	 */
 	public String toString()
 	{
 		String sRet = this.nom;
@@ -286,6 +302,9 @@ public class Classe
 			case ENUMERATION : sRet += "\n<<Enumération>>"; break;
 			default :                                     break;
 		}
+
+		if(this.abstraite)
+			sRet += " {abstract}";
 
 		return sRet;
 	}

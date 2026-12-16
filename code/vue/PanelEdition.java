@@ -1,6 +1,6 @@
 package code.vue;
-import code.Controleur;
 
+import code.Controleur;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,6 +38,7 @@ public class PanelEdition extends JPanel implements ActionListener
 	private ArrayList<JButton>    lstBtnModifierMethodes  ;
 	private JCheckBox             cbAttributAll;
 	private JCheckBox             cbMethodeAll;
+	private JCheckBox             cbAbstraite;
 
 	private JTextField            txtNom;
 	private JComboBox<String>     cbVisibilite;
@@ -49,6 +50,7 @@ public class PanelEdition extends JPanel implements ActionListener
 
 	private PanelLiens            panelLiens;
 	private boolean               modeLiens ;
+	private boolean               estAbstraite;
 
 
 	public PanelEdition( Controleur ctrl)
@@ -79,6 +81,7 @@ public class PanelEdition extends JPanel implements ActionListener
 
 		this.cbAttributAll = new JCheckBox( "Afficher tout", true ) ;
 		this.cbMethodeAll  = new JCheckBox( "Afficher tout", true ) ;
+		this.cbAbstraite   = new JCheckBox( "abstraite"    , false) ;
 
 
 		this.txtNom       = new JTextField(20);
@@ -95,6 +98,7 @@ public class PanelEdition extends JPanel implements ActionListener
 
 		this.cbAttributAll.addActionListener(this) ; 
 		this.cbMethodeAll .addActionListener(this) ;
+		this.cbAbstraite  .addActionListener(this) ;
 
 		this.majIhm(); 
 		
@@ -111,6 +115,11 @@ public class PanelEdition extends JPanel implements ActionListener
 		if (e.getSource() == this.cbMethodeAll)
 		{
 			setToutesCheckBox(this.lstCheckBoxMethode, this.cbMethodeAll.isSelected());
+		}
+
+		if(e.getSource() == this.cbAbstraite)
+		{
+			this.estAbstraite = this.cbAbstraite.isSelected();
 		}
 
 		if (this.lstCheckBoxAttribut.contains(e.getSource()))
@@ -177,7 +186,17 @@ public class PanelEdition extends JPanel implements ActionListener
 		{
 			String nom = this.txtNom.getText().trim();
 
-			if ( !this.ctrl.modifierClasse(this.nameClasse, nom, (String) this.cbVisibilite.getSelectedItem(), (String) this.cbStereotype.getSelectedItem()) )
+			String stereotype = (String) this.cbStereotype.getSelectedItem();
+
+			if ( this.ctrl.stereotypeIncompatible(this.nameClasse, stereotype) )
+			{
+				int choix = JOptionPane.showConfirmDialog(this, "Attention : des liens vers cette classe ne correspondent plus à " + stereotype + "\n( généralisation vers une interface, ou implémentation vers une classe ).\nAppliquer quand même ?", "Liens incohérents", JOptionPane.YES_NO_OPTION);
+
+				if ( choix != JOptionPane.YES_OPTION )
+					return;
+			}
+
+			if ( !this.ctrl.modifierClasse(this.nameClasse, nom, (String) this.cbVisibilite.getSelectedItem(), (String) this.cbStereotype.getSelectedItem(), this.estAbstraite) )
 			{
 				JOptionPane.showMessageDialog(this, "Le nom de la classe est vide ou déjà utilisé", "Erreur", JOptionPane.ERROR_MESSAGE);
 				return;
@@ -347,6 +366,8 @@ public class PanelEdition extends JPanel implements ActionListener
 			panelClasse.add(this.cbVisibilite);
 			panelClasse.add(new JLabel("Stéréotype :"));
 			panelClasse.add(this.cbStereotype);
+			panelClasse.add(new JLabel("Abstraite :"));
+			panelClasse.add(this.cbAbstraite);
 
 			// Bloc des attributs
 			JPanel panelListeAttributs = new JPanel();

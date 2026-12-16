@@ -261,7 +261,7 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
 
 			for ( int lig = 0; lig < nbLignes; lig++ )
 				for ( int col = 0; col < 2; col ++ )
-					tab[lig][col] = this.tableParametres.getValueAt(lig, col).toString();
+					tab[lig][col] = (this.tableParametres.getValueAt(lig, col).toString()).trim();
 
 			if ( !this.ctrl.estIdentifiant(nom) )
 			{
@@ -276,6 +276,17 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
 					JOptionPane.showMessageDialog(this, "Nom de paramètre invalide : " + tab[lig][0], "Erreur", JOptionPane.ERROR_MESSAGE);
 					return;
 				}
+			}
+			if ( estAbstract && estStatique )
+			{
+				JOptionPane.showMessageDialog(this, "Une méthode ne peut pas être abstract et static à la fois.", "Erreur", JOptionPane.ERROR_MESSAGE);
+				return;
+			}
+
+			if ( estAbstract && this.clsSelectionnee != null && !this.ctrl.peutAvoirMethodeAbstraite(this.clsSelectionnee) )
+			{
+				JOptionPane.showMessageDialog(this, "Une méthode abstract n'est possible que dans une classe abstract ou une interface.", "Erreur", JOptionPane.ERROR_MESSAGE);
+				return;
 			}
 
 			if ( this.clsSelectionnee != null && !this.ctrl.changerMethode(this.clsSelectionnee, this.index, nom, retour, v, estStatique, estAbstract, tab) )

@@ -221,7 +221,7 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 		FontMetrics metriquesNormales = g.getFontMetrics(POLICE_NORMALE);
 		FontMetrics metriquesTitre    = g.getFontMetrics(POLICE_TITRE);
 
-		this.lstNomClasse = this.ctrl.getNomClasse();
+		this.lstNomClasse = this.ctrl.getNomClasseVisibles();
 
 		for (String nomClasse : this.lstNomClasse)
 		{
@@ -408,8 +408,8 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 
 			this.dessinerChemin(g2, chemin, typeRelation, multDepart, multArrivee);
 
-			if (!estReflexive)
-				this.dessinerLienClasseAssociation(g2, i, this.milieuDuChemin(chemin));
+			
+			this.dessinerLienClasseAssociation(g2, i, this.milieuDuChemin(chemin));
 		}
 	}
 
@@ -634,6 +634,30 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 		this.dessinerEmbout      (g2, avantArrivee.x, avantArrivee.y, arrivee.x, arrivee.y, typeRelation);
 		this.dessinerMultiplicite(g2, depart.x , depart.y , apresDepart .x, apresDepart .y, multDepart );
 		this.dessinerMultiplicite(g2, arrivee.x, arrivee.y, avantArrivee.x, avantArrivee.y, multArrivee);
+	}
+
+	/** Écrit un rôle près de la classe, de l'autre côté du trait que la multiplicité. */
+	private void dessinerRole(Graphics2D g2, Point2D.Double ancre, Point2D.Double vers, String role)
+	{
+		if (role == null || role.trim().isEmpty()) return;
+
+		FontMetrics fm = g2.getFontMetrics();
+		double dx = vers.x - ancre.x;
+		double dy = vers.y - ancre.y;
+		double x, y;
+
+		if (Math.abs(dx) >= Math.abs(dy))   // trait horizontal : sous le trait
+		{
+			x = (dx >= 0) ? ancre.x + 5 : ancre.x - 5 - fm.stringWidth(role);
+			y = ancre.y + fm.getAscent() + 2;
+		}
+		else                                // trait vertical : à gauche du trait
+		{
+			x = ancre.x - 3 - fm.stringWidth(role);
+			y = (dy >= 0) ? ancre.y + fm.getAscent() + 3 : ancre.y - 5;
+		}
+
+		g2.drawString(role, (float) x, (float) y);
 	}
 
 	/** Trait pointillé entre le milieu du lien et la classe-association (s'il y en a une). */

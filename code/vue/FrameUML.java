@@ -321,7 +321,7 @@ public class FrameUML extends JFrame implements ActionListener
 		}
 
 		if (e.getSource() == this.menuiFichierQuitter)
-			this.dispose();
+			System.exit(0);
 
 		/* ---------- MENU AFFICHAGE ---------- */
 
@@ -501,7 +501,9 @@ public class FrameUML extends JFrame implements ActionListener
 
 			if ( this.ctrl.getFile() == null )
 			{
-				this.enregistrerSous();
+				if ( this.ctrl.getUml() != null)
+					this.enregistrerSous();
+				
 				return;
 			}
 

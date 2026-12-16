@@ -99,7 +99,7 @@ public class Attribut extends Membre
         String sRet = "<attribut ";
 
         if ( this.estConstante() )
-            sRet += String.format("%-25s", "nom=\"" + this.getNom().toUpperCase() + "\" ");
+            sRet += String.format("%-25s", "nom=\"" + this.getNom() + "\" ");
         else
             sRet += String.format("%-25s", "nom=\"" + this.getNom() + "\" ");
 
