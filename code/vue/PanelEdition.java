@@ -20,10 +20,10 @@ import java.awt.event.ActionListener;
 
 public class PanelEdition extends JPanel implements ActionListener
 {
-	private static final String[] TAB_VISIBILITE = { "PUBLIC", "PRIVATE", "PROTECTED", "PACKAGE" };
+	private static final String[] TAB_VISIBILITE = { "PUBLIC", "PRIVATE", "PROTECTED"};
 	private static final String[] TAB_STEREOTYPE = { "CLASS", "INTERFACE", "ENUMERATION" };
 
-	private Controleur          ctrl;
+	private Controleur            ctrl;
 	
 	private JButton               btnAjouterAttribut   ;
 	private JButton               btnAjouterMethodes   ;
@@ -196,7 +196,7 @@ public class PanelEdition extends JPanel implements ActionListener
 					return;
 			}
 
-			if ( !this.ctrl.modifierClasse(this.nameClasse, nom, (String) this.cbVisibilite.getSelectedItem(), (String) this.cbStereotype.getSelectedItem(), this.estAbstraite) )
+			if ( !this.ctrl.modifierClasse(this.nameClasse, nom, (String) this.cbVisibilite.getSelectedItem(), (String) this.cbStereotype.getSelectedItem(), this.estAbstraite))
 			{
 				JOptionPane.showMessageDialog(this, "Le nom de la classe est vide ou déjà utilisé", "Erreur", JOptionPane.ERROR_MESSAGE);
 				return;
@@ -326,6 +326,9 @@ public class PanelEdition extends JPanel implements ActionListener
 		if (this.nameClasse != null)
 			infosClasse = this.ctrl.getInfosClasse(this.nameClasse);
 
+		if ( infosClasse == null )
+			this.nameClasse = null;
+
 		
 		// la fenêtre Ajouter / Modifier ne doit pas rester ouverte sur un état périmé
 		if (this.frameSecondaire != null)
@@ -358,7 +361,7 @@ public class PanelEdition extends JPanel implements ActionListener
 			this.cbVisibilite.setSelectedItem(infosClasse[1]);
 			this.cbStereotype.setSelectedItem(infosClasse[2]);
 
-			JPanel panelClasse = new JPanel(new GridLayout(3, 2, 5, 5));
+			JPanel panelClasse = new JPanel(new GridLayout(4, 2, 5, 5));
 
 			panelClasse.add(new JLabel("Nom :"       ));
 			panelClasse.add(this.txtNom);

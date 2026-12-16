@@ -125,51 +125,54 @@ public class Controleur
 
 	public String[] getInfosAttribut ( String nomClasse, int index)
 	{
-		if (this.diag == null || index < 0 || index > this.diag.getAllClasse().size() )
-			return null;
+		Classe   classe ;
+		Attribut attribut ;
 
-		for ( Classe classe : this.diag.getAllClasse() )
-		{
-			if ( classe.getNom().equals(nomClasse))
-			{
-				Attribut attribut = classe.getAttributs().get(index);
 
-				return new String[] {	attribut.getNom(),
-										attribut.getType(),
-										attribut.getMultAttribut(),
-										attribut.getVisibilite().getNom(),
-										String.valueOf(attribut.estConstante()),
-										String.valueOf(attribut.estStatique())
-									};
-			}
-		}
+		if ( this.diag == null ) {return null ;}
 
-		return null;
+		classe = this.diag.getClasse(nomClasse);
+
+
+		if ( classe == null || index < 0 || index >= classe.getAttributs().size() ) { return null ;}
+
+		attribut = classe.getAttributs().get(index);
+
+
+		return new String[] {	
+								attribut.getNom() ,
+								attribut.getType(),
+								attribut.getMultAttribut(),
+								attribut.getVisibilite().getNom(),
+								String.valueOf( attribut.estConstante() ),
+								String.valueOf( attribut.estStatique() )
+							};
 	}
 
 
 	public String[] getInfosMethodes ( String nomClasse, int index)
 	{
-		if (this.diag == null || index < 0 || index > this.diag.getAllClasse().size() )
-			return null;
+		Classe  classe;
+		Methode methode;
 
-		for ( Classe classe : this.diag.getAllClasse() )
-		{
-			if ( classe.getNom().equals(nomClasse))
-			{
-				
-				Methode methode = classe.getMethodes().get(index);
 
-				return new String[] {	methode.getNom(),
-										methode.getRetour(),
-										methode.getVisibilite().getNom(),
-										String.valueOf(methode.estAbstraite()),
-										String.valueOf(methode.estStatique()),
-									};
-			}
-		}
+		if ( this.diag == null ) { return null ;}
 
-		return null;
+		classe = this.diag.getClasse(nomClasse);
+
+
+		if ( classe == null || index < 0 || index >= classe.getMethodes().size() ) { return null ;}
+
+		methode = classe.getMethodes().get(index);
+
+
+		return new String[] {	
+								methode.getNom() ,
+								methode.getRetour(),
+								methode.getVisibilite().getNom(),
+								String.valueOf( methode.estAbstraite()),
+								String.valueOf( methode.estStatique())
+							};
 	}
 
 	public String[] getInfosClasse ( String nomClasse )
@@ -256,13 +259,9 @@ public class Controleur
 
 	public void supprimerClasse( String name )
 	{
-		Classe classeASupprimer = this.diag.getClasse(name);
-
-		if ( classeASupprimer != null )
-		{
-			this.diag.supprimerClasse(classeASupprimer);
-			this.majIHM();
-		}
+		this.ihm.fermerPanelEdition();
+		this.diag.supprimerClasse(this.diag.getClasse(name));
+		this.majIHM();
 	}
 
 
@@ -312,7 +311,7 @@ public class Controleur
 		List<Attribut> lstAttributs = this.diag.getClasse(nomClasse).getAttributs();
 		
 		for ( int cpt = 0; cpt < lstAttributs.size(); cpt++ )
-			if ( lstAttributs.get(cpt).getNom().equals(nom) )
+			if ( ( index == null || cpt != index ) && lstAttributs.get(cpt).getNom().equals(nom) )
 				return false;
 
 		Attribut a = new Attribut( type, constante, nom, this.convertirVisibilite(v), statique, false );
@@ -351,6 +350,12 @@ public class Controleur
 		
 		for (int lig = 0; lig < tabParam.length; lig++)
 			lstParametre.add(new Parametre(tabParam[lig][1], tabParam[lig][0]));
+
+		
+		// Refuse une méthode qui a la même signature ( même nom + mêmes types ) qu'une autre
+		for ( int cpt = 0; cpt < lstMethodes.size(); cpt++ )
+			if ( ( index == null || cpt != index ) && lstMethodes.get(cpt).aMemeSignature(nom, lstParametre) )
+				return false;
 
 		Methode m = new Methode( retour, abstraite, nom, this.convertirVisibilite(v), statique, false);
 
@@ -635,6 +640,7 @@ public class Controleur
 
 			this.file      = new File(url);   // seulement si le chargement a marché
 			this.diag      = d;
+			this.ihm.fermerPanelEdition();
 			this.ihm.majIHM();
 		}
 		catch (Exception e)
@@ -758,8 +764,6 @@ public class Controleur
 			return;   // aucun fichier ouvert
 
 		this.ouvrirFile( this.file.getAbsolutePath());   // relit le fichier depuis le disque
-		this.ihm.reinitialiser();         // vide le panel d'édition
-
 	}
 
 	//Vrai si la classe peut avoir une méthode abstract : classe abstract ou interface

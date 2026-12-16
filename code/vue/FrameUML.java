@@ -282,7 +282,9 @@ public class FrameUML extends JFrame implements ActionListener
 		this.afficherPanel(this.splitEdition, this.panelEdition, false);
 		this.panelBtn.setNomClasseSelected(null);      // plus de classe à supprimer
 		this.panelAffichage.setNomSelection(null);     // plus de classe en bleu
+		this.panelEdition.setNomClasseSelected(null);
 	}
+
 
 	/*------------------------------------- */
 	/*     Gestion des clics        		*/
@@ -304,9 +306,6 @@ public class FrameUML extends JFrame implements ActionListener
 			{
 				File file = chooser.getSelectedFile();
 				this.ctrl.ouvrirFile(file.getAbsolutePath() );
-
-				this.panelEdition.setNomClasseSelected(null);
-				this.panelArboXml.majIhm();
 			}
 		}
 
@@ -452,10 +451,13 @@ public class FrameUML extends JFrame implements ActionListener
 
 		try
 		{
-			// Impression dans le fichier .ps (imprimante virtuelle PostScript de Java)
+			StreamPrintServiceFactory[] fabriques = PrinterJob.lookupStreamPrintServices("application/postscript");
+
+			if (fabriques.length == 0)
+    			throw new IOException("Aucune imprimante PostScript disponible");
+			
 			FileOutputStream sortie = new FileOutputStream(fichierPs);
 
-			StreamPrintServiceFactory[] fabriques = PrinterJob.lookupStreamPrintServices("application/postscript");
 			StreamPrintService          service   = fabriques[0].getPrintService(sortie);
 
 			PrinterJob job = PrinterJob.getPrinterJob();
@@ -473,97 +475,91 @@ public class FrameUML extends JFrame implements ActionListener
 															fichierPdf.getAbsolutePath()).start();
 
 			if (commande.waitFor() != 0)
+			{
+				fichierPs.delete();   // on supprime le .ps intermédiaire en cas d'échec
 				throw new IOException("ps2pdf a échoué");
+			}
 
-			fichierPs.delete();   // on supprime le .ps intermédiaire
-
-			if (fabriques.length == 0)
-    			throw new IOException("Aucune imprimante PostScript disponible");
+			fichierPs.delete();   // on supprime le .ps intermédiaire en cas de succès
+			
 
 			JOptionPane.showMessageDialog(this, "Diagramme exporté :\n" + fichierPdf.getName());
 		}
 		catch (Exception ex)
 		{
 			JOptionPane.showMessageDialog(this, "Erreur lors de l'export PDF :\n" + ex.getMessage(),
-										"Erreur", JOptionPane.ERROR_MESSAGE);
+										"Erreur", JOptionPane.ERROR_MESSAGE); 
 		}
 	}
 
 
 
-		public void enregistrer()
+	public void enregistrer()
+	{
+		if ( this.ctrl.getNbClasses() == 0 )
 		{
-			if ( this.ctrl.getNbClasses() == 0 )
-			{
-				JOptionPane.showMessageDialog(this, "Le diagramme doit contenir au moins une classe");
-				return;
-			}
-
-			if ( this.ctrl.getFile() == null )
-			{
-				if ( this.ctrl.getUml() != null)
-					this.enregistrerSous();
-				
-				return;
-			}
-
-			try
-			{
-				String s = this.ctrl.getUml();
-
-				if (s == null)
-				{
-					JOptionPane.showMessageDialog(this, "Aucun diagramme à enregistrer.");
-					return;
-				}
-
-				Files.writeString(this.ctrl.getFile().toPath(), s, StandardCharsets.UTF_8);
-				File dtd = new File(this.ctrl.getFile().getParentFile(), "cadiao.dtd");
-				
-				if ( !dtd.exists() )
-					Files.copy(new File("documents/cadiao.dtd").toPath(), dtd.toPath());
-			}
-			catch ( IOException e )
-			{
-				JOptionPane.showMessageDialog(this, "Erreur lors de l'enregistrement : " + e.getMessage());
-			}
+			JOptionPane.showMessageDialog(this, "Le diagramme doit contenir au moins une classe");
+			return;
 		}
 
-
-		public void enregistrerSous()
+		if ( this.ctrl.getFile() == null )
 		{
-			JFileChooser chooser = new JFileChooser();
-			FileNameExtensionFilter filtre = new FileNameExtensionFilter("Fichier XML (*.xml)", "xml");
-
-			chooser.setFileFilter(filtre);
+			if ( this.ctrl.getUml() != null)
+				this.enregistrerSous();
 			
-			int resultat = chooser.showSaveDialog(this);
-
-			if ( resultat == JFileChooser.APPROVE_OPTION )
-			{
-				File f = chooser.getSelectedFile();
-				
-				if ( !f.getName().toLowerCase().endsWith(".xml"))
-					f = new File( f.getAbsolutePath() + ".xml");
-
-				if (f.exists())
-				{
-					int choix = JOptionPane.showConfirmDialog( this, "Ce fichier existe déjà. Voulez-vous le remplacer ?", "Confirmation", JOptionPane.YES_NO_OPTION );
-
-					if (choix != JOptionPane.YES_OPTION)
-						return;
-				}
-
-				this.ctrl.definirFile(f.getAbsolutePath());
-
-				this.enregistrer();
-			}
+			return;
 		}
 
-		public void reinitialiser()
+		try
 		{
-			this.panelAffichage.setNomSelection(null);
-			this.panelEdition.setNomClasseSelected(null);
-			this.panelArboXml.majIhm();
+			String s = this.ctrl.getUml();
+
+			if (s == null)
+			{
+				JOptionPane.showMessageDialog(this, "Aucun diagramme à enregistrer.");
+				return;
+			}
+
+			Files.writeString(this.ctrl.getFile().toPath(), s, StandardCharsets.UTF_8);
+			File dtd = new File(this.ctrl.getFile().getParentFile(), "cadiao.dtd");
+			
+			if ( !dtd.exists() )
+				Files.copy(new File("documents/cadiao.dtd").toPath(), dtd.toPath());
 		}
+		catch ( IOException e )
+		{
+			JOptionPane.showMessageDialog(this, "Erreur lors de l'enregistrement : " + e.getMessage());
+		}
+	}
+
+
+	public void enregistrerSous()
+	{
+		JFileChooser chooser = new JFileChooser();
+		FileNameExtensionFilter filtre = new FileNameExtensionFilter("Fichier XML (*.xml)", "xml");
+
+		chooser.setFileFilter(filtre);
+		
+		int resultat = chooser.showSaveDialog(this);
+
+		if ( resultat == JFileChooser.APPROVE_OPTION )
+		{
+			File f = chooser.getSelectedFile();
+			
+			if ( !f.getName().toLowerCase().endsWith(".xml"))
+				f = new File( f.getAbsolutePath() + ".xml");
+
+			if (f.exists())
+			{
+				int choix = JOptionPane.showConfirmDialog( this, "Ce fichier existe déjà. Voulez-vous le remplacer ?", "Confirmation", JOptionPane.YES_NO_OPTION );
+
+				if (choix != JOptionPane.YES_OPTION)
+					return;
+			}
+
+			this.ctrl.definirFile(f.getAbsolutePath());
+
+			this.enregistrer();
+		}
+	}
 }

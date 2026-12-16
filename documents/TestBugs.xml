@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE diagramme SYSTEM "cadiao.dtd">
+
+<!--
+    Fichier de test de TOUS les points du guide de correction ( 1.1 à 1.21 ).
+    A mettre dans le dossier documents/ ( à côté de cadiao.dtd ).
+
+    Les points 1.11 et 1.17 testent un fichier REFUSÉ : leurs lignes sont en
+    commentaire ( blocs « A DECOMMENTER » ). Décommenter UN bloc à la fois,
+    ouvrir le fichier, vérifier le message, puis remettre le commentaire.
+
+    1.1  Cliquer sur Revue, « Supprimer une classe » : le panel se ferme, pas d'erreur.
+         « Ajouter une classe » puis « Réinitialiser » : pas d'erreur.
+    1.2  Ouvrir, Enregistrer, rouvrir : le fichier se rouvre ( List<String> et & dans le nom ).
+    1.3  Cliquer sur Livre : la liste Visibilité ne propose pas PACKAGE.
+    1.4  Cliquer sur Ressource : « abstraite » est cochée ; Appliquer la laisse abstraite.
+    1.5  Déplacer une classe puis fermer ( croix, Ctrl+Q, Ouvrir, Réinitialiser ) :
+         proposition d'enregistrer ; Annuler garde la fenêtre ouverte.
+    1.6  Livre, Modifier « code », type int, Confirmer : accepté.
+    1.7  Ressource : décocher « abstraite », Appliquer : refusé ( getPrix est abstract ).
+    1.8  Mode liens, généralisations refusées : Livre vers Revue ( héritage multiple ),
+         Ressource vers Livre ( cycle ), Etat vers Ressource ( énumération ),
+         Livre vers Pretable ( classe vers interface ) ;
+         implémentation refusée : Pretable vers Pretable2 ( une interface n'implémente pas ).
+    1.9  Livre, ajouter getCode() : refusé ; getCode( n : int ) : accepté.
+    1.10 Ressource, ajouter une méthode private + abstract : refusée.
+    1.11 Blocs A DECOMMENTER n°1, n°2, n°3 : message clair, fichier refusé.
+    1.12 Les rôles emprunteur, empruntes, parrain, filleuls, etat sont dessinés.
+    1.13 Archive est masquée : la case « Afficher » permet de la réafficher.
+    1.14 Cliquer sur une classe : Nom / Visibilité / Stéréotype / Abstraite bien alignés.
+    1.15 Exporter en PDF : pas de .ps qui reste en cas d'erreur.
+    1.16 Livre, ajouter un attribut de multiplicité 5..2 : refusé ( 2..10 accepté ).
+    1.17 Bloc A DECOMMENTER n°4 : le message donne la ligne et l'erreur.
+    1.18 Interne ( index des attributs ) : pas testable à la main.
+    1.19 Lien Livre - Etat en 1 / 1 : les multiplicités restent affichées.
+    1.20 Pretable et Ressource : <<interface>> au-dessus du nom, {abstract} sous le nom.
+    1.21 Lancer l'appli depuis un autre dossier, Enregistrer sous ailleurs : cadiao.dtd copiée.
+-->
+
+<diagramme nom="Mediatheque &amp; Co">
+
+<!-- Classe abstraite avec une méthode abstract : 1.4, 1.7, 1.10, 1.20 -->
+<classe nom="Ressource" abstract="true" positionX="380" positionY="40">
+    <attribut nom="titre"    type="String"/>
+    <methode  nom="getTitre" retour="String"/>
+    <methode  nom="getPrix"  retour="double" abstract="true"/>
+</classe>
+
+<!-- Interfaces : 1.8 ( classe vers interface, interface qui implémente ), 1.20 -->
+<classe nom="Pretable" stereotype="interface" positionX="660" positionY="40">
+    <methode nom="preter" retour="boolean"/>
+</classe>
+
+<classe nom="Pretable2" stereotype="interface" positionX="880" positionY="40">
+    <methode nom="rendre"/>
+</classe>
+
+<!-- Classe fille : 1.2 ( type List<String> ), 1.3, 1.6, 1.8, 1.9, 1.16 -->
+<classe nom="Livre" positionX="380" positionY="280">
+    <attribut nom="code"    type="String"/>
+    <attribut nom="auteurs" type="List&lt;String&gt;"/>
+    <attribut nom="NB_MAX"  type="int" visibilite="public" static="true" constante="true"/>
+    <methode  nom="getCode" retour="String"/>
+    <methode  nom="setCode">
+        <parametre type="String" nom="code"/>
+    </methode>
+    <methode  nom="getPrix" retour="double"/>
+    <methode  nom="preter"  retour="boolean"/>
+</classe>
+
+<!-- Deuxième classe fille : 2e parent possible pour l'héritage multiple ( 1.8 ), classe à supprimer ( 1.1 ) -->
+<classe nom="Revue" positionX="120" positionY="280">
+    <attribut nom="numero"  type="int"/>
+    <methode  nom="getPrix" retour="double"/>
+</classe>
+
+<!-- Énumération : 1.8 -->
+<classe nom="Etat" stereotype="enumeration" positionX="660" positionY="280">
+    <attribut nom="DISPONIBLE" type="Etat" visibilite="public" static="true" constante="true"/>
+    <attribut nom="PRETE"      type="Etat" visibilite="public" static="true" constante="true"/>
+</classe>
+
+<!-- Association avec rôles ( 1.12 ) et association réflexive -->
+<classe nom="Adherent" positionX="40" positionY="520">
+    <attribut nom="nom"    type="String"/>
+    <methode  nom="getNom" retour="String"/>
+</classe>
+
+<!-- Classe d'association -->
+<classe nom="Emprunt" positionX="380" positionY="560">
+    <attribut nom="dateRetour" type="String"/>
+</classe>
+
+<!-- Classe masquée : 1.13 -->
+<classe nom="Archive" masquer="true" positionX="660" positionY="520">
+    <attribut nom="annee" type="int"/>
+</classe>
+
+<!-- A DECOMMENTER n°1 ( 1.11 ) : deux classes du même nom.
+     Attendu : « Deux classes s'appellent Livre. »
+<classe nom="Livre" positionX="880" positionY="280">
+    <attribut nom="numero" type="int"/>
+</classe>
+-->
+
+<!-- A DECOMMENTER n°4 ( 1.17 ) : balise mal fermée.
+     Attendu : un message qui donne la ligne et l'erreur ( pas seulement « XML mal écrit » ).
+<classe nom="Casse" positionX="880" positionY="520">
+    <attribut nom="x" type="int">
+</classe>
+-->
+
+
+<relation type="generalisation" depart="Livre"    arrive="Ressource" multDepart="1"    multArrive="1"/>
+<relation type="generalisation" depart="Revue"    arrive="Ressource" multDepart="1"    multArrive="1"/>
+<relation type="implementation" depart="Livre"    arrive="Pretable"  multDepart="1"    multArrive="1"/>
+
+<!-- 1.12 : rôles emprunteur / empruntes, classe d'association Emprunt -->
+<relation type="association"    depart="Adherent" arrive="Livre"     multDepart="0..1" multArrive="0..*"
+          roleDepart="emprunteur" roleArrive="empruntes" classeAssoc="Emprunt"/>
+
+<!-- 1.19 : vraie association 1 / 1, ses multiplicités doivent rester affichées -->
+<relation type="association"    depart="Livre"    arrive="Etat"      multDepart="1"    multArrive="1"
+          roleArrive="etat"/>
+
+<!-- Association réflexive avec rôles ( 1.12 ) -->
+<relation type="association"    depart="Adherent" arrive="Adherent"  multDepart="0..1" multArrive="0..*"
+          roleDepart="parrain" roleArrive="filleuls"/>
+
+<!-- A DECOMMENTER n°2 ( 1.11 ) : relation vers une classe inconnue ( « Livr » ).
+     Attendu : « Relation vers une classe inconnue : Adherent -> Livr »
+<relation type="association"    depart="Adherent" arrive="Livr"      multDepart="1"    multArrive="*"/>
+-->
+
+<!-- A DECOMMENTER n°3 ( 1.11 ) : classe d'association inconnue ( « Emprun » ).
+     Attendu : « Classe d'association inconnue : Emprun »
+<relation type="association"    depart="Revue"    arrive="Adherent"  multDepart="1"    multArrive="*"    classeAssoc="Emprun"/>
+-->
+
+</diagramme>

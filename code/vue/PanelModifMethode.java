@@ -4,7 +4,6 @@ import code.Controleur;
 
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
-import java.awt.Dimension;
 import java.awt.Window;
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
@@ -280,6 +279,13 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
 			if ( estAbstract && estStatique )
 			{
 				JOptionPane.showMessageDialog(this, "Une méthode ne peut pas être abstract et static à la fois.", "Erreur", JOptionPane.ERROR_MESSAGE);
+				return;
+			}
+
+
+			if ( estAbstract && v.equals("private") )
+			{
+				JOptionPane.showMessageDialog(this, "Une méthode abstract ne peut pas être private.", "Erreur", JOptionPane.ERROR_MESSAGE);
 				return;
 			}
 

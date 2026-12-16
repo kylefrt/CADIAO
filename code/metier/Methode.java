@@ -166,6 +166,19 @@ public class Methode extends Membre
 		return sRet;
 	}
 
+	/** @return true si la méthode a ce nom et les mêmes types de paramètres, dans le même ordre */
+	public boolean aMemeSignature ( String nom, List<Parametre> lstParam )
+	{
+		if ( !this.getNom().equals(nom) || this.lstParametres.size() != lstParam.size() )
+			return false;
+
+		for ( int cpt = 0; cpt < lstParam.size(); cpt++ )
+			if ( !this.lstParametres.get(cpt).getType().equals(lstParam.get(cpt).getType()) )
+				return false;
+
+		return true;
+	}
+
 
 	/**
 	 * Retourne la représentation textuelle de la méthode.
@@ -203,4 +216,5 @@ public class Methode extends Membre
 		
 		return sRet;
 	}
+
 }
