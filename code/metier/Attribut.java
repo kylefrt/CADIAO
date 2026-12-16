@@ -32,7 +32,7 @@ public class Attribut extends Membre
 
     /**
      * Construit un attribut d'une classe.
-     * Un attribut n'a pas de multiplicité par défaut.
+     * Un attribut n'a aucune multiplicité par défaut.
      * 
      * @param type        Type associé à l'attribut ( int, String, etc. )
      * @param constante   Indique si l'attribut est constante
@@ -152,7 +152,6 @@ public class Attribut extends Membre
             }
             return sb.toString();
         }
-        
 
         return sRet;
     }
