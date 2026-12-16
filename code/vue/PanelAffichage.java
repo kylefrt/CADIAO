@@ -383,21 +383,21 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 
 		for (int i = 0; i < this.ctrl.getNbRelations(); i++)
 		{
-			int indexDepart  = this.lstNomClasse.indexOf(this.ctrl.getRelationDepart (i));
-			int indexArrivee = this.lstNomClasse.indexOf(this.ctrl.getRelationArrivee(i));
+			String[] lien         = this.ctrl.getInfosRelation(i);
+			int      indexDepart  = this.lstNomClasse.indexOf(lien[1]);
+			int      indexArrivee = this.lstNomClasse.indexOf(lien[2]);
 			
 			if (indexDepart == -1 || indexArrivee == -1) 
 				continue;
 
-			String typeRelation = this.ctrl.getRelationType(i);
-			String multDepart   = this.ctrl.getRelationMultDepart(i);
-			String multArrivee  = this.ctrl.getRelationMultArrive(i);
+			// Seule une association affiche ses multiplicités ( même 1 et 1 )
+			String multDepart  = null;
+			String multArrivee = null;
 
-			// Une relation 1 -- 1 n'affiche pas ses multiplicités
-			if (this.estUn(multDepart) && this.estUn(multArrivee))
+			if (this.ctrl.aDesMultiplicites(lien[0]))
 			{
-				multDepart  = null;
-				multArrivee = null;
+				multDepart  = lien[3];
+				multArrivee = lien[4];
 			}
 
 			boolean estReflexive = (indexDepart == indexArrivee);
@@ -406,10 +406,14 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 				? this.calculerCheminReflexif(this.lstBoites.get(indexDepart), nbLiensParCote[indexDepart])
 				: this.calculerCheminEntreDeuxClasses(indexDepart, indexArrivee, nbLiensParCote, couloirsX, couloirsY);
 
-			this.dessinerChemin(g2, chemin, typeRelation, multDepart, multArrivee);
+			this.dessinerChemin(g2, chemin, i, multDepart, multArrivee);
 
-			
-			this.dessinerLienClasseAssociation(g2, i, this.milieuDuChemin(chemin));
+			// Rôles : près de chaque classe, de l'autre côté du trait que la multiplicité
+			int dernier = chemin.size() - 1;
+			this.dessinerRole(g2, chemin.get(0)      , chemin.get(1)          , lien[5]);
+			this.dessinerRole(g2, chemin.get(dernier), chemin.get(dernier - 1), lien[6]);
+
+			this.dessinerLienClasseAssociation(g2, lien[7], this.milieuDuChemin(chemin));
 		}
 	}
 
@@ -611,10 +615,10 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 	/* ------------------------------------------------------------ */
 
 	/** Trace le chemin, puis l'embout au bout et les multiplicités aux deux extrémités. */
-	private void dessinerChemin(Graphics2D g2, List<Point2D.Double> chemin, String typeRelation, String multDepart, String multArrivee)
+	private void dessinerChemin(Graphics2D g2, List<Point2D.Double> chemin, int indexRelation, String multDepart, String multArrivee)
 	{
 		Stroke traitPrecedent = g2.getStroke();
-		if (this.typeContient(typeRelation, "IMPLEMENTATION", "REALISATION", "DEPENDANCE"))
+		if (this.ctrl.estRelationPointillee(indexRelation))
 			g2.setStroke(TRAIT_POINTILLE);
 
 		for (int cpt = 0; cpt < chemin.size() - 1; cpt++)
@@ -631,7 +635,7 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 		Point2D.Double arrivee      = chemin.get(chemin.size() - 1);
 		Point2D.Double avantArrivee = chemin.get(chemin.size() - 2);
 
-		this.dessinerEmbout      (g2, avantArrivee.x, avantArrivee.y, arrivee.x, arrivee.y, typeRelation);
+		this.dessinerEmbout      (g2, avantArrivee.x, avantArrivee.y, arrivee.x, arrivee.y, this.ctrl.estRelationHierarchique(indexRelation));
 		this.dessinerMultiplicite(g2, depart.x , depart.y , apresDepart .x, apresDepart .y, multDepart );
 		this.dessinerMultiplicite(g2, arrivee.x, arrivee.y, avantArrivee.x, avantArrivee.y, multArrivee);
 	}
@@ -661,9 +665,8 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 	}
 
 	/** Trait pointillé entre le milieu du lien et la classe-association (s'il y en a une). */
-	private void dessinerLienClasseAssociation(Graphics2D g2, int indexRelation, Point2D.Double milieuLien)
+	private void dessinerLienClasseAssociation(Graphics2D g2, String nomAssociation, Point2D.Double milieuLien)
 	{
-		String nomAssociation = this.ctrl.getRelationClassAssoc(indexRelation);
 		if (nomAssociation == null) return;
 
 		int indexAssociation = this.lstNomClasse.indexOf(nomAssociation);
@@ -685,9 +688,8 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 		g2.setStroke(traitPrecedent);
 	}
 
-	private void dessinerEmbout(Graphics2D g2, double xOrigine, double yOrigine, double xPointe, double yPointe, String type)
+	private void dessinerEmbout(Graphics2D g2, double xOrigine, double yOrigine, double xPointe, double yPointe, boolean estTriangle)
 	{
-		boolean estTriangle = this.typeContient(type, "HERITAGE", "GENERALISATION", "IMPLEMENTATION");
 
 		double angle  = Math.atan2(yPointe - yOrigine, xPointe - xOrigine);
 		double taille = 12;
@@ -734,19 +736,6 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 	/** Échange x et y : sert à traiter un lien vertical comme un lien horizontal. */
 	private Rectangle2D.Double transposer(Rectangle2D.Double r) { return new Rectangle2D.Double(r.y, r.x, r.height, r.width); }
 	private Point2D.Double     transposer(Point2D.Double p)     { return new Point2D.Double(p.y, p.x); }
-
-	private boolean typeContient(String type, String... motsCles)
-	{
-		String typeMajuscules = type.toUpperCase();
-		for (String mot : motsCles)
-			if (typeMajuscules.contains(mot)) return true;
-		return false;
-	}
-
-	private boolean estUn(String multiplicite)
-	{
-		return multiplicite != null && multiplicite.trim().equals("1");
-	}
 
 	private boolean estProche(List<Double> liste, double valeur, double marge)
 	{

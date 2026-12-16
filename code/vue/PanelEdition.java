@@ -50,7 +50,6 @@ public class PanelEdition extends JPanel implements ActionListener
 
 	private PanelLiens            panelLiens;
 	private boolean               modeLiens ;
-	private boolean               estAbstraite;
 
 
 	public PanelEdition( Controleur ctrl)
@@ -98,7 +97,6 @@ public class PanelEdition extends JPanel implements ActionListener
 
 		this.cbAttributAll.addActionListener(this) ; 
 		this.cbMethodeAll .addActionListener(this) ;
-		this.cbAbstraite  .addActionListener(this) ;
 
 		this.majIhm(); 
 		
@@ -117,10 +115,7 @@ public class PanelEdition extends JPanel implements ActionListener
 			setToutesCheckBox(this.lstCheckBoxMethode, this.cbMethodeAll.isSelected());
 		}
 
-		if(e.getSource() == this.cbAbstraite)
-		{
-			this.estAbstraite = this.cbAbstraite.isSelected();
-		}
+	
 
 		if (this.lstCheckBoxAttribut.contains(e.getSource()))
 		{
@@ -196,9 +191,10 @@ public class PanelEdition extends JPanel implements ActionListener
 					return;
 			}
 
-			if ( !this.ctrl.modifierClasse(this.nameClasse, nom, (String) this.cbVisibilite.getSelectedItem(), (String) this.cbStereotype.getSelectedItem(), this.estAbstraite))
+			String erreur = this.ctrl.modifierClasse(this.nameClasse , nom , (String) this.cbVisibilite.getSelectedItem() , stereotype , this.cbAbstraite.isSelected() );
+			if ( erreur != null )
 			{
-				JOptionPane.showMessageDialog(this, "Le nom de la classe est vide ou déjà utilisé", "Erreur", JOptionPane.ERROR_MESSAGE);
+				JOptionPane.showMessageDialog(this, erreur, "Erreur", JOptionPane.ERROR_MESSAGE);
 				return;
 			}
 
@@ -359,7 +355,7 @@ public class PanelEdition extends JPanel implements ActionListener
 			// Haut : nom, visibilité et stéréotype de la classe
 			this.txtNom      .setText(infosClasse[0]);
 			this.cbVisibilite.setSelectedItem(infosClasse[1]);
-			this.cbStereotype.setSelectedItem(infosClasse[2]);
+			this.cbAbstraite .setSelected( Boolean.parseBoolean(infosClasse[3]) );
 
 			JPanel panelClasse = new JPanel(new GridLayout(4, 2, 5, 5));
 

@@ -185,8 +185,8 @@ public class Classe
 	 */
 	public void deplacer ( double x , double y )
 	{
-		this.x = x;
-		this.y = y;
+		this.x = Math.max(0, x);
+		this.y = Math.max(0, y);
 	}
 
 	/**
@@ -238,6 +238,129 @@ public class Classe
 	}
 
 
+	/** 
+	 * @return { nom, visibilité, stéréotype, abstraite, masquer } 
+	 */
+	public String[] getInfos ()
+	{
+		return new String[] {	this.nom, 
+								this.visibilite.getNom(), 
+								this.stereotype.getNom(), 
+								String.valueOf(this.abstraite),
+								String.valueOf(this.masquer)    
+							};
+	}
+
+	
+	/** 
+	 * @param visiblesSeulement true pour ignorer les attributs masqués
+	 */
+	public List<String> getTextesAttributs ( boolean visiblesSeulement )
+	{
+		List<String> lst = new ArrayList<String>();
+
+		for ( Attribut a : this.lstAttribut )
+			if ( !visiblesSeulement || !a.estMasquer() )
+				lst.add(a.toString());
+
+		return lst;
+	}
+
+	/** 
+	 * @param visiblesSeulement true pour ignorer les attributs masqués
+	 */
+	public List<String> getTextesMethodes ( boolean visiblesSeulement )
+	{
+		List<String> lst = new ArrayList<String>();
+
+		for ( Methode m : this.lstMethode )
+			if ( !visiblesSeulement || !m.estMasquer() )
+				lst.add(m.toString());
+
+		return lst;
+	}
+
+
+	/**
+	 * @return { nom, type, multiplicité, visibilité, constante, statique }, ou null si l'indice est faux 
+	 */
+	public String[] getInfosAttribut ( int indice )
+	{
+		if ( indice < 0 || indice >= this.lstAttribut.size() ) return null;
+		
+		Attribut a = this.lstAttribut.get(indice);
+		
+		return new String[] {   a.getNom (), 
+			                    a.getType(),
+								a.getMultAttribut(), 
+								a.getVisibilite().getNom(),
+								String.valueOf(a.estConstante()),
+								String.valueOf(a.estStatique()) 	
+							};
+	}
+
+	/** 
+	 * @return { nom, retour, visibilité, abstraite, statique }, ou null si l'indice est faux 
+	 */
+	public String[] getInfosMethode ( int indice )
+	{
+		if ( indice < 0 || indice >= this.lstMethode.size() ) return null;
+	
+		Methode m = this.lstMethode.get(indice);
+		
+		return new String[] {    m.getNom(), 
+			                     m.getRetour(),
+								 m.getVisibilite().getNom(),
+								 String.valueOf(m.estAbstraite()),
+								 String.valueOf(m.estStatique()) 
+							};
+	}
+
+
+	/** 
+	 * @return [ligne][0 = nom, 1 = type] des paramètres, ou null si l'indice est faux 
+	 */
+	public String[][] getParametresMethode ( int indice )
+	{
+		String[][] tab ;
+
+		if ( indice < 0 || indice >= this.lstMethode.size() ) return null;
+		
+		List<Parametre> lstParam = this.lstMethode.get(indice).getParametres();
+		
+		tab = new String[lstParam.size()][2];
+		
+		for ( int lig = 0; lig < lstParam.size(); lig++ )
+		{
+			tab[lig][0] = lstParam.get(lig).getNom ();
+			tab[lig][1] = lstParam.get(lig).getType();
+		}
+
+		return tab;
+	}
+
+	/** @return true si la classe peut avoir une méthode abstract : classe abstract ou interface */
+	public boolean peutAvoirMethodeAbstraite ()
+	{
+		return this.abstraite || this.stereotype == EStereotype.INTERFACE;
+	}
+
+	/** @return true si au moins une méthode de la classe est abstract */
+	public boolean aMethodeAbstraite ()
+	{
+		for ( Methode m : this.lstMethode )
+			if ( m.estAbstraite() ) return true;
+
+		return false;
+	}
+
+	public boolean estAttributMasque ( int indice ) { return this.lstAttribut.get(indice).estMasquer() ;}
+	public boolean estMethodeMasquee ( int indice ) { return this.lstMethode .get(indice).estMasquer() ;}
+	
+	public void setAttributMasque ( int indice , boolean masque ) { this.lstAttribut.get(indice).setMasquer(masque) ;}
+	public void setMethodeMasquee ( int indice , boolean masque ) { this.lstMethode .get(indice).setMasquer(masque) ;}
+	
+
 	/**
 	 * Permet de transformer la classe en langage UML suivant la DTD de cadiao.
 	 * Les propriétés ayant leur valeur par défaut ne sont pas affichées
@@ -259,7 +382,7 @@ public class Classe
 			sRet += String.format("%-23s", "visibilite=\"" + this.visibilite.getNom().toLowerCase() + "\" ");
 		
 		if ( this.estAbstraite())
-			sRet += String.format("%-17s", "abstract=\""   + this.estAbstraite() + "\" ");
+			sRet += String.format("%-17s", "abstract=\""   + this.estAbstraite()      + "\" ");
 		
 		if ( this.getX() != 0)
 			sRet += String.format("%-16s", "positionX=\""  + (int) Math.round(this.x) + "\" ");
@@ -268,7 +391,7 @@ public class Classe
 			sRet += String.format("%-16s", "positionY=\""  + (int) Math.round(this.y) + "\" ");
 		
 		if ( this.estMasquer())
-			sRet += String.format("%-16s", "masquer=\""    + this.estMasquer() + "\" ");
+			sRet += String.format("%-16s", "masquer=\""    + this.estMasquer()        + "\" ");
 
 		sRet += ">\n\n";
 
@@ -283,6 +406,103 @@ public class Classe
 		sRet += "\n</classe>\n\n\n\n";
 
 		return sRet;
+	}
+
+	/** Crée ( indice == null ) ou remplace l'attribut n°indice.
+	* @return null si tout va bien, sinon le message d'erreur à
+	afficher */
+	public String changerAttribut ( Integer     indice ,     String nom      , String type, String mult, 
+									EVisibilite visibilite , boolean statique , boolean constante )
+	{
+		if ( constante && nom != null ) nom = nom.toUpperCase();
+
+		if ( !Regles.estIdentifiant(nom) ) 
+			return "Nom d'attribut invalide : lettres, chiffres et _ seulement, sans espace.";
+		
+		if ( type == null || type.trim().isEmpty() )
+			return "Le type est obligatoire.";
+		
+		if ( mult != null && !Regles.estMultipliciteValide(mult) )
+			return "Multiplicité invalide ( exemples : 1, *, 0..1, 1..*, 2..10 ).";
+		
+		for ( int cpt = 0; cpt < this.lstAttribut.size(); cpt++ )
+			if ( ( indice == null || cpt != indice ) && this.lstAttribut.get(cpt).getNom().equals(nom) )
+				return "Un attribut nommé " + nom + " existe déjà dans cette classe.";
+				
+				
+		Attribut a = new Attribut( type , constante , nom , visibilite , statique, false);
+		a.setMultiplicite(mult);
+		
+		if ( indice == null ){ this.lstAttribut.add(a) ;}
+		else
+		{
+			a.setMasquer(this.lstAttribut.get(indice).estMasquer());
+			this.lstAttribut.set(indice, a);
+		}
+		
+		return null;
+	}
+
+	
+	/** Crée ( indice == null ) ou remplace la méthode n°indice.
+	 * @param tabParam [ligne][0 = nom, 1 = type]
+	 *
+	 * @return null si tout va bien, sinon le message d'erreur à afficher 
+	 */
+	public String changerMethode ( Integer indice , String nom , String retour , EVisibilite visibilite ,
+								   boolean statique , boolean abstraite, String[][] tabParam               )
+	{ 
+		if ( tabParam == null ) tabParam = new String[0][2];
+		
+		if ( !Regles.estIdentifiant(nom) )
+			return "Nom de méthode invalide.";
+	
+		for ( int lig = 0; lig < tabParam.length; lig++ )
+		{
+			if ( !Regles.estIdentifiant(tabParam[lig][0]) )
+				return "Nom de paramètre invalide : " + tabParam[lig][0];
+	
+			if ( tabParam[lig][1] == null || tabParam[lig][1].trim().isEmpty() )
+				return "Le paramètre " + tabParam[lig][0] + " n'a pas de type";
+			
+			for ( int autre = lig + 1; autre < tabParam.length; autre++ )
+				if ( tabParam[lig][0].equals(tabParam[autre][0]) )
+					return "Deux paramètres s'appellent " + tabParam[lig][0];
+		}
+
+		if ( abstraite && statique )
+			return "Une méthode ne peut pas être abstract et static à la fois";
+	
+		if ( abstraite && visibilite == EVisibilite.PRIVATE )
+			return "Une méthode abstract ne peut pas être private.";
+	
+		if ( abstraite && !this.peutAvoirMethodeAbstraite() )
+			return "Une méthode abstract n'est possible que dans une classe abstract ou une interface.";
+	
+	
+		List<Parametre> lstParam = new ArrayList<Parametre>();
+		
+		for ( int lig = 0; lig < tabParam.length; lig++ )
+			lstParam.add(new Parametre(tabParam[lig][1].trim(), tabParam[lig][0]));
+
+		for ( int cpt = 0; cpt < this.lstMethode.size(); cpt++ )
+			if ( ( indice == null || cpt != indice ) && this.lstMethode.get(cpt).aMemeSignature(nom, lstParam) )
+				return "Une méthode " + nom + " avec les mêmes types de paramètres existe déjà";
+	
+		Methode m = new Methode(retour, abstraite, nom, visibilite, statique, false);
+		m.setParam(lstParam);
+		
+		if ( indice == null )
+		{
+			this.lstMethode.add(m);
+		}
+		else
+		{
+			m.setMasquer(this.lstMethode.get(indice).estMasquer());
+			this.lstMethode.set(indice, m);
+		}
+		
+		return null;
 	}
 
 	/**
@@ -303,7 +523,7 @@ public class Classe
 			default :                                     break;
 		}
 
-		if(this.abstraite)
+		if( this.abstraite )
 			sRet += " {abstract}";
 
 		return sRet;

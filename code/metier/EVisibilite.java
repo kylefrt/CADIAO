@@ -56,4 +56,21 @@ public enum EVisibilite
 
 	/** @return le nom de la visibilité ( PUBLIC, PRIVATE, PACKAGE, PROTECTED ) */
 	public String getNom    () { return this.nom     ; }
+
+	public static EVisibilite convertirVisibilite(String valeur)
+	{
+		if ( valeur == null ) return EVisibilite.PUBLIC;
+		
+		switch (valeur.toLowerCase())
+		{
+			case "private":
+				return EVisibilite.PRIVATE;
+			case "protected":
+				return EVisibilite.PROTECTED;
+			case "package":
+				return EVisibilite.PACKAGE;
+			default:
+				return EVisibilite.PUBLIC;
+		}
+	}
 }

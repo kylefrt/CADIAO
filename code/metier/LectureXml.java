@@ -26,6 +26,8 @@ public class LectureXml
 
 	/** Diagramme qui va être construit à partir du fichier XML */
 	private Diagramme diagramme;
+	/** message de la dernière erreur de lecture ( null si la lecture a réussi ) */
+	private String    erreur;
 
 
 	/*- - - - - - - - - - - - - - */
@@ -59,8 +61,12 @@ public class LectureXml
 			for (Element elt : lstClasses)
 			{
 				Classe classe = lireClasse(elt);
+				
 				if (classe != null)
 				{
+					if ( this.diagramme.getClasse(classe.getNom()) != null )
+						throw new JDOMException("Deux classes s'appellent " + classe.getNom());
+
 					diagramme.ajouterClasse(classe);
 				}
 			}
@@ -75,11 +81,12 @@ public class LectureXml
 				}
 			}
 
-			return diagramme;
-		}
+			this.erreur = null;
+				return diagramme;
+			}
 		catch (Exception e)
 		{
-			e.printStackTrace();
+			this.erreur = e.getMessage();
 			return null;
 		}
 	}
@@ -206,7 +213,7 @@ public class LectureXml
 	 * @param elt  élément XML représentant la méthode
 	 * @return la méthode construite
 	 */
-	private Methode lireMethode( Element elt) throws JDOMException
+	private Methode lireMethode( Element elt ) throws JDOMException
 	{
 		String nom = elt.getAttributeValue("nom");
 		String retour = "void"; 
@@ -236,9 +243,7 @@ public class LectureXml
 		{
 			String typeParam = eltParam.getAttributeValue("type");
 			String nomParam  = eltParam.getAttributeValue("nom");
-			
-			if(typeParam == null || typeParam.trim().isEmpty() || nomParam == null || nomParam.trim().isEmpty())
-				throw new JDOMException("Balise invalide : 'nom' et 'type' sont obligatoires.");
+
 			methode.ajouterParametre(new Parametre(typeParam, nomParam));
 		}
 
@@ -254,7 +259,7 @@ public class LectureXml
 	 * @param elt  élément XML représentant la relation
 	 * @return la relation construite
 	 */
-	private Relation lireRelation( Element elt )
+	private Relation lireRelation( Element elt ) throws JDOMException
 	{
 		String roleDepart  = "";
 		String roleArrive  = "";
@@ -277,8 +282,12 @@ public class LectureXml
 		if ( elt.getAttribute("classeAssoc") != null )
 			clsAssoc = this.diagramme.getClasse(elt.getAttributeValue("classeAssoc"));
 
-		if (depart == null || arrive == null)
-    		return null;
+		if ( depart == null || arrive == null )
+			throw new JDOMException("Relation vers une classe inconnue : " + elt.getAttributeValue("depart") + " -> " + elt.getAttributeValue("arrive"));
+
+		if ( elt.getAttribute("classeAssoc") != null && clsAssoc == null )
+			throw new JDOMException("Classe d'association inconnue : " + elt.getAttributeValue("classeAssoc"));
+
 
 		Relation relation = new Relation(type, depart, arrive, multDepart, multArrive);
 		
@@ -384,4 +393,7 @@ public class LectureXml
 			return valeurDefaut;
 		}
 	}
+
+	/** @return le message de la dernière erreur de lecture, ou null */
+	public String getErreur () { return this.erreur ;}
 }

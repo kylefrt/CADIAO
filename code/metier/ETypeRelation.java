@@ -43,4 +43,13 @@ public enum ETypeRelation
 
 	/** @return le nom du type de relation ( ASSOCIATION, GENERALISATION, IMPLEMENTATION ) */
 	public String getNom    () { return this.nom     ; }
+
+	/** @return true si le lien place un parent au-dessus d'un enfant ( triangle ) */
+	public boolean estHierarchique () { return this != ETypeRelation.ASSOCIATION ; }
+
+	/** @return true si le lien se dessine en pointillés */
+	public boolean estPointille () { return this == ETypeRelation.IMPLEMENTATION ; }
+	
+	/** @return true si le lien porte des multiplicités, des rôles et une classe d'association */
+	public boolean aDesMultiplicites() { return this == ETypeRelation.ASSOCIATION ; }
 }

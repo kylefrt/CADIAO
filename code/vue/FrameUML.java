@@ -16,7 +16,6 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 
-import java.nio.charset.StandardCharsets;
 
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
@@ -304,8 +303,12 @@ public class FrameUML extends JFrame implements ActionListener
 
 			if ( retour == JFileChooser.APPROVE_OPTION )
 			{
-				File file = chooser.getSelectedFile();
-				this.ctrl.ouvrirFile(file.getAbsolutePath() );
+				String erreur ;
+				
+				erreur = this.ctrl.ouvrirFile( chooser.getSelectedFile().getAbsolutePath() );
+
+				if ( erreur != null )
+					JOptionPane.showMessageDialog(this , erreur , "Erreur de chargement" , JOptionPane.ERROR_MESSAGE);
 			}
 		}
 
@@ -494,74 +497,46 @@ public class FrameUML extends JFrame implements ActionListener
 
 
 
-	public void enregistrer()
+	/* Enregistre dans le fichier courant, ou demande un fichier s'il n'y en a pas */
+	public boolean enregistrer()
 	{
-		if ( this.ctrl.getNbClasses() == 0 )
-		{
-			JOptionPane.showMessageDialog(this, "Le diagramme doit contenir au moins une classe");
-			return;
-		}
+		if ( !this.ctrl.estDiagrammeOuvert() ) return true;
+		if ( this.ctrl.getFile()  == null    ) return this.enregistrerSous();
 
-		if ( this.ctrl.getFile() == null )
-		{
-			if ( this.ctrl.getUml() != null)
-				this.enregistrerSous();
-			
-			return;
-		}
-
-		try
-		{
-			String s = this.ctrl.getUml();
-
-			if (s == null)
-			{
-				JOptionPane.showMessageDialog(this, "Aucun diagramme à enregistrer.");
-				return;
-			}
-
-			Files.writeString(this.ctrl.getFile().toPath(), s, StandardCharsets.UTF_8);
-			File dtd = new File(this.ctrl.getFile().getParentFile(), "cadiao.dtd");
-			
-			if ( !dtd.exists() )
-				Files.copy(new File("documents/cadiao.dtd").toPath(), dtd.toPath());
-		}
-		catch ( IOException e )
-		{
-			JOptionPane.showMessageDialog(this, "Erreur lors de l'enregistrement : " + e.getMessage());
-		}
+		return this.afficherErreur(this.ctrl.enregistrer(null));
 	}
 
-	public void majArboXml() { this.panelArboXml.majIhm(); }
-
-
-	public void enregistrerSous()
+	public boolean enregistrerSous()
 	{
 		JFileChooser chooser = new JFileChooser();
-		FileNameExtensionFilter filtre = new FileNameExtensionFilter("Fichier XML (*.xml)", "xml");
+		chooser.setFileFilter(new FileNameExtensionFilter("Fichier XML (*.xml)", "xml"));
 
-		chooser.setFileFilter(filtre);
-		
-		int resultat = chooser.showSaveDialog(this);
+		if ( chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION )
+			return false;
 
-		if ( resultat == JFileChooser.APPROVE_OPTION )
-		{
-			File f = chooser.getSelectedFile();
-			
-			if ( !f.getName().toLowerCase().endsWith(".xml"))
-				f = new File( f.getAbsolutePath() + ".xml");
+		File f = chooser.getSelectedFile();
 
-			if (f.exists())
-			{
-				int choix = JOptionPane.showConfirmDialog( this, "Ce fichier existe déjà. Voulez-vous le remplacer ?", "Confirmation", JOptionPane.YES_NO_OPTION );
+		if ( !f.getName().toLowerCase().endsWith(".xml") )
+			f = new File(f.getAbsolutePath() + ".xml");
 
-				if (choix != JOptionPane.YES_OPTION)
-					return;
-			}
+		if ( f.exists() && JOptionPane.showConfirmDialog(this, "Ce fichier existe déjà. Voulez-vous le remplacer ?",
+		                                                 "Confirmation", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION )
+			return false;
 
-			this.ctrl.definirFile(f.getAbsolutePath());
-
-			this.enregistrer();
-		}
+		return this.afficherErreur(this.ctrl.enregistrer(f.getAbsolutePath()));
 	}
+
+	
+
+	/* Affiche le message s'il y en a un ; retourne true s'il n'y avait pas d'erreur */
+	private boolean afficherErreur(String erreur)
+	{
+		if ( erreur != null )
+			JOptionPane.showMessageDialog(this, erreur, "Erreur", JOptionPane.ERROR_MESSAGE);
+
+		return erreur == null;
+	}
+
+
+	public void majArboXml() { this.panelArboXml.majIhm(); }
 }

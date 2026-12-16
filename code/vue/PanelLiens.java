@@ -425,7 +425,7 @@ public class PanelLiens extends JPanel implements ActionListener
 	/* Multiplicités, rôles et classe d'association n'ont de sens que pour une association */
 	private void activerChamps ( int cpt )
 	{
-		boolean estAssociation = "ASSOCIATION".equals(this.lstCbType.get(cpt).getSelectedItem());
+		boolean estAssociation = this.ctrl.aDesMultiplicites((String) this.lstCbType.get(cpt).getSelectedItem());
 
 		this.lstTxtMultDepart.get(cpt).setEnabled(estAssociation);
 		this.lstTxtMultArrive.get(cpt).setEnabled(estAssociation);
@@ -438,162 +438,6 @@ public class PanelLiens extends JPanel implements ActionListener
 	/*------------------------------------- */
 	/*        Application des changements   */
 	/*------------------------------------- */
-
-	private void appliquer()
-	{
-		// 1. Vérification de toutes les cartes avant de toucher au diagramme
-		for ( int cpt = 0; cpt < this.lstCartes.size(); cpt++ )
-		{
-			String erreur = this.verifierCarte(cpt);
-
-			if ( erreur != null )
-			{
-				JOptionPane.showMessageDialog(this, this.getTexteLien(cpt) + " :\n" + erreur, "Erreur", JOptionPane.ERROR_MESSAGE);
-				return;
-			}
-		}
-
-		// 2. Modification des liens existants ( les index ne bougent pas encore )
-		for ( int cpt = 0; cpt < this.lstCartes.size(); cpt++ )
-			if ( this.lstIndex.get(cpt) != null )
-				this.envoyerCarte(cpt, this.lstIndex.get(cpt));
-
-		// 3. Suppression, du plus grand index au plus petit pour ne pas décaler les suivants
-		this.lstIndexARetirer.sort(null);
-
-		for ( int cpt = this.lstIndexARetirer.size() - 1; cpt >= 0; cpt-- )
-			this.ctrl.retirerRelation(this.lstIndexARetirer.get(cpt));
-
-		// 4. Création des nouveaux liens ( ajoutés en fin de liste )
-		for ( int cpt = 0; cpt < this.lstCartes.size(); cpt++ )
-			if ( this.lstIndex.get(cpt) == null )
-				this.envoyerCarte(cpt, null);
-
-		this.ctrl.majIHM();   // redessine le diagramme et recharge ce panel
-	}
-
-	/* Envoie la carte n°cpt au contrôleur ( index null : création ) */
-	private void envoyerCarte ( int cpt, Integer index )
-	{
-		String assoc = (String) this.lstCbAssoc.get(cpt).getSelectedItem();
-
-		this.ctrl.changerRelation( index,
-		                           (String) this.lstCbType  .get(cpt).getSelectedItem(),
-		                           (String) this.lstCbDepart.get(cpt).getSelectedItem(),
-		                           (String) this.lstCbArrive.get(cpt).getSelectedItem(),
-		                           this.lstTxtMultDepart.get(cpt).getText().trim(),
-		                           this.lstTxtMultArrive.get(cpt).getText().trim(),
-		                           this.texteOuNull(this.lstTxtRoleDepart.get(cpt)),
-		                           this.texteOuNull(this.lstTxtRoleArrive.get(cpt)),
-		                           AUCUNE.equals(assoc) ? null : assoc );
-	}
-
-	/* Retourne le message d'erreur de la carte n°cpt, ou null si elle est correcte */
-	private String verifierCarte ( int cpt )
-	{
-		String type   = (String) this.lstCbType  .get(cpt).getSelectedItem();
-		String depart = (String) this.lstCbDepart.get(cpt).getSelectedItem();
-		String arrive = (String) this.lstCbArrive.get(cpt).getSelectedItem();
-		String assoc  = (String) this.lstCbAssoc .get(cpt).getSelectedItem();
-
-		if ( depart == null || arrive == null )
-			return "Choisissez une classe de départ et une classe d'arrivée.";
-
-		// Doublon avec une autre carte du panel
-		for ( int autre = 0; autre < cpt; autre++ )
-		{
-			if ( this.ctrl.estMemeLien(type, depart, arrive,
-			                           (String) this.lstCbType  .get(autre).getSelectedItem(),
-			                           (String) this.lstCbDepart.get(autre).getSelectedItem(),
-			                           (String) this.lstCbArrive.get(autre).getSelectedItem()) )
-				return "Ce lien est en double avec le lien " + (autre + 1) + ".";
-		}
-
-		// Doublon avec un lien du diagramme qui n'est pas affiché ici
-		// ( on ignore les liens des cartes, déjà comparés, et ceux qui vont être retirés )
-		List<Integer> lstIgnores = new ArrayList<Integer>(this.lstIndexARetirer);
-		
-		for ( Integer index : this.lstIndex )
-			if ( index != null )
-				lstIgnores.add(index);
-
-		if ( this.ctrl.existeRelation(type, depart, arrive, lstIgnores) )
-			return "Ce lien existe déjà dans le diagramme.";
-
-		if ( !type.equals("ASSOCIATION") )
-		{
-			if ( depart.equals(arrive) )
-				return "Une classe ne peut pas hériter d'elle-même ni s'implémenter.";
-
-			if ( type.equals("IMPLEMENTATION") && !"INTERFACE".equals(this.ctrl.getInfosClasse(arrive)[2]) )
-				return "La classe d'arrivée d'une implémentation doit être une interface.";
-
-			return null;
-		}
-
-		String multDepart = this.lstTxtMultDepart.get(cpt).getText().trim();
-		String multArrive = this.lstTxtMultArrive.get(cpt).getText().trim();
-
-		if ( !this.estMultipliciteValide(multDepart) || !this.estMultipliciteValide(multArrive) )
-			return "Multiplicité invalide ( exemples : 1, *, 0..1, 1..* ).";
-
-		String roleDepart = this.lstTxtRoleDepart.get(cpt).getText().trim();
-		String roleArrive = this.lstTxtRoleArrive.get(cpt).getText().trim();
-
-		if ( ( !roleDepart.isEmpty() && !this.ctrl.estIdentifiant(roleDepart) ) ||
-		     ( !roleArrive.isEmpty() && !this.ctrl.estIdentifiant(roleArrive) ) )
-			return "Rôle invalide : lettres, chiffres et _ seulement, sans espace.";
-
-		if ( !AUCUNE.equals(assoc) && ( assoc.equals(depart) || assoc.equals(arrive) ) )
-			return "La classe d'association doit être différente des deux classes reliées.";
-
-		return null;
-	}
-
-
-	/*------------------------------------- */
-	/*        Petites méthodes utiles       */
-	/*------------------------------------- */
-
-		/* Multiplicité valide : *, n ( n > 0 ), n..m ( n <= m, m > 0 ) ou n..* */
-	private boolean estMultipliciteValide ( String mult )
-	{
-		if ( mult.equals("*") )
-			return true;
-
-		int pos = mult.indexOf("..");
-
-		// Une seule valeur : 1, 5, ...
-		if ( pos == -1 )
-			return this.estEntier(mult) && Integer.parseInt(mult) > 0;
-
-		String min = mult.substring(0, pos);
-		String max = mult.substring(pos + 2);
-
-		if ( !this.estEntier(min) )
-			return false;
-
-		if ( max.equals("*") )
-			return true;
-
-		if ( !this.estEntier(max) )
-			return false;
-
-		return Integer.parseInt(max) > 0 && Integer.parseInt(min) <= Integer.parseInt(max);
-	}
-
-	/* true si le texte n'a que des chiffres de 0 à 9 ( 9 au plus, pour tenir dans un int ) */
-	private boolean estEntier ( String texte )
-	{
-		if ( texte.isEmpty() || texte.length() > 9 )
-			return false;
-
-		for ( int cpt = 0; cpt < texte.length(); cpt++ )
-			if ( texte.charAt(cpt) < '0' || texte.charAt(cpt) > '9' )
-				return false;
-
-		return true;
-	}
 
 	/* Texte court d'une carte, ex : Livre -> Document */
 	private String getTexteLien ( int cpt )
@@ -621,5 +465,64 @@ public class PanelLiens extends JPanel implements ActionListener
 		btn.setMargin(new Insets(1, 4, 1, 4));
 		btn.setFont(btn.getFont().deriveFont(11f));
 		return btn;
+	}
+
+
+
+	private void appliquer()
+	{
+		// 1. Vérification de toutes les cartes par le métier avant de toucher au diagramme
+		List<String[]> lstLiens = new ArrayList<String[]>();
+
+		for ( int cpt = 0; cpt < this.lstCartes.size(); cpt++ )
+			lstLiens.add(this.getInfosCarte(cpt));
+
+		String erreur = this.ctrl.verifierLiens(lstLiens, this.lstIndex, this.lstIndexARetirer);
+
+		if ( erreur != null )
+		{
+			JOptionPane.showMessageDialog(this, erreur, "Erreur", JOptionPane.ERROR_MESSAGE);
+			return;
+		}
+
+		// 2. Modification des liens existants ( les index ne bougent pas encore )
+		for ( int cpt = 0; cpt < this.lstCartes.size(); cpt++ )
+			if ( this.lstIndex.get(cpt) != null )
+				this.envoyerCarte(cpt, this.lstIndex.get(cpt));
+
+		// 3. Suppression, du plus grand index au plus petit pour ne pas décaler les suivants
+		this.lstIndexARetirer.sort(null);
+
+		for ( int cpt = this.lstIndexARetirer.size() - 1; cpt >= 0; cpt-- )
+			this.ctrl.retirerRelation(this.lstIndexARetirer.get(cpt));
+
+		// 4. Création des nouveaux liens ( ajoutés en fin de liste )
+		for ( int cpt = 0; cpt < this.lstCartes.size(); cpt++ )
+			if ( this.lstIndex.get(cpt) == null )
+				this.envoyerCarte(cpt, null);
+
+		this.ctrl.majIHM();   // redessine le diagramme et recharge ce panel
+	}
+
+	/* Contenu de la carte n°cpt, dans l'ordre de Controleur.getInfosRelation */
+	private String[] getInfosCarte ( int cpt )
+	{
+		String assoc = (String) this.lstCbAssoc.get(cpt).getSelectedItem();
+
+		return new String[] { (String) this.lstCbType  .get(cpt).getSelectedItem(),
+		                      (String) this.lstCbDepart.get(cpt).getSelectedItem(),
+		                      (String) this.lstCbArrive.get(cpt).getSelectedItem(),
+		                      this.lstTxtMultDepart.get(cpt).getText().trim(),
+		                      this.lstTxtMultArrive.get(cpt).getText().trim(),
+		                      this.texteOuNull(this.lstTxtRoleDepart.get(cpt)),
+		                      this.texteOuNull(this.lstTxtRoleArrive.get(cpt)),
+		                      AUCUNE.equals(assoc) ? null : assoc };
+	}
+
+	private void envoyerCarte ( int cpt, Integer index )
+	{
+		String[] l = this.getInfosCarte(cpt);
+
+		this.ctrl.changerRelation(index, l[0], l[1], l[2], l[3], l[4], l[5], l[6], l[7]);
 	}
 }

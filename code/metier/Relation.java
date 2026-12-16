@@ -156,6 +156,34 @@ public class Relation
 	}
 
 
+	/** @return { type, départ, arrivée, multDépart, multArrivée, rôleDépart, rôleArrivée, classeAssoc } ( null si absent ) */
+	public String[] getInfos ()
+	{
+		String nomClasseAssoc = null ;
+
+		if ( this.classAssoc != null ){ nomClasseAssoc = this.classAssoc.getNom() ;}
+		
+		return new String[] {   this.type.name(), 
+				                this.depart.getNom(),
+								this.arrive.getNom(),
+								this.multiDepart, 
+								this.multiArrive,
+								this.roleDepart, 
+								this.roleArrive,
+								nomClasseAssoc   
+							};
+	}
+
+	/** Deux liens sont identiques s'ils ont le même type et les mêmes extrémités ( dans les deux sens pour une association ) */
+	public static boolean estMemeLien ( String type1, String depart1, String arrive1, String type2, String depart2, String arrive2 )
+	{
+		if ( !type1.equals( type2)                              ) return false;
+		if ( depart1.equals(depart2) && arrive1.equals(arrive2) ) return true;
+		
+		return type1.equals(ETypeRelation.ASSOCIATION.name()) && depart1.equals(arrive2) && arrive1.equals(depart2);
+	}
+
+
 	/**
 	 * Permet de transformer la relation en langage UML suivant la DTD de cadiao.
 	 * Le type, les classes de départ et d'arrivée ainsi que les multiplicités sont toujours affichés.
@@ -165,9 +193,12 @@ public class Relation
 	 */
 	public String toUml()
 	{
-		if ( this.type == null || this.depart == null || this.arrive == null )
-    		return "";
-		String sRet = "<relation ";
+		String sRet;
+
+		
+		if ( this.type == null || this.depart == null || this.arrive == null ) return "";
+		
+		sRet = "<relation ";
  
 		sRet += String.format("%-23s", "type=\"" + this.type.getNom().toLowerCase() + "\" ");
 		sRet += String.format("%-20s", "depart=\"" + this.depart.getNom() + "\" ");

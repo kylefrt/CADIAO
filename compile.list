@@ -1,6 +1,8 @@
 ./code/metier/EVisibilite.java
 ./code/metier/EStereotype.java
 ./code/metier/ETypeRelation.java
+./code/metier/Regles.java
+./code/metier/EcritureXml.java
 
 ./code/metier/Parametre.java
 ./code/metier/Membre.java

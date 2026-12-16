@@ -262,42 +262,12 @@ public class PanelModifMethode extends JPanel implements ActionListener, Documen
 				for ( int col = 0; col < 2; col ++ )
 					tab[lig][col] = (this.tableParametres.getValueAt(lig, col).toString()).trim();
 
-			if ( !this.ctrl.estIdentifiant(nom) )
+			String erreur = this.ctrl.changerMethode(   this.clsSelectionnee , this.index , nom ,
+														retour , v , estStatique, estAbstract , tab   );
+ 
+			if ( erreur != null )
 			{
-				JOptionPane.showMessageDialog(this, "Nom de méthode invalide.", "Erreur", JOptionPane.ERROR_MESSAGE);
-				return;
-			}
-
-			for ( int lig = 0; lig < nbLignes; lig++ )
-			{
-				if ( !this.ctrl.estIdentifiant(tab[lig][0].trim()) )
-				{
-					JOptionPane.showMessageDialog(this, "Nom de paramètre invalide : " + tab[lig][0], "Erreur", JOptionPane.ERROR_MESSAGE);
-					return;
-				}
-			}
-			if ( estAbstract && estStatique )
-			{
-				JOptionPane.showMessageDialog(this, "Une méthode ne peut pas être abstract et static à la fois.", "Erreur", JOptionPane.ERROR_MESSAGE);
-				return;
-			}
-
-
-			if ( estAbstract && v.equals("private") )
-			{
-				JOptionPane.showMessageDialog(this, "Une méthode abstract ne peut pas être private.", "Erreur", JOptionPane.ERROR_MESSAGE);
-				return;
-			}
-
-			if ( estAbstract && this.clsSelectionnee != null && !this.ctrl.peutAvoirMethodeAbstraite(this.clsSelectionnee) )
-			{
-				JOptionPane.showMessageDialog(this, "Une méthode abstract n'est possible que dans une classe abstract ou une interface.", "Erreur", JOptionPane.ERROR_MESSAGE);
-				return;
-			}
-
-			if ( this.clsSelectionnee != null && !this.ctrl.changerMethode(this.clsSelectionnee, this.index, nom, retour, v, estStatique, estAbstract, tab) )
-			{
-				JOptionPane.showMessageDialog(this, "Refusé : une méthode " + nom + " avec les mêmes types de paramètres existe déjà,\nou deux paramètres ont le même nom");
+				JOptionPane.showMessageDialog(this , erreur , "Erreur" , JOptionPane.ERROR_MESSAGE);
 				return;
 			}
 

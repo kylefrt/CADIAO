@@ -196,53 +196,31 @@ public class PanelModification extends JPanel implements ActionListener, Documen
 
 		if( e.getSource() == this.btnConfirmer )
 		{
-			if ( this.cbConstante.isSelected())
-				this.txtNom.setText( this.txtNom.getText().toUpperCase());
-
-			String nom = this.txtNom.getText().trim();
+			String erreur ;
+			
+			String nom  = this.txtNom.getText().trim();
 			String type = this.txtType.getText().trim();
-			String v = "private";
-			String m = null;
+			String mult = this.txtMultAttribut.getText().trim();
+			String v    = "private";
 
-			if ( !this.ctrl.estIdentifiant(nom) )
+			if ( this.rbPublic   .isSelected() ) v = this.rbPublic   .getText();
+			if ( this.rbProtected.isSelected() ) v = this.rbProtected.getText();
+			if ( this.rbPackage  .isSelected() ) v = this.rbPackage  .getText();
+
+			if ( mult.isEmpty() ) mult = null;
+
+			erreur = this.ctrl.changerAttribut( this.clsSelectionnee , this.indexBtn , nom , type , mult , v ,
+			                                    this.cbStatic.isSelected() , this.cbConstante.isSelected()      );
+			if ( erreur != null )
 			{
-				JOptionPane.showMessageDialog(this, "Nom d'attribut invalide : lettres, chiffres et _ seulement, sans espace.", "Erreur", JOptionPane.ERROR_MESSAGE);
+				JOptionPane.showMessageDialog(this , erreur , "Erreur" , JOptionPane.ERROR_MESSAGE);
 				return;
 			}
 
-			if ( this.rbPublic.isSelected())
-				v = this.rbPublic.getText();
-			
-			if ( this.rbProtected.isSelected())
-				v = this.rbProtected.getText();
-			
-			if ( this.rbPackage.isSelected())
-				v = this.rbPackage.getText();
-			
-			Boolean estStatic = this.cbStatic   .isSelected();
-			Boolean estConst  = this.cbConstante.isSelected();
-
-			if ( !this.txtMultAttribut.getText().trim().isEmpty() )
-				m = this.txtMultAttribut.getText().trim();
-
-
-			if ( m != null && !this.estMultValide(m) )
-			{
-				JOptionPane.showMessageDialog(this, "Multiplicité invalide.\nExemples : 1, *, 0..1, 1..*");
-				return;
-			}
-
-			if ( this.clsSelectionnee != null && !this.ctrl.changerAttribut( this.clsSelectionnee, this.indexBtn, nom, type, m, v, estStatic, estConst ) )
-			{
-				JOptionPane.showMessageDialog(this, "Un attribut nommé " + nom + " existe déjà dans cette classe");
-				return;
-			}
-		
 			this.ctrl.majIHM();
-
-			JFrame f = (JFrame) SwingUtilities.getWindowAncestor(this);
-			f.dispose();
+			SwingUtilities.getWindowAncestor(this).dispose();
 		}
+
 	}
 
 	public void setIndex(int index)
@@ -275,32 +253,4 @@ public class PanelModification extends JPanel implements ActionListener, Documen
 		boolean b = !this.txtNom.getText().trim().isEmpty() && !this.txtType.getText().trim().isEmpty();
 		this.btnConfirmer.setEnabled( b );
 	}
-
-	// Vrai si le texte n'est fait que de chiffres ( et n'est pas vide )
-	private boolean estNombre ( String s )
-	{
-		if ( s.isEmpty() ) return false;
-
-		for ( int i = 0; i < s.length(); i++ )
-			if ( !Character.isDigit(s.charAt(i)) ) return false;
-
-		return true;
-	}
-
-	// Multiplicité valide : 1   *   0..1   1..*
-	private boolean estMultValide ( String m )
-	{
-		if ( m.equals("*") ) return true;
-
-		int pos = m.indexOf("..");
-
-		if ( pos == -1 ) return this.estNombre(m);          // juste un nombre
-
-		String debut = m.substring(0, pos);                 // avant les ..
-		String fin   = m.substring(pos + 2);                // après les ..
-
-		return this.estNombre(debut) && ( fin.equals("*") || this.estNombre(fin) );
-	}
-
-
 }
