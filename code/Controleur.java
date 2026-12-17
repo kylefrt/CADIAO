@@ -12,6 +12,10 @@ import code.metier.FichierUml;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+
+import javax.swing.JComponent;
+
 import java.io.File;
 
 public class Controleur
@@ -241,6 +245,10 @@ public class Controleur
 
 	public static void main ( String[] arg )
 	{
+		/** Pour mettre JFileChooser et JOptionPanel en francais**/
+		Locale.setDefault          (Locale.FRANCE);
+		JComponent.setDefaultLocale(Locale.FRANCE);
+
 		new Controleur();
 	}
 }

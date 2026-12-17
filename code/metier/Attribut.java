@@ -150,7 +150,7 @@ public class Attribut extends Membre
 	{
 		String sRet= "" + this.getVisibilite().getSymbole();
 
-		sRet += this.getNom () + " : " + this.getType() ;  
+		sRet += " " + this.getNom () + " : " + this.getType() ;  
 
 		if( this.estConstante() ) 
 			sRet += " {gelé} ";
