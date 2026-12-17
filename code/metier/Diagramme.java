@@ -4,7 +4,6 @@ import java.util.*;
 
 /** SAE 3.01 - Développement d'une application
 * 
-* <p>
 * Diagramme UML contenant des classes et des relations entre ces classes
 *
 * Date     : 07/12/2026
@@ -14,9 +13,9 @@ import java.util.*;
 
 public class Diagramme 
 {
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 	/*  Attributs de la classe    */
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 
 	/** nom du diagramme */
 	private String         nom ;
@@ -27,36 +26,44 @@ public class Diagramme
 	/** Liste contenant toutes les relations entre les classes du diagramme */
 	private List<Relation> lstRelations;
 
-	
 
-
-	/*- - - - - - - - - - - - - - -*/
+	/*-----------------------------*/
 	/*  Constructeur de la classe  */
-	/*- - - - - - - - - - - - - - -*/
+	/*-----------------------------*/
 
 	/**
-	 * Construit un diagramme UML vide.
-	 * Un diagramme ne contient aucune classe et aucune relation par défaut.
+	 * Construit un diagramme UML vide
+	 * Un diagramme ne contient aucune classe et aucune relation par défaut
 	 * 
 	 * @param nom  nom associé au diagramme
 	 */
 	public Diagramme ( String nom )
 	{
-		this.nom          = nom ;
-		this.lstClasses   = new ArrayList<Classe>();
-		this.lstRelations = new ArrayList<Relation>();
+		this.nom          = nom                       ;
+		this.lstClasses   = new ArrayList<Classe>()   ;
+		this.lstRelations = new ArrayList<Relation>() ;
 	}
 
 
-	/*- - - - - - - - - - - - - - */
+
+	/*----------------------------*/
 	/*         Accesseur          */
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 
 	/** @return le nom du diagramme */
-	public String getNom    ()            { return this.nom        ;}
-	
+	public String         getNom         ()  { return this.nom               ; }
+
+	/** @return la liste de toutes les classes du diagramme */
+	public List<Classe>   getAllClasse   ()  { return this.lstClasses        ; }
+
+	/** @return le nombre de classes présentes dans le diagramme */
+	public int            getNbClasses   ()  { return this.lstClasses.size() ; }
+
+	/** @return la liste de toutes les relations du diagramme */
+	public List<Relation> getAllRelations() {  return this.lstRelations      ; }
+
 	/**
-	 * Recherche une classe du diagramme à partir de son nom.
+	 * Recherche une classe du diagramme à partir de son nom
 	 * 
 	 * @param nom  nom de la classe recherchée
 	 * @return la classe portant ce nom, ou {@code null} si aucune classe ne correspond
@@ -64,38 +71,91 @@ public class Diagramme
 	public Classe getClasse ( String nom )
 	{ 
 		for ( Classe c : this.lstClasses )
-			if ( c.getNom().equals(nom) ) return c ;
+			if ( c.getNom().equals(nom) ) 
+				return c ;
 
 		return null ;
 	}
 
-	/** @return la liste de toutes les classes du diagramme */
-	public List<Classe> getAllClasse()  { return this.lstClasses        ; }
+	/** @return les infos de la classe sous formes d'un tableau de String,
+	 * ou {@code null} si elle n'existe pas
+	 */
+	public String[] getInfosClasse ( String nomClasse )
+	{
+		Classe c ;
 
-	/** @return le nombre de classes présentes dans le diagramme */
-	public int getNbClasses         ()  { return this.lstClasses.size() ; }
+		c = this.getClasse(nomClasse);
 
-	/** @return la liste de toutes les relations du diagramme */
-	public List<Relation> getAllRelations() {  return this.lstRelations ; }
+		if ( c == null ) return null;
+
+		return c.getInfos();
+	}
+
+	/** 
+	 * @return Une liste de toutes les nom de classes
+	*/
+	public List<String> getNomsClasses ()
+	{
+		List<String> lst = new ArrayList<String>();
+		
+		for ( Classe c : this.lstClasses )
+				lst.add(c.getNom());
+		
+		return lst;
+	}
+
+	/**
+	 * @param nomClasse le nom de la classe d'ou on veut obtenir l'index
+	 * @return l'index de la relation en fonction de son nom
+	 */
+	public List<Integer> getIndexRelations ( String nomClasse )
+	{
+		List<Integer> lstIndex      = new ArrayList<Integer>();
+		List<Relation> lstRelations = this.getAllRelations  ();
+ 
+		for ( int cpt = 0; cpt < lstRelations.size(); cpt++ )
+		{
+			Relation r = lstRelations.get(cpt);
+ 
+			if (     r.getDepart().getNom().equals(nomClasse) || r.getArrive().getNom().equals(nomClasse) || 
+			       ( r.getClassAssoc() != null && r.getClassAssoc().getNom().equals(nomClasse) ) )
+				lstIndex.add(cpt);
+		}
+ 
+		return lstIndex;
+	}
+
+	/**
+	 * @param index l'index de la relation associée à l'information recherchée
+	 * @return les informations de la relation en fonction de son index sous forme d'un tableau de String[]
+	 */
+	public String[] getInfosRelation ( int index )
+	{
+		if ( index < 0 || index >= this.lstRelations.size() ) return null;
+		
+		return this.lstRelations.get(index).getInfos();
+	}
 
 
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 	/*        Modificateur        */
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 
-	/** défini le nom du diagramme avec celui mis en paramètre 
+	/**
+	 * défini le nom du diagramme avec celui mis en paramètre
 	 * @param nom
 	*/
 	public void setNom ( String nom )  { this.nom = nom ; }	
 
 
-	/*- - - - - - - - - - - - - - */
+
+	/*----------------------------*/
 	/*          Méthodes          */
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 
 	/**
 	 * Ajoute une classe au diagramme.
-	 * La classe n'est pas ajoutée si elle est {@code null} ou si elle est déjà présente.
+	 * La classe n'est pas ajoutée si elle est {@code null} ou si elle est déjà présente
 	 * 
 	 * @param c  classe à ajouter au diagramme
 	 */
@@ -106,8 +166,8 @@ public class Diagramme
 	}
 
 	/**
-	 * Supprime une classe du diagramme.
-	 * Rien n'est supprimé si la classe est {@code null} ou absente du diagramme.
+	 * Supprime une classe du diagramme
+	 * Rien n'est supprimé si la classe est {@code null} ou absente du diagramme
 	 * 
 	 * @param c  classe à supprimer du diagramme
 	 */
@@ -130,31 +190,22 @@ public class Diagramme
 		}
 	}
 
-	/** Supprime la classe nommée nomClasse ( rien si elle n'existe pas ) */
+	/**
+	 * Supprime la classe nommée nomClasse
+	 *  Rien si elle n'existe pas
+	 */
 	public void supprimerClasse ( String nomClasse )
 	{
 		this.supprimerClasse( this.getClasse(nomClasse) );
 	}
 
-	/** @return les infos de la classe ( voir Classe.getInfos ), ou null si elle n'existe plus */
-	public String[] getInfosClasse ( String nomClasse )
-	{
-		Classe c ;
-
-
-		c = this.getClasse(nomClasse);
-
-		if ( c == null ) return null;
-
-		return c.getInfos();
-	}
-
-	/** Crée ( index == null ) ou modifie un attribut de la classe nomClasse.
-	 *  @return null si tout va bien, sinon le message d'erreur à afficher */
+	/**
+	 *  Crée ou modifie un attribut de la classe nomClasse
+	 *  @return null si tout va bien, sinon le message qui correspond à l'erreur
+	 */
 	public String changerAttribut ( String nomClasse, Integer index, String nom, String type, String mult, String visibilite, boolean statique, boolean constante )
 	{
 		Classe c ;
-
 
 		c = this.getClasse(nomClasse);
 
@@ -163,12 +214,13 @@ public class Diagramme
 		return c.changerAttribut( index , nom , type , mult , EVisibilite.convertirVisibilite(visibilite) , statique , constante );
 	}
 
-	/** Crée ( index == null ) ou modifie une méthode de la classe nomClasse.
-	 *  @return null si tout va bien, sinon le message d'erreur à afficher */
+	/**
+	 *  Crée ou modifie une méthode de la classe nomClasse
+	 *  @return null si tout va bien, sinon le message qui correspond à l'erreur
+	 */
 	public String changerMethode ( String nomClasse, Integer index, String nom, String retour, String visibilite, boolean statique, boolean abstraite, String[][] tabParam )
 	{
 		Classe c ;
-
 
 		c = this.getClasse(nomClasse);
 
@@ -178,8 +230,8 @@ public class Diagramme
 	}
 
 	/**
-	 * Ajoute une relation au diagramme.
-	 * La relation n'est pas ajoutée si elle est {@code null} ou si elle est déjà présente.
+	 * Ajoute une relation au diagramme
+	 * La relation n'est pas ajoutée si elle est {@code null} ou si elle est déjà présente
 	 * 
 	 * @param r  relation à ajouter au diagramme
 	 */
@@ -190,8 +242,8 @@ public class Diagramme
 	}
 
 	/**
-	 * Retire une relation du diagramme.
-	 * Rien n'est retiré si la relation est {@code null} ou absente du diagramme.
+	 * Retire une relation du diagramme
+	 * Rien n'est retiré si la relation est {@code null} ou absente du diagramme
 	 * 
 	 * @param r  relation à retirer du diagramme
 	 */
@@ -201,24 +253,12 @@ public class Diagramme
 			this.lstRelations.remove(r);
 	}
 
-	/** 
-	 * @param visiblesSeulement true pour ignorer les classes masquées
-	*/
-	public List<String> getNomsClasses ( boolean visiblesSeulement )
-	{
-		List<String> lst = new ArrayList<String>();
-		
-		for ( Classe c : this.lstClasses )
-			if ( !visiblesSeulement || !c.estMasquer() )
-				lst.add(c.getNom());
-		
-		return lst;
-	}
 
 	/** 
-	 * Crée « NouvelleClasse », « NouvelleClasse2 »... décalée pour ne pas s'empiler
+	 * Crée une nouvelle classe nommée NouvelleClasse
+	 * la position du coin en haut a gauche est décalée éviter que les classes s'empilent
 	 *
-	 * @return le nom de la classe créée 
+	 * @return le nom de la classe créée
 	 */
 	public String creerClasse ()
 	{
@@ -235,9 +275,8 @@ public class Diagramme
 			return nom;
 	}
 
-
 	/** 
-	 * @return null si tout va bien, sinon le message d'erreur à afficher 
+	 * @return null si tout va bien, sinon le message qui correspond à l'erreur
 	 */
 	public String modifierClasse ( String ancienNom, String nom, EVisibilite visibilite, EStereotype stereotype, boolean abstraite )
 	{
@@ -247,24 +286,20 @@ public class Diagramme
 
 		if ( classe == null ) return "Classe introuvable";
 	
-		if ( !Regles.estIdentifiant(nom) ) return "Nom de classe invalide.";
+		if ( !Regles.estIdentifiant(nom) ) return "Nom de classe invalide";
 
 		if ( autre != null && autre != classe ) return "Une classe s'appelle déjà " + nom;
 
 		if ( visibilite == EVisibilite.PACKAGE ) return "Une classe ne peut pas être package";
 
-		// Seule une classe « CLASS » peut être déclarée abstract (une interface l'est déjà, une énumération jamais )
 		if ( stereotype != EStereotype.CLASS ) abstraite = false;
-		
-		
+
 		resteAbstraite = abstraite || stereotype == EStereotype.INTERFACE;
 
 		if ( !resteAbstraite && classe.aMethodeAbstraite() )
-			return "La classe a des méthodes abstract : cochez « abstraite » ou retirez abstract de ces méthodes";
+			return "La classe a des méthodes abstract : cochez \"abstraite\" ou retirez abstract de ces méthodes";
 
-
-
-		classe.setNom (nom );
+		classe.setNom       (nom       );
 		classe.setVisibilite(visibilite);
 		classe.setStereotype(stereotype);
 		classe.setAbstraite (abstraite );
@@ -274,7 +309,7 @@ public class Diagramme
 
 
 	/**
-	 * @return true si le nouveau stéréotype casse un lien qui arrive sur la classe 
+	 * @return {@code true} si le nouveau stéréotype casse un lien qui arrive sur la classe 
 	 */
 	public boolean stereotypeIncompatible ( String nomClasse, EStereotype stereotype )
 	{
@@ -292,42 +327,12 @@ public class Diagramme
 	}
 
 
+
 	/**
-	 * Permet de transformer le diagramme en langage UML suivant la DTD de cadiao.
-	 * Le document généré contient l'en-tête XML, la déclaration de la DTD,
-	 * puis toutes les classes suivies de toutes les relations.
+	 * Replace toutes les classes pour limiter les croisements de liens
 	 * 
-	 * @return le document UML complet du diagramme en correspondance avec la DTD cadiao
-	 */
-	public String toUml()
-	{
-
-		String sRet = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + 
-		              "<!DOCTYPE diagramme SYSTEM \"cadiao.dtd\">\n\n";
-		
-		sRet += "<diagramme " + String.format("%-20s", "nom=\"" + this.nom + "\">\n\n\n");
-
-		for ( int cpt = 0; cpt < this.lstClasses.size(); cpt ++)
-		{
-			sRet += this.lstClasses.get(cpt).toUml();
-		}
-
-		sRet += "\n\n\n";
-
-
-		for ( int cpt = 0; cpt < this.lstRelations.size(); cpt ++)
-		{
-			sRet += this.lstRelations.get(cpt).toUml();
-		}
-
-		return sRet + "\n\n\n </diagramme>";
-	}
-
-	
-	/**
-	 * Replace toutes les classes pour limiter les croisements de liens.
-	 * 
-	 * @param tailles [lig][0] = largeur, [lig][1] = hauteur de la n-ème classe de getAllClasse()
+	 * @param tailles tableau de double conportant la taille de chaque classe,
+	 * [lig][0] = largeur de la classe, [lig][1] = hauteur de la classe
 	 */
 	public void organiser(double[][] tailles)
 	{
@@ -356,7 +361,7 @@ public class Diagramme
 			if ( indexDepart == -1 || indexArrivee == -1 || indexDepart == indexArrivee )
 				continue;
 
-			// Le triangle est dessiné côté arrivée : l'arrivée est donc le parent
+			// Le triangle est dessiné côté arrivée, l'arrivée est donc le parent
 			if ( r.getType().estHierarchique() )
 				disposition.ajouterHeritage(indexDepart, indexArrivee);
 			else
@@ -382,18 +387,14 @@ public class Diagramme
 	}
 
 
-
-
-	/** @return les infos de la relation n°index ( voir Relation.getInfos), ou null si l'index est faux */
-	public String[] getInfosRelation ( int index )
-	{
-		if ( index < 0 || index >= this.lstRelations.size() ) return null;
-		
-		return this.lstRelations.get(index).getInfos();
-	}
-
-	/** @return true si un lien identique existe, hors des index ignorés
-	*/
+	/**
+	 *  @param type type de la relation
+	 *  @param depart classe depart de la relation
+	 *  @param arrive classe arrive de la relation
+	 *  @param lstIgnores liste des index des relations que nous voulons ignorés
+	 *
+	 * @return {@code true} si un lien identique existe
+	 */
 	public boolean existeRelation ( String type , String depart , String arrive , List<Integer> lstIgnores )
 	{
 		for ( int cpt = 0; cpt < this.lstRelations.size(); cpt++ )
@@ -409,7 +410,12 @@ public class Diagramme
 		return false;
 	}
 
-	/** Retire la relation n°index ( rien si l'index est faux ) */
+
+	/**
+	 * Retire la relation n°index, rien si l'index est faux
+	 * 
+	 * @param index indice de la relation qu'on veut retirer 
+	*/
 	public void retirerRelation ( int index )
 	{
 		if ( index >= 0 && index < this.lstRelations.size() )
@@ -418,6 +424,20 @@ public class Diagramme
 		}
 	}
 
+
+	/**
+	 *  @param index  index de la relation à modifier, {@code null} si la rzlation n'existe pas
+	 *  @param type type de la relation
+	 *  @param depart classe depart de la relation
+	 *  @param arrive classe arrive de la relation
+	 *  @param multDepart la multiplicité de départ de la relation 
+	 *  @param multArrive la multiplicité de arrive de la relation 
+	 *  @param roleDepart le role de depart de la relation
+	 *  @param roleArrive le role de arrivé de la relation
+	 *  @param classeAssoc la classe d'association ou {@code null} si il y en a pas
+	 *
+	 * @return {@code true} si le lien a été changé ou ajouté
+	 */
 	public boolean changerRelation ( Integer index, String type, String depart, String arrive, String multDepart, String multArrive, String roleDepart, String roleArrive, String classeAssoc )
 	{
 		Classe        clsDepart = this.getClasse(depart);
@@ -474,31 +494,12 @@ public class Diagramme
 	}
 
 
-
-	public List<Integer> getIndexRelations ( String nomClasse )
-	{
-		List<Integer> lstIndex = new ArrayList<Integer>();
- 
-		List<Relation> lstRelations = this.getAllRelations();
- 
-		for ( int cpt = 0; cpt < lstRelations.size(); cpt++ )
-		{
-			Relation r = lstRelations.get(cpt);
- 
-			if (     r.getDepart().getNom().equals(nomClasse) || r.getArrive().getNom().equals(nomClasse) || 
-			       ( r.getClassAssoc() != null && r.getClassAssoc().getNom().equals(nomClasse) ) )
-				lstIndex.add(cpt);
-		}
- 
-		return lstIndex;
-	}
-
-
 	/**
 	 * Renvoie l'index d'une classe dans getAllClasse(),
-	 * @return {@code -1} si elle n'existe pas
 	 * 
-	 * @param nomClasse le nom de la classe dont on veut l'index 
+	 * @param nomClasse le nom de la classe 
+	 * 
+	 * @return {@code -1} si elle n'existe pas
 	*/
 	private int indexDe(String nomClasse)
 	{
@@ -511,7 +512,14 @@ public class Diagramme
 		return -1;
 	}
 
-	/** @return true si « enfant » hérite déjà, directement ou non, de « parent » */
+
+	/**
+	 *  @param enfant classe qui hérite de parent
+	 *  @param parent classe parent de enfant
+	 *  @param lstIgnores liste d'index des classes à ignorées
+	 * 
+	 * @return {@code true} si la classe enfant hérite déjà de la classe parent
+	 */
 	private boolean herite ( Classe enfant, Classe parent, List<Integer> lstIgnores )
 	{
 		for ( int cpt = 0; cpt < this.lstRelations.size(); cpt++ )
@@ -528,7 +536,12 @@ public class Diagramme
 		return false;
 	}
 
-	/** @return true si la classe a déjà une généralisation ( hors index ignorés ) */
+	/**
+	 *  @param enfant la classe qu'on veut analysé
+	 *  @param lstIgnores liste d'index des classes à ignorées
+	 * 
+	 * @return {@code true} si la classe hérite déjà d'une classe 
+	 */
 	private boolean aDejaUnParent ( Classe enfant, List<Integer> lstIgnores )
 	{
 		for ( int cpt = 0; cpt < this.lstRelations.size(); cpt++ )
@@ -542,19 +555,31 @@ public class Diagramme
 		return false;
 	}
 
-	/** Vérifie un lien avant de l'ajouter ou de le modifier.
-	 *  @param lstIgnores index des relations à ne pas compter ( celles affichées, celles retirées )
-	 *  @return null si le lien est correct, sinon le message d'erreur */
+	/** 
+	 *  Vérifie un lien avant de l'ajouter ou de le modifier
+	 * 
+	 *  @param type type de la relation
+	 *  @param depart classe depart de la relation
+	 *  @param arrive classe arrive de la relation
+	 *  @param multDepart la multiplicité de départ de la relation 
+	 *  @param multArrive la multiplicité de arrive de la relation 
+	 *  @param roleDepart le role de depart de la relation
+	 *  @param roleArrive le role de arrivé de la relation
+	 *  @param classeAssoc la classe d'association ou {@code null} si il y en a pas
+	 *  @param lstIgnores index des relations à ne pas compter
+	 * 
+	 *  @return {@code null} si le lien est correct, sinon renvoie le message associé à l'erreur
+	 */
 	public String verifierRelation ( String type, String depart, String arrive, String multDepart, String multArrive, String roleDepart, String roleArrive, String classeAssoc, List<Integer> lstIgnores )
 	{
 		Classe clsDepart = this.getClasse(depart);
 		Classe clsArrive = this.getClasse(arrive);
 
 		if ( clsDepart == null || clsArrive == null )
-			return "Choisissez une classe de départ et une classe d'arrivée.";
+			return "Choisissez une classe de départ et une classe d'arrivée";
 
 		if ( this.existeRelation(type, depart, arrive, lstIgnores) )
-			return "Ce lien existe déjà dans le diagramme.";
+			return "Ce lien existe déjà dans le diagramme";
 
 		ETypeRelation typeRel = ETypeRelation.valueOf(type);
 		EStereotype   stDep   = clsDepart.getStereotype();
@@ -563,19 +588,16 @@ public class Diagramme
 		if ( typeRel == ETypeRelation.GENERALISATION )
 		{
 			if ( clsDepart == clsArrive )
-				return "Une classe ne peut pas hériter d'elle-même.";
+				return "Une classe ne peut pas hériter d'elle-même";
 
 			if ( stDep == EStereotype.ENUMERATION || stArr == EStereotype.ENUMERATION )
-				return "Une énumération ne peut ni hériter ni être héritée.";
+				return "Une énumération ne peut ni hériter ni être héritée";
 
 			if ( stDep != stArr )
-				return "Une généralisation relie deux classes ou deux interfaces.";
+				return "Une généralisation relie deux classes ou deux interfaces";
 
 			if ( stDep == EStereotype.CLASS && this.aDejaUnParent(clsDepart, lstIgnores) )
 				return depart + " hérite déjà d'une classe";
-
-			if ( this.herite(clsArrive, clsDepart, lstIgnores) )
-				return "Ce lien créerait un cycle d'héritage";
 
 			return null;
 		}
@@ -586,7 +608,8 @@ public class Diagramme
 				return "La classe d'arrivée d'une implémentation doit être une interface";
 
 			if ( stDep == EStereotype.INTERFACE )
-				return "Une interface n'implémente pas : utilisez une généralisation";
+				return "Une interface n'implémente rien";
+
 			return null;
 		}
 
@@ -595,7 +618,7 @@ public class Diagramme
 			return "Multiplicité invalide";
 
 		if ( ( roleDepart != null && !Regles.estIdentifiant(roleDepart) ) || ( roleArrive != null && !Regles.estIdentifiant(roleArrive) ) )
-			return "Rôle invalide : lettres, chiffres et _ seulement, sans espace";
+			return "Le rôle est invalide, seulemnt les lettres, les chiffres et aucun espace est autorisé";
 
 		if ( classeAssoc != null && ( classeAssoc.equals(depart) || classeAssoc.equals(arrive) || this.getClasse(classeAssoc) == null ) )
 			return "La classe d'association doit exister et être différente des deux classes reliées";
@@ -603,8 +626,10 @@ public class Diagramme
 		return null;
 	}
 
-	/** Vérifie tous les liens du mode « liens » avant de les appliquer.
-	 *  @return null si tout est correct, sinon « Lien n : message » */
+	/**
+	 *  Vérifie tous les liens avant de les appliquer.
+	 *  @return {@code null} null si tout est correct
+	 */
 	public String verifierLiens ( List<String[]> lstLiens, List<Integer> lstIndex, List<Integer> lstRetires )
 	{
 		// Les liens affichés remplacent ceux du diagramme : on ignore leurs anciennes versions
@@ -622,11 +647,11 @@ public class Diagramme
 				String[] o = lstLiens.get(autre);
 
 				if ( Relation.estMemeLien(l[0], l[1], l[2], o[0], o[1], o[2]) )
-					return "Lien " + (cpt + 1) + " : en double avec le lien " + (autre + 1) + ".";
+					return "Lien " + (cpt + 1) + " en double avec le lien " + (autre + 1);
 
-				if ( l[0].equals("GENERALISATION") && o[0].equals("GENERALISATION") && l[1].equals(o[1])
+				if (    l[0].equals("GENERALISATION") && o[0].equals("GENERALISATION") && l[1].equals(o[1])
 				     && this.getClasse(l[1]) != null && this.getClasse(l[1]).getStereotype() == EStereotype.CLASS )
-					return "Lien " + (cpt + 1) + " : " + l[1] + " hérite déjà d'une classe ( lien " + (autre + 1) + " ).";
+					return "Lien " + (cpt + 1) + " : " + l[1] + " hérite déjà d'une classe";
 			}
 
 			String erreur = this.verifierRelation(l[0], l[1], l[2], l[3], l[4], l[5], l[6], l[7], lstIgnores);
@@ -637,4 +662,36 @@ public class Diagramme
 
 		return null;
 	}
+
+	/**
+	 * Permet de transformer le diagramme en langage UML suivant la DTD de cadiao.
+	 * Le document généré contient l'en-tête XML, la déclaration de la DTD,
+	 * puis toutes les classes suivies de toutes les relations.
+	 * 
+	 * @return le document UML complet du diagramme en correspondance avec la DTD cadiao
+	 */
+	public String toUml()
+	{
+
+		String sRet = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + 
+		              "<!DOCTYPE diagramme SYSTEM \"cadiao.dtd\">\n\n";
+		
+		sRet += "<diagramme " + String.format("%-20s", "nom=\"" + this.nom + "\">\n\n\n");
+
+		for ( int cpt = 0; cpt < this.lstClasses.size(); cpt ++)
+		{
+			sRet += this.lstClasses.get(cpt).toUml();
+		}
+
+		sRet += "\n\n\n";
+
+
+		for ( int cpt = 0; cpt < this.lstRelations.size(); cpt ++)
+		{
+			sRet += this.lstRelations.get(cpt).toUml();
+		}
+
+		return sRet + "\n\n\n </diagramme>";
+	}
+
 }

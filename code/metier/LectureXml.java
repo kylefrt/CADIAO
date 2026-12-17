@@ -111,7 +111,6 @@ public class LectureXml
 		int posX = 0;
 		int posY = 0;
 
-		boolean masquer = false;
 		
 		if ( elt.getAttribute("stereotype") != null )
 			stereotype = this.convertirStereotype(elt.getAttributeValue("stereotype"));
@@ -128,8 +127,7 @@ public class LectureXml
 		if ( elt.getAttribute("positionY") != null )
 			posY = this.convertirEntier(elt.getAttributeValue("positionY"), 0);
 
-		if ( elt.getAttribute("masquer") != null )
-			masquer = Boolean.parseBoolean(elt.getAttributeValue("masquer"));
+
 
 	
 		Classe classe = new Classe(nom , posX , posY );
@@ -137,7 +135,6 @@ public class LectureXml
 		classe.setStereotype(stereotype);
 		classe.setVisibilite(visibilite);
 		classe.setAbstraite(abstraite);
-		classe.setMasquer(masquer);
 
 		List<Element> lstAttributs = elt.getChildren("attribut");
 		for (Element eltAttribut : lstAttributs)

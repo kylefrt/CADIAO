@@ -177,14 +177,26 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 		mesures.hauteurTitre = mesures.lignesTitre.length * metriquesTitre.getHeight();
 
 		// Copies : on ne modifie pas les listes du contrôleur en ajoutant "..." ou " "
-		mesures.attributs = new ArrayList<String>(this.ctrl.getNomAttribut(nomClasse));
-		mesures.methodes  = new ArrayList<String>(this.ctrl.getNomMethode (nomClasse));
+				List<String> tousAttributs  = this.ctrl.getNomAttribut(nomClasse);
+		List<String> toutesMethodes = this.ctrl.getNomMethode (nomClasse);
+
+		// On ne garde que les membres dont la case est cochée
+		mesures.attributs = new ArrayList<String>();
+		mesures.methodes  = new ArrayList<String>();
+
+		for ( int cpt = 0; cpt < tousAttributs.size(); cpt++ )
+			if ( !this.ctrl.estAttributMasque(nomClasse, cpt) )
+				mesures.attributs.add(tousAttributs.get(cpt));
+
+		for ( int cpt = 0; cpt < toutesMethodes.size(); cpt++ )
+			if ( !this.ctrl.estMethodeMasquee(nomClasse, cpt) )
+				mesures.methodes.add(toutesMethodes.get(cpt));
 
 		// Trois petits points si un membre n'est pas affiché
-		if (mesures.attributs.size() < this.ctrl.getTousLesAttributs(nomClasse).size())
+		if (mesures.attributs.size() < tousAttributs.size())
 			mesures.attributs.add("...");
 
-		if (mesures.methodes.size() < this.ctrl.getToutesLesMethodes(nomClasse).size())
+		if (mesures.methodes.size() < toutesMethodes.size())
 			mesures.methodes.add("...");
 
 		// Compartiment vide : une ligne "invisible" pour qu'il reste visible
@@ -221,7 +233,7 @@ public class PanelAffichage extends JPanel implements AdjustmentListener, Printa
 		FontMetrics metriquesNormales = g.getFontMetrics(POLICE_NORMALE);
 		FontMetrics metriquesTitre    = g.getFontMetrics(POLICE_TITRE);
 
-		this.lstNomClasse = this.ctrl.getNomClasseVisibles();
+		this.lstNomClasse = this.ctrl.getNomClasse();
 
 		for (String nomClasse : this.lstNomClasse)
 		{

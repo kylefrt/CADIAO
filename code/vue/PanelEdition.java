@@ -345,8 +345,8 @@ public class PanelEdition extends JPanel implements ActionListener
 			/*------------------------------------- */
 			/*      Création des composants         */
 			/*------------------------------------- */
-			List<String> attributs = this.ctrl.getTousLesAttributs (this.nameClasse);
-			List<String> methodes  = this.ctrl.getToutesLesMethodes(this.nameClasse);
+			List<String> attributs = this.ctrl.getNomAttribut (this.nameClasse);
+			List<String> methodes  = this.ctrl.getNomMethode  (this.nameClasse);
 
 			this.btnAjouterAttribut = new JButton("+ Ajouter un attribut");
 			this.btnAjouterMethodes = new JButton("+ Ajouter une méthode");

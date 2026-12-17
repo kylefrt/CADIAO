@@ -146,8 +146,8 @@ public class PanelArboXml extends JPanel implements ActionListener
 			{
 				DefaultMutableTreeNode noeudClasse = new DefaultMutableTreeNode(nomClasse);
 
-				this.ajouterDossier(noeudClasse, "Attributs", this.ctrl.getTousLesAttributs (nomClasse));
-				this.ajouterDossier(noeudClasse, "Méthodes" , this.ctrl.getToutesLesMethodes(nomClasse));
+				this.ajouterDossier(noeudClasse, "Attributs", this.ctrl.getNomAttribut (nomClasse));
+				this.ajouterDossier(noeudClasse, "Méthodes" , this.ctrl.getNomMethode  (nomClasse));
 
 				racine.add(noeudClasse);
 			}

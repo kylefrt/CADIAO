@@ -5,8 +5,7 @@ import java.util.List;
 
 
 /** SAE 3.01 - Développement d'une application
-* 
-*<p>
+*
 * Une classe faisant partie d'un diagramme
 *
 * Date     : 07/12/2026
@@ -16,9 +15,9 @@ import java.util.List;
 
 public class Classe 
 {
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 	/*  Attributs de la classe    */
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 
 	/** nom de la classe */
 	private String nom;
@@ -26,10 +25,10 @@ public class Classe
 	/** position horizontale du coin en haut à gauche de la classe sur l'affichage du diagramme */
 	private double x;
 
-	/** position verticale du coin en haut à gauche de la classe sur l'affichage du diagramme */
+	/** position verticale   du coin en haut à gauche de la classe sur l'affichage du diagramme */
 	private double y;
-
-	/** stéréotype de la classe ( Interface, énumération, Class) */
+	
+	/** stéréotype de la classe ( class , interface , énumération ) */
 	private EStereotype stereotype;
 
 	/** visibilité de la classe ( public, private, protected ) */
@@ -38,9 +37,6 @@ public class Classe
 	/** Indique si la classe est abstraite ou non */
 	private boolean abstraite;
 
-	/** Indique si la classe est masquer ou non sur l'affiche du diagramme UML */
-	private boolean masquer;
-
 	/** Liste contenant tous les attributs de la classe */
 	private List<Attribut> lstAttribut;
 
@@ -48,17 +44,18 @@ public class Classe
 	private List<Methode>  lstMethode;
 
 
-	/*- - - - - - - - - - - - - - -*/
-	/*  Constructeur de la classe  */
-	/*- - - - - - - - - - - - - - -*/
+	/*----------------------------*/
+	/*  Constructeur de la classe */
+	/*----------------------------*/
 
 	/**
-	 * Construit une classe qui appartient à un diagramme.
-	 * Une classe est par défaut public, non abstraite, et affiché sur l'affichage diagramme .
+	 * Construit une classe qui sera dans diagramme
+	 * 
+	 * - une classe est par defaut public , non abstraite , et affiché sur l'affichage diagramme
 	 * 
 	 * @param nom       nom associé à la classe
-	 * @param x         Indique la position horizontale du coin en haut à gauche de la classe sur l'affichage du diagramme UML
-	 * @param y         Indique la position verticale du coin en haut à gauche de la classe sur l'affichage du diagramme UML
+	 * @param x         position horizontale du coin en haut à gauche 
+	 * @param y         position verticale   du coin en haut à gauche 
 	 */
 	public Classe ( String nom , double x , double y )
 	{
@@ -70,30 +67,29 @@ public class Classe
 		this.visibilite = EVisibilite.PUBLIC ;
 
 		this.abstraite  = false ;
-		this.masquer    = false ;
 
 		this.lstAttribut = new ArrayList<>() ; 
 		this.lstMethode  = new ArrayList<>() ; 
 	}
 
-	/*- - - - - - - - - - - - - - */
-	/*         Accesseur          */
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
+	/*  Accesseur                 */
+	/*----------------------------*/
 
 	/** @return le nom de la classe */
 	public String       getNom()         { return this.nom         ; }
 
-	/** @return la position horizontale du coin en haut à gauche de la classe sur l'affichage du diagramme UML */
+	/** @return la position horizontale ( coin en haut à gauche ) */
 	public double       getX()           { return this.x           ; }
 
-	/** @return la position verticale du coin en haut à gauche de la classe sur l'affichage du diagramme UML */
+	/** @return la position verticale   ( coin en haut à gauche ) */
 	public double       getY()           { return this.y           ; }
 
-	/** @return le stéréotype de la classe ( INTERFACE, CLASS, ENUMERATION ) */
-	public EStereotype  getStereotype()  { return this.stereotype  ; }
+	/** @return le stereotype de la classe ( INTERFACE , CLASS , ENUMERATION ) */
+	public EStereotype getStereotype()  { return this.stereotype  ; }
 
-	/** @return la visibilité de la classe ( PUBLIC, PRIVATE, PROTECTED) */
-	public EVisibilite  getVisibilite()  { return this.visibilite  ; }
+	/** @return la visibilité de la classe ( PUBLIC , PRIVATE , PROTECTED) */
+	public EVisibilite getVisibilite()  { return this.visibilite  ; }
 
 	/** @return la liste de tous les attributs de la classe */
 	public List<Attribut> getAttributs() 
@@ -106,7 +102,7 @@ public class Classe
 		return lstTemp;
 	}
 
-	/** @return la liste de toutes les méthodes de la classe */
+	/** @return la liste de toutes les methodes de la classe */
 	public List<Methode>  getMethodes()  
 	{ 
 		List<Methode> lstTemp = new ArrayList<Methode>();
@@ -117,43 +113,38 @@ public class Classe
 		return lstTemp;
 	}
 
-	/** @return { nom, visibilité, stéréotype, abstraite, masquer } sous forme d'un tableau de String */
+	/** @return Tableau de String { nom , visibilité , stéréotype , abstraite , masquer }*/
 	public String[] getInfos ()
 	{
 		return new String[] {	this.nom                      , 
 								this.visibilite.getNom()      , 
 								this.stereotype.getNom()      , 
-								String.valueOf(this.abstraite),
-								String.valueOf(this.masquer)    
+								String.valueOf(this.abstraite)
 							};
 	}
 
 	
 	/** 
-	 * @param visiblesSeulement true pour ignorer les attributs masqués
-	 * @return la liste des attributs non masqués sur le diagramme sous forme de String
+	 * @return la liste des attributs sur le diagramme sous forme de String
 	 */
-	public List<String> getTextesAttributs ( boolean visiblesSeulement )
+	public List<String> getTextesAttributs ( )
 	{
 		List<String> lst = new ArrayList<String>();
 
 		for ( Attribut a : this.lstAttribut )
-			if ( !visiblesSeulement || !a.estMasquer() )
-				lst.add(a.toString());
+				lst.add( a.toString() );
 
 		return lst;
 	}
 
 	/** 
-	 * @param visiblesSeulement true pour ignorer les attributs masqués
-	 * @return la liste des méthodes non masqués sur le diagramme sous forme de String
+	 * @return la liste des méthodes sur le diagramme sous forme de String
 	 */
-	public List<String> getTextesMethodes ( boolean visiblesSeulement )
+	public List<String> getTextesMethodes (  )
 	{
 		List<String> lst = new ArrayList<String>();
 
 		for ( Methode m : this.lstMethode )
-			if ( !visiblesSeulement || !m.estMasquer() )
 				lst.add(m.toString());
 
 		return lst;
@@ -161,9 +152,10 @@ public class Classe
 
 
 	/**
-	 * @param indice de l'attribut donnant ses informations
-	 * @return { nom, type, multiplicité, visibilité, constante, statique } sous la forme d'un tableau de String 
-	 * ou null si l'indice est faux 
+	 * @param indice de l'attribut pour avoir c'est info
+	 * @return Tableau de String { nom , type , multiplicité , visibilité , constante , statique } 
+	 * 
+	 * - ou null si l'indice est faux 
 	 */
 	public String[] getInfosAttribut ( int indice )
 	{
@@ -181,9 +173,10 @@ public class Classe
 	}
 
 	/**
-	 * @param indice de la methode donnant ses informations
-	 * @return { nom, type de retour, visibilité, abstraite, statique } sous la forme d'un tableau de String 
-	 * ou null si l'indice est faux 
+	 * @param indice de la methode pour avoir c'est info
+	 * @return Tableau de String{ nom , type de retour , visibilité , abstraite , statique }
+	 * 
+	 * - ou null si l'indice est faux 
 	 */
 	public String[] getInfosMethode ( int indice )
 	{
@@ -226,8 +219,6 @@ public class Classe
 	/** @return {@code true} si la classe est abstract */
 	public boolean estAbstraite()        { return this.abstraite   ; }
 
-	/** @return {@code true} si la classe est masqué dns l'affichage du diagramme UML */
-	public boolean estMasquer()          { return this.masquer     ; }
 
 	/** @return {@code true} si l'attribut à l'indice mis en parametre est masqué */	
 	public boolean estAttributMasque ( int indice ) { return this.lstAttribut.get(indice).estMasquer() ;}
@@ -269,11 +260,6 @@ public class Classe
 	 * @param abstraite
 	*/
 	public void setAbstraite  ( boolean    abstraite   ) { this.abstraite  = abstraite  ;}
-
-	/** défini si la classe est masquée dans l'affichage du diagramme UML 
-	 * @param masquer
-	*/
-	public void setMasquer    ( boolean    masquer     ) { this.masquer    = masquer    ;}
 
 	/** remplace la liste des méthodes de la classe par celle mise en paramètre 
 	 * @param lstMethodes
@@ -524,9 +510,6 @@ public class Classe
 		
 		if ( this.getY() != 0)
 			sRet += String.format("%-16s", "positionY=\""  + (int) Math.round(this.y) + "\" ");
-		
-		if ( this.estMasquer())
-			sRet += String.format("%-16s", "masquer=\""    + this.estMasquer()        + "\" ");
 
 		sRet += ">\n\n";
 

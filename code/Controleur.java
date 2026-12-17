@@ -107,17 +107,10 @@ public class Controleur
 		if ( this.diag == null )
 			return new ArrayList<String>();
 
-		return this.diag.getNomsClasses(false);
+		return this.diag.getNomsClasses();
+		
 	}
 	
-	public List<String> getNomClasseVisibles ()
-	{
-		if ( this.diag == null )
-			return new ArrayList<String>();
-
-		return this.diag.getNomsClasses(true);
-	}
-
 
 	public String getTitreClasse ( String nomClasse ) { return this.diag.getClasse(nomClasse).toString(); }
 	public double getPosX        ( String nomClasse ) { return this.diag.getClasse(nomClasse).getX();      }
@@ -155,7 +148,6 @@ public class Controleur
 		return this.diag.stereotypeIncompatible( nomClasse, EStereotype.valueOf(stereotype));
 	}
 
-	public void setClasseMasquee ( String nomClasse, boolean masque ) { this.diag.getClasse(nomClasse).setMasquer(masque); }
 
 	public void deplacerClasse ( String nom, double dx, double dy )
 	{
@@ -175,10 +167,9 @@ public class Controleur
 	/*   Attributs et méthodes              */
 	/*------------------------------------- */
 
-	public List<String> getNomAttribut       ( String nomClasse ) { return this.diag.getClasse(nomClasse).getTextesAttributs(true ) ;}
-	public List<String> getTousLesAttributs  ( String nomClasse ) { return this.diag.getClasse(nomClasse).getTextesAttributs(false) ;}
-	public List<String> getNomMethode        ( String nomClasse ) { return this.diag.getClasse(nomClasse).getTextesMethodes (true ) ;}
-	public List<String> getToutesLesMethodes ( String nomClasse ) { return this.diag.getClasse(nomClasse).getTextesMethodes (false) ;}
+	public List<String> getNomAttribut       ( String nomClasse ) { return this.diag.getClasse(nomClasse).getTextesAttributs() ;}
+	public List<String> getNomMethode        ( String nomClasse ) { return this.diag.getClasse(nomClasse).getTextesMethodes () ;}
+
 
 	public String[]   getInfosAttribut    ( String nomClasse, int index ) { return this.diag.getClasse(nomClasse).getInfosAttribut    (index) ;}
 	public String[]   getInfosMethodes    ( String nomClasse, int index ) { return this.diag.getClasse(nomClasse).getInfosMethode     (index) ;}

@@ -12,7 +12,6 @@
 	abstract    ( true      | false                   ) "false"
 	positionX    CDATA                                  "0"
 	positionY    CDATA                                  "0"
-	masquer      ( true   | false                     ) "false"
 >
 
 
