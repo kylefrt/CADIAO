@@ -27,7 +27,7 @@ public class Attribut extends Membre
 
 
 	/*----------------------------*/
-	/*  Constructeur de la classe */
+	/*        Constructeur        */
 	/*----------------------------*/
 
 	/**

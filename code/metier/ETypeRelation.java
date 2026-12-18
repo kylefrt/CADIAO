@@ -3,7 +3,7 @@ package code.metier;
 /** SAE 3.01 - Développement d'une application
 * 
 * <p>
-* Type d'une relation entre deux classes d'un diagramme ( association, généralisation, implémentation )
+* Type d'une relation entre deux classes d'un diagramme
 *
 * Date     : 07/12/2026
 * @author  : BASSAM YOUSSIF Youssif , FOREST Kyle , NACEF Malek , RICHARD Jenny
@@ -18,16 +18,19 @@ public enum ETypeRelation
 	/** Relation de généralisation ( héritage ) entre deux classes */
 	GENERALISATION("GENERALISATION"),
 
-	/** Relation d'implémentation d'une interface par une classe */
+	/** Relation d'implémentation d'une interface avec une classe */
 	IMPLEMENTATION("IMPLEMENTATION");
 
+
+	/*----------------------------*/
+	/*        Constructeur        */
+	/*----------------------------*/
 
 	/** nom du type de relation */
 	private String nom;
 
 	/**
-	 * Construit un type de relation à partir de son nom.
-	 * Le nom doit être "ASSOCIATION", "GENERALISATION" ou "IMPLEMENTATION".
+	 * Construit un type de relation à partir de son nom
 	 * 
 	 * @param nom  nom associé au type de relation
 	 */
@@ -37,19 +40,19 @@ public enum ETypeRelation
 	}
 
 
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 	/*         Accesseur          */
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 
 	/** @return le nom du type de relation ( ASSOCIATION, GENERALISATION, IMPLEMENTATION ) */
 	public String getNom    () { return this.nom     ; }
 
-	/** @return true si le lien place un parent au-dessus d'un enfant ( triangle ) */
+	/** @return {@code true} si le lien est un héritage ou une implémentation */
 	public boolean estHierarchique () { return this != ETypeRelation.ASSOCIATION ; }
 
-	/** @return true si le lien se dessine en pointillés */
+	/** @return {@code true} si le lien est une implementation */
 	public boolean estPointille () { return this == ETypeRelation.IMPLEMENTATION ; }
 	
-	/** @return true si le lien porte des multiplicités, des rôles et une classe d'association */
+	/** @return {@code true} si le lien possède des multiplicités */
 	public boolean aDesMultiplicites() { return this == ETypeRelation.ASSOCIATION ; }
 }

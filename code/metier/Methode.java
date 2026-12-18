@@ -4,7 +4,6 @@ import java.util.*;
 
 /** SAE 3.01 - Développement d'une application
 * 
-* <p>
 * Méthode d'une classe faisant partie d'un diagramme
 *
 * Date     : 07/12/2026
@@ -13,9 +12,9 @@ import java.util.*;
 */
 public class Methode extends Membre
 {
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 	/*  Attributs de la classe    */
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 
 	/** Type de retour de la méthode ( int, String, void, etc. ) */
 	private String          retour;
@@ -27,13 +26,13 @@ public class Methode extends Membre
 	private List<Parametre> lstParametres;
 
 
-	/*- - - - - - - - - - - - - - -*/
-	/*  Constructeur de la classe  */
-	/*- - - - - - - - - - - - - - -*/
+	/*----------------------------*/
+	/*        Constructeur        */
+	/*----------------------------*/
 
 	/**
-	 * Construit une méthode d'une classe.
-	 * Une méthode n'a aucun paramètre par défaut.
+	 * Construit une méthode d'une classe
+	 * Une méthode n'a aucun paramètre par défaut
 	 * 
 	 * @param retour      Type de retour de la méthode ( int, String, void, etc. )
 	 * @param abstraite   Indique si la méthode est abstraite
@@ -51,9 +50,9 @@ public class Methode extends Membre
 		this.lstParametres = new ArrayList<Parametre>();
 	}
 
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 	/*         Accesseur          */
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 
 	/** @return le type de retour de la méthode */
 	public String  getRetour   ()  { return this.retour    ; }
@@ -62,8 +61,8 @@ public class Methode extends Membre
 	public boolean estAbstraite()  { return this.abstraite ; }
 
 	/** 
-	 * Retourne une copie de la liste des paramètres.
-	 * Modifier la liste retournée ne modifie pas les paramètres de la méthode.
+	 * Retourne une copie de la liste des paramètres
+	 * Modifier la liste retournée ne modifie pas les paramètres de la méthode
 	 * 
 	 * @return une copie de la liste de tous les paramètres de la méthode 
 	 */
@@ -78,9 +77,9 @@ public class Methode extends Membre
 	}
 
 
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 	/*        Modificateur        */
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 
 	/** défini le type de retour de la méthode avec celui mis en paramètre 
 	 * @param retour
@@ -101,12 +100,12 @@ public class Methode extends Membre
 			this.lstParametres = lstParam;
 	}
 
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 	/*          Méthodes          */
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 
 	/**
-	 * Ajoute un paramètre à la fin de la liste des paramètres de la méthode.
+	 * Ajoute un paramètre dans la liste des paramètres de la méthode
 	 * 
 	 * @param p  paramètre à ajouter à la méthode
 	 */
@@ -118,13 +117,10 @@ public class Methode extends Membre
 
 
 	/**
-	 * Permet de transformer la méthode en langage UML suivant la DTD de cadiao.
+	 * Permet de transformer la méthode en langage UML suivant la DTD de cadiao
 	 * Les propriétés ayant leur valeur par défaut ne sont pas affichées
-	 * (retour "void", visibilité "public", méthode non abstraite, non statique, non masquée).
-	 * Si la méthode n'a pas de paramètre, la balise est auto-fermante,
-	 * sinon les paramètres sont écrits à l'intérieur de la balise.
 	 * 
-	 * @return la balise UML de la méthode en correspondance avec la DTD cadiao
+	 * @return la balise UML de la méthode qui correspond avec la DTD cadiao
 	 */
 	public String toUml()
 	{
@@ -156,8 +152,8 @@ public class Methode extends Membre
 			for ( Parametre p : this.getParametres() )
 			{
 				sRet += "\n\t<parametre " + String.format("%-23s", "type=\"" + p.getType() + "\" ") 
-											+ String.format("%-23s", "nom=\""  + p.getNom () + "\" ")
-											+ "/>\n\n"; 
+										  + String.format("%-23s", "nom=\""  + p.getNom () + "\" ")
+										  + "/>\n\n"; 
 			}
 
 			sRet += "</methode>\n";
@@ -166,7 +162,7 @@ public class Methode extends Membre
 		return sRet;
 	}
 
-	/** @return true si la méthode a ce nom et les mêmes types de paramètres, dans le même ordre */
+	/** @return {@code true} si la méthode a le meme nom et les memes types de paramètres, dans le même ordre */
 	public boolean aMemeSignature ( String nom, List<Parametre> lstParam )
 	{
 		if ( !this.getNom().equals(nom) || this.lstParametres.size() != lstParam.size() )
@@ -181,8 +177,8 @@ public class Methode extends Membre
 
 
 	/**
-	 * Retourne la représentation textuelle de la méthode.
-	 * Le type de retour n'est affiché que s'il est différent de "void".
+	 * Retourne la représentation textuelle de la méthode
+	 * Le type de retour n'est affiché que s'il est différent de "void"
 	 * 
 	 * @return chaine de la forme [signe][nom]( [paramètres] ) : [retour]
 	 */

@@ -23,9 +23,9 @@ public enum EStereotype
 	ENUMERATION ("ENUMERATION");
 
 
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 	/*  Attributs de la classe    */
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 
 	/** nom du stéréotype */
 	private String nom;
@@ -41,10 +41,9 @@ public enum EStereotype
 		this.nom = nom;
 	}
 
-
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 	/*         Accesseur          */
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 
 	/** @return le nom du stéréotype ( CLASS, INTERFACE, ENUMERATION ) */
 	public String getNom    () { return this.nom     ; }

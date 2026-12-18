@@ -2,7 +2,6 @@ package code.metier;
 
 /** SAE 3.01 - Développement d'une application
 * 
-* <p>
 * Paramètre d'une méthode d'une classe
 *
 * Date     : 07/12/2026
@@ -12,9 +11,9 @@ package code.metier;
 
 public class Parametre
 {
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 	/*  Attributs de la classe    */
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 
 	/** nom du paramètre */
 	private String nom;
@@ -23,12 +22,12 @@ public class Parametre
 	private String type;
 
 	
-	/*- - - - - - - - - - - - - - -*/
-	/*  Constructeur de la classe  */
-	/*- - - - - - - - - - - - - - -*/
+	/*--------------------------*/
+	/*       Constructeur       */
+	/*--------------------------*/
 
 	/**
-	 * Construit le paramètre d'une méthode.
+	 * Construit le paramètre d'une méthode
 	 * 
 	 * @param type  Type associé au paramètre ( int, String, etc. )
 	 * @param nom   Nom que porte le paramètre
@@ -40,9 +39,9 @@ public class Parametre
 	}
 
 
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 	/*         Accesseur          */
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 
     /** @return le type du paramètre */
     public String getType()  { return this.type ; }

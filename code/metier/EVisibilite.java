@@ -33,9 +33,7 @@ public enum EVisibilite
 	private String nom;
 
 	/**
-	 * Construit une visibilité à partir de son symbole et de son nom.
-	 * Le symbole doit être '+', '-', '#' ou '~'.
-	 * Le nom doit être "PUBLIC", "PRIVATE", "PROTECTED" ou "PACKAGE".
+	 * Construit une visibilité à partir de son symbole et de son nom
 	 * 
 	 * @param symbole  symbole UML associé à la visibilité
 	 * @param nom      nom associé à la visibilité
@@ -47,9 +45,9 @@ public enum EVisibilite
 	}
 
 
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 	/*         Accesseur          */
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 
 	/** @return le symbole UML de la visibilité ( +, -, ~, # ) */
 	public char   getSymbole() { return this.symbole ; }
@@ -57,6 +55,12 @@ public enum EVisibilite
 	/** @return le nom de la visibilité ( PUBLIC, PRIVATE, PACKAGE, PROTECTED ) */
 	public String getNom    () { return this.nom     ; }
 
+	/**
+     * Convertie la valeur en paramêtre en un type EVisibilite
+	 * 
+	 * @param valeur nom du string à convertir
+	 * @return un type EVisilitipe en fonction du String mis en paramêtre
+	 */
 	public static EVisibilite convertirVisibilite(String valeur)
 	{
 		if ( valeur == null ) return EVisibilite.PUBLIC;

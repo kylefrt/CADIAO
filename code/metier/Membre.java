@@ -2,8 +2,8 @@ package code.metier;
 
 /** SAE 3.01 - Développement d'une application
 * 
-* <p>
-* Membre d'une classe ( classe mère des attributs et des méthodes )
+* Membre d'une classe
+* Regroupe les points communs entre un attribut et une méthode
 *
 * Date     : 07/12/2026
 * @author  : BASSAM YOUSSIF Youssif , FOREST Kyle , NACEF Malek , RICHARD Jenny
@@ -12,9 +12,9 @@ package code.metier;
 
 abstract class Membre
 {
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 	/*  Attributs de la classe    */
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 
 	/** nom du membre */
     private String      nom;
@@ -25,13 +25,13 @@ abstract class Membre
 	/** Indique si le membre est statique ou non */
     private boolean     statique;
 
-	/** Indique si le membre est masqué ou non dans l'affichage */
+	/** Indique si le membre est visible ou non dans l'affichage */
     private boolean     masquer;
 
 
-	/*- - - - - - - - - - - - - - -*/
-	/*  Constructeur de la classe  */
-	/*- - - - - - - - - - - - - - -*/
+	/*----------------------------*/
+	/*        Constructeur        */
+    /*----------------------------*/
 
     /**
      * Construit la partie commune des attributs et des méthodes
@@ -39,7 +39,7 @@ abstract class Membre
      * @param nom         Nom que porte la méthode ou l'attribut
      * @param visibilite  Visibilité associée à la méthode ou à l'attribut ( public, private, protected, package )
      * @param statique    Indique si la méthode ou à l'attribut est statique
-     * @param masquer     Indique si à la méthode ou à l'attribut est masqué ou non dans l'affichage
+     * @param masquer     Indique si à la méthode ou à l'attribut est visible ou non dans l'affichage
      */
     public Membre ( String nom , EVisibilite visibilite , boolean statique , boolean masquer )
     {
@@ -49,9 +49,9 @@ abstract class Membre
         this.masquer    = masquer;
     }
 
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 	/*         Accesseur          */
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 
     /** @return le nom de la méthode ou de l'attribut */
     public String      getNom       ()  { return this.nom        ;}
@@ -65,9 +65,9 @@ abstract class Membre
     /** @return {@code true} si la méthode ou l'attribut est masqué dans l'affichage */
     public boolean     estMasquer   ()  { return this.masquer    ;}
 
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 	/*        Modificateur        */
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 
     /** défini le nom de la méthode ou de l'attribut avec celui mis en paramètre 
      * @param nom
@@ -89,13 +89,13 @@ abstract class Membre
     */
     public void setMasquer   ( boolean     masquer    )  { this.masquer    = masquer    ;}
 
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 	/*          Méthodes          */
-	/*- - - - - - - - - - - - - - */
+	/*----------------------------*/
 
     /**
-     * Méthode abstract permettant de transformer la méthode ou l'attribut en langage UML suivant la DTD de cadiao.
-     * Cette méthode est implémentée par les classes filles ( attribut, méthode ).
+     * Méthode abstract permettant de transformer la méthode ou l'attribut en langage UML suivant la DTD de cadiao
+     * Cette méthode est implémentée par les classes filles attribut et méthode
      * 
      * @return la balise UML du membre en correspondance avec la DTD cadiao
      */
